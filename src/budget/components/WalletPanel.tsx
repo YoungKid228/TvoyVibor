@@ -1,4 +1,5 @@
 import PixelButton from "../../components/PixelButton";
+import type { DayLogEntry, SpendCategory } from "../core/types";
 
 /**
  * Панель кошелька: свободные деньги, подушка безопасности и общий баланс.
@@ -7,13 +8,35 @@ import PixelButton from "../../components/PixelButton";
  *
  * Панель живёт в шторке на телефоне, поэтому три суммы стоят в одну строку:
  * отдельными блоками они не помещались и съедали место карточек действий.
+ *
+ * Здесь же — журнал прошедших дней: сколько потрачено и на что, как
+ * изменились шкалы. Раньше он висел под карточками в шторке и занимал место,
+ * которого нужно действиям; в кошельке он по делу: сюда и смотрят, когда
+ * хотят понять, куда ушли деньги.
  */
+
+/** Статьи расходов в порядке, в котором их читают. */
+const CATEGORY_ORDER: SpendCategory[] = [
+  "обязательные",
+  "быт",
+  "развлечения",
+  "покупки",
+  "подарки",
+  "телефон",
+  "накопления",
+];
 
 type Props = {
   cash: number;
   savings: number;
   income: number;
   expenses: number;
+  /** Журнал прошедших дней. */
+  log: DayLogEntry[];
+  /** Текущий день: по нему решается заголовок журнала. */
+  day: number;
+  /** Заметки текущего дня: видны в журнале сразу, до сна. */
+  dayNotes: string[];
   onSave: (amount: number) => void;
   onWithdraw: (amount: number) => void;
 };
@@ -26,6 +49,9 @@ export default function WalletPanel({
   savings,
   income,
   expenses,
+  log,
+  day,
+  dayNotes,
   onSave,
   onWithdraw,
 }: Props) {
@@ -33,10 +59,8 @@ export default function WalletPanel({
   const inDebt = cash < 0;
 
   return (
-    <section
-      aria-label="Кошелёк"
-      className="rounded-xl border border-stone-300 bg-white p-2.5 shadow-[3px_3px_0_#d6d3d1]"
-    >
+    <section aria-label="Кошелёк" className="flex flex-col gap-3">
+      <div className="rounded-xl border border-stone-300 bg-white p-2.5 shadow-[3px_3px_0_#d6d3d1]">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <div className="text-[11px] text-stone-500">Кошелёк</div>
@@ -119,6 +143,120 @@ export default function WalletPanel({
           </div>
         </div>
       </div>
+      </div>
+
+      {/* Журнал прошедших дней: расходы по статьям и шкалы. */}
+      <DayJournal log={log} day={day} dayNotes={dayNotes} />
     </section>
+  );
+}
+
+/**
+ * Журнал дней: сколько потрачено и на что, как изменились шкалы.
+ *
+ * Заголовок зависит от номера дня: в первый день одна запись — «Что было в
+ * этот день», со второго их несколько — «Что было за эти дни».
+ *
+ * Показывает и прошедшие дни (log), и заметки текущего дня: отказ от
+ * платежей, например, случается сегодня — игрок должен увидеть его сразу,
+ * а не после сна.
+ */
+function DayJournal({
+  log,
+  day,
+  dayNotes,
+}: {
+  log: DayLogEntry[];
+  day: number;
+  dayNotes: string[];
+}) {
+  // Записи идут по порядку дней; игрок читает сверху вниз.
+  const entries = [...log].reverse();
+  const title = day > 1 ? "Что было за эти дни" : "Что было в этот день";
+  const hasToday = dayNotes.length > 0;
+
+  if (entries.length === 0 && !hasToday) {
+    return (
+      <details className="rounded-xl border border-stone-300 bg-white p-3 text-sm">
+        <summary className="cursor-pointer font-medium text-stone-700">
+          {title}
+        </summary>
+        <p className="mt-2 text-stone-600">
+          Пока пусто: журнал появится после первого дня. Там будет видно,
+          сколько потрачено и на что.
+        </p>
+      </details>
+    );
+  }
+
+  return (
+    <details
+      className="rounded-xl border border-stone-300 bg-white p-3 text-sm"
+      open
+    >
+      <summary className="cursor-pointer font-medium text-stone-700">
+        {title}
+      </summary>
+      <ul className="mt-2 flex flex-col gap-3">
+        {hasToday && (
+          <li>
+            <div className="font-medium text-stone-900">
+              День {day} — идёт сейчас
+            </div>
+            <ul className="mt-0.5 list-disc pl-4 text-xs text-stone-600">
+              {dayNotes.map((note, index) => (
+                <li key={`${note}-${index}`}>{note}</li>
+              ))}
+            </ul>
+          </li>
+        )}
+        {entries.map((entry) => (
+          <li key={entry.day}>
+            <div className="font-medium text-stone-900">
+              День {entry.day} — потрачено{" "}
+              <span className="font-mono font-bold text-red-600">
+                {sumSpent(entry.spentByCategory).toLocaleString("ru-RU")} ₽
+              </span>
+            </div>
+            <ul className="mt-1 flex flex-col gap-0.5 text-xs text-stone-600">
+              {CATEGORY_ORDER.filter(
+                (category) => (entry.spentByCategory?.[category] ?? 0) > 0,
+              ).map((category) => (
+                <li key={category} className="flex justify-between gap-2">
+                  <span>{category}</span>
+                  <span className="font-mono">
+                    {entry.spentByCategory[category].toLocaleString("ru-RU")} ₽
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1 text-xs text-stone-600">
+              настроение {entry.mood} · энергия {entry.energy} · сытость{" "}
+              {entry.hunger} · чистота {entry.cleanliness}
+            </p>
+            {entry.actions.length > 0 && (
+              <p className="mt-0.5 text-xs text-stone-500">
+                {entry.actions.join("; ")}
+              </p>
+            )}
+            {entry.notes.length > 0 && (
+              <ul className="mt-0.5 list-disc pl-4 text-xs text-stone-500">
+                {entry.notes.map((note, index) => (
+                  <li key={`${note}-${index}`}>{note}</li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/** Сколько всего ушло за день. */
+function sumSpent(byCategory: Record<SpendCategory, number>): number {
+  return CATEGORY_ORDER.reduce(
+    (sum, category) => sum + (byCategory?.[category] ?? 0),
+    0,
   );
 }

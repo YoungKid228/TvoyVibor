@@ -37,6 +37,19 @@ function morning(food = /Своя еда/) {
 }
 
 /**
+ * Закончить день сном.
+ *
+ * Кнопки «Поспать» на сцене больше нет: сон закрывает день через
+ * «Закончить день» во вкладке «Платежи».
+ */
+function sleep() {
+  fireEvent.click(screen.getByRole("button", { name: /Чем заняться/ }));
+  fireEvent.click(screen.getByRole("button", { name: /^Платежи$/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Закончить день/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Всё равно поспать|Да, поспать/ }));
+}
+
+/**
  * Прожить свободное время по-человечески: покормить Соломона второй раз,
  * оплатить жильё, развлечься и вымыть Соломона.
  *
@@ -130,7 +143,7 @@ describe("игра «Белка Соломон»", () => {
   it("в вариантах еды видны цена и время", () => {
     startGame();
     const food = screen.getByRole("button", { name: /Своя еда/ });
-    expect(food.textContent).toContain("120 ₽");
+    expect(food.textContent).toContain("500 ₽");
     expect(food.textContent).toContain("60 мин");
   });
 
@@ -206,6 +219,77 @@ describe("игра «Белка Соломон»", () => {
     expect(screen.queryByRole("button", { name: /Вымыть Соломона/ })).toBeNull();
   });
 
+  it("утром мытья нет: окно до пар слишком короткое", () => {
+    startGame();
+    // Утром в ленте завтрака только еда — мытьё живёт во вкладке «Соломон».
+    expect(screen.queryByRole("button", { name: /Помыться/ })).toBeNull();
+    morning();
+    fireEvent.click(screen.getByRole("button", { name: /^Соломон$/ }));
+    expect(screen.getByRole("button", { name: /Помыться/ })).toBeTruthy();
+  });
+
+  it("цены на карточках красные, а «бесплатно» — зелёное", () => {
+    startGame();
+    // Утром в ленте дороги: пешком — бесплатно (зелёным), автобус — за
+    // деньги (красным).
+    clickButton(/Своя еда/);
+    clickButton(/Позавтракать/);
+    const walk = screen.getByRole("button", { name: /Пешком/ });
+    const free = walk.querySelector(".font-mono");
+    expect(free?.textContent).toBe("бесплатно");
+    expect(free?.className).toContain("text-emerald-700");
+    const bus = screen.getByRole("button", { name: /Автобус/ });
+    const paid = bus.querySelector(".font-mono");
+    expect(paid?.className).toContain("text-red-600");
+    expect(paid?.className).toContain("text-base");
+  });
+
+  it("в снежный день показывается уведомление о метели", () => {
+    startGame();
+    // Первый день — не снежный: уведомления нет.
+    expect(screen.queryByRole("dialog", { name: "Метель" })).toBeNull();
+    // Живём до 4-го дня — день снегопада.
+    for (let day = 1; day <= 3; day += 1) {
+      morning();
+      feedAndPay();
+      sleep();
+    }
+    // Утро 4-го дня: игра сообщает о метели при подъёме.
+    expect(screen.getByRole("dialog", { name: "Метель" })).toBeTruthy();
+    const dialog = screen.getByRole("dialog", { name: "Метель" });
+    expect(dialog.textContent).toMatch(/пешком до пар Соломон не дойдёшь/i);
+    expect(dialog.textContent).toMatch(/250 ₽/);
+    // Уведомление закрывается кнопкой.
+    fireEvent.click(screen.getByRole("button", { name: /^Понятно$/ }));
+    expect(screen.queryByRole("dialog", { name: "Метель" })).toBeNull();
+  });
+
+  it("после пар открывается первая свободная вкладка", () => {
+    startGame();
+    morning();
+    // Свободное время началось: активна вкладка «Развлечься».
+    fireEvent.click(screen.getByRole("button", { name: /^Развлечься$/ }));
+    expect(screen.getByRole("button", { name: /Закончить развлекаться/ })).toBeTruthy();
+  });
+
+  it("закончил развлечения — перекидывает на «Кушать»", () => {
+    startGame();
+    morning();
+    fireEvent.click(screen.getByRole("button", { name: /^Развлечься$/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Закончить развлекаться/ }));
+    // Вкладка переключилась сама: теперь кнопка ужина.
+    expect(screen.getByRole("button", { name: /Поужинать/ })).toBeTruthy();
+  });
+
+  it("поужинал — перекидывает на «Платежи»", () => {
+    startGame();
+    morning();
+    fireEvent.click(screen.getByRole("button", { name: /^Кушать$/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Поужинать/ }));
+    // Теперь вкладка платежей: кнопка закрытия дня.
+    expect(screen.getByRole("button", { name: /Закончить день/ })).toBeTruthy();
+  });
+
   it("игра в компьютер доступна и требует интернет", () => {
     startGame();
     morning();
@@ -216,8 +300,11 @@ describe("игра «Белка Соломон»", () => {
   it("сон закрывает день и начинается новое утро", () => {
     startGame();
     morning();
-    // Кнопка сна есть на сцене и видна всегда.
-    clickButton(/Поспать/);
+    // Сон — через «Закончить день» во вкладке «Платежи»: отдельной
+    // кнопки на сцене больше нет.
+    fireEvent.click(screen.getByRole("button", { name: /Чем заняться/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Платежи$/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Закончить день/ }));
     // Подтверждение: времени ещё много, поэтому предупреждаем.
     expect(screen.getByText(/можете ещё много чего сделать/)).toBeTruthy();
     clickButton(/Всё равно поспать/);
@@ -232,8 +319,7 @@ describe("игра «Белка Соломон»", () => {
       morning();
       // Жильё платим сразу: иначе на пятом дне выселят.
       feedAndPay();
-      clickButton(/Поспать/);
-      clickButton(/Всё равно поспать|Да, поспать/);
+      sleep();
     }
     morning();
     expect(screen.getByText("Сломался телефон")).toBeTruthy();
@@ -249,8 +335,7 @@ describe("игра «Белка Соломон»", () => {
       if (gift) fireEvent.click(gift);
       // Жильё платим сразу: иначе на 5-й день выселят.
       feedAndPay();
-      clickButton(/Поспать/);
-      clickButton(/Всё равно поспать|Да, поспать/);
+      sleep();
     }
     expect(screen.getByText(/Итог недели/)).toBeTruthy();
     expect(screen.getByText("Проверка расходов")).toBeTruthy();

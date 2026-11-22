@@ -66,10 +66,11 @@ SHORT = Scenario(
 SCENARIOS = {SHORT.key: SHORT}
 
 # --- расписание дня (минуты от 00:00) -----------------------------------
-DAY_START = 360      # 06:00 — начало дня
-MORNING_END = 540    # 09:00 — к этому времени нужно успеть к парам
-CLASSES_START = 540  # 09:00 — начало пар
+DAY_START = 380      # 06:20 — подъём
+MORNING_END = 480    # 08:00 — к этому времени нужно успеть к парам
+CLASSES_START = 480  # 08:00 — начало пар
 CLASSES_END = 900    # 15:00 — конец пар
+FUN_END = 1260       # 21:00 — конец развлечений
 NIGHT = 1380         # 23:00 — после этого только сон
 
 # --- общие константы модели ---------------------------------------------
@@ -138,9 +139,9 @@ INTERNET_COST = 1500
 # репутация, статья, готовит еду, условие.
 # Настроение и чистота — общие шкалы игрока и Соломона.
 SPEND = {
-    "food-cheap":     (120, 60, -2, 15, 0, 45, 0, 0, "обязательные", True, None),
+    "food-cheap":     (500, 60, -2, 15, 0, 45, 0, 0, "обязательные", True, None),
     "food-fast":      (250, 20, 5, 0, 12, 45, 0, 0, "обязательные", False, "clean"),
-    "food-luxe":      (500, 20, 10, 0, 25, 55, 0, 0, "обязательные", False, "clean"),
+    "food-luxe":      (600, 20, 10, 0, 25, 55, 0, 0, "обязательные", False, "clean"),
     "food-leftovers": (0, 20, 0, 0, 6, 35, 0, 0, "обязательные", False, "mealStock"),
     "food-coffee":    (150, 15, 4, 0, 5, 20, 0, 0, "обязательные", False, "clean"),
     "food-syrniki":   (200, 25, 6, 0, 8, 30, 0, 0, "обязательные", False, "clean"),
@@ -153,7 +154,7 @@ SPEND = {
     "tiktok":         (0, 60, 6, 5, 0, 0, 0, 0, "развлечения", False, "internet"),
     "computer":       (0, 90, 7, 6, 0, 0, 0, 0, "развлечения", False, "internet"),
     "pet":            (0, 15, 5, 0, 12, 0, 0, 0, "быт", False, None),
-    "wash":           (200, 40, 2, 10, 0, 0, 0, 0, "быт", False, None),
+    "wash":           (200, 20, 2, 10, 0, 0, 0, 0, "быт", False, None),
     "lessons":        (0, 90, 3, 15, 0, 0, 0, 1, "быт", False, None),
 }
 
@@ -165,6 +166,7 @@ REQUIREMENTS = {
     "mood": "настроение плохое — не до развлечений",
     "clean": "Соломон грязный — в общественное место его не пустят",
     "hungry": "Соломон голоден — не до развлечений",
+    "late": "уже 21:00 — пора заканчивать развлечения",
 }
 
 # Подписи действий — те же, что в игре. Журнал дня читают люди.
@@ -240,6 +242,17 @@ class Game:
         self.rep = self.profession["rep"]
         self.income = 0
         self.expenses = 0
+        # Счёт расходов по статьям за текущий день: он попадает в журнал
+        # дня в кошельке («сколько потратили на что»).
+        self.day_spent_by_category = {
+            "обязательные": 0,
+            "быт": 0,
+            "развлечения": 0,
+            "покупки": 0,
+            "подарки": 0,
+            "телефон": 0,
+            "накопления": 0,
+        }
         self.spent_by_category = {
             "обязательные": 0,
             "быт": 0,
@@ -287,6 +300,7 @@ class Game:
         self.washes_today = 0
         self.laundries_today = 0
         self.fun_today = 0
+        self.fun_closed = False
         self.notes = []
         self.actions = []
 
@@ -317,6 +331,7 @@ class Game:
             self.expenses += amount
             if category:
                 self.spent_by_category[category] += amount
+                self.day_spent_by_category[category] += amount
             return f"-{amount}"
         if self.savings >= amount - self.cash:
             take = amount - self.cash
@@ -325,6 +340,7 @@ class Game:
             self.expenses += amount
             if category:
                 self.spent_by_category[category] += amount
+                self.day_spent_by_category[category] += amount
             return f"-{amount} (из подушки {take})"
         return "нет денег"
 
@@ -334,6 +350,7 @@ class Game:
         self.cash -= amount
         self.savings += amount
         self.spent_by_category["накопления"] += amount
+        self.day_spent_by_category["накопления"] += amount
         return f"подушка +{amount}"
 
     def withdraw(self, amount: int) -> str:
@@ -372,6 +389,8 @@ class Game:
         if self.phase == "done":
             return "день уже закончился"
         if self.phase == "morning":
+            # Утром — только завтрак: окно с 06:20 до 08:00 короткое,
+            # и мытьё в него не влезает.
             if not key.startswith("food-"):
                 return "утром можно только позавтракать"
             if self.breakfast_today:
@@ -405,6 +424,9 @@ class Game:
         # Голодный Соломон не развлекается: сначала накормить.
         if key in ENTERTAINMENT_SPENDS and self.hunger <= 0:
             return REQUIREMENTS["hungry"]
+        # Развлечения заканчиваются в 21:00: ночь близко, а Соломону спать.
+        if key in ENTERTAINMENT_SPENDS and self.clock + minutes > FUN_END:
+            return REQUIREMENTS["late"]
         if cost > 0 and not self.can_pay(cost):
             return "не хватает денег"
         if energy_d > 0 and self.energy < energy_d:
@@ -523,6 +545,25 @@ class Game:
     def dirty_blocks_transport(self) -> bool:
         """Закрыт ли весь платный транспорт из-за грязи."""
         return self.cleanliness <= DIRTY_AT
+
+    def finish_fun(self) -> str:
+        """Игрок закончил развлекаться: вечер занят делом."""
+        if self.fun_closed:
+            return "развлечения уже закончены"
+        self.fun_closed = True
+        self.actions.append("развлечения закончены")
+        self.notes.append("развлечения закончены — вечер занят делом")
+        return "развлечения закончены"
+
+    def dinner(self) -> str:
+        """Ужин: второй приём пищи."""
+        if self.phase != "free":
+            return "ужинать рано"
+        if self.meals_today >= MEALS_PER_DAY:
+            return f"Соломон сыт: еда больше не лезет ({MEALS_PER_DAY} приёма пищи в день)"
+        if self.meal_servings > 0:
+            return self.buy("food-leftovers")
+        return self.buy("food-cheap")
 
     def sleep(self) -> str:
         reason = self.rest_block_reason()
@@ -643,6 +684,10 @@ class Game:
                 event = self.open_pending_event()
                 if event:
                     self.pending_event = event
+                    return
+                # Развлечения закончились сами: время вышло.
+                if not self.fun_closed and self.clock >= FUN_END:
+                    self.finish_fun()
                 return
             return
 
@@ -653,6 +698,7 @@ class Game:
         self.washes_today = 0
         self.laundries_today = 0
         self.fun_today = 0
+        self.fun_closed = False
         self.breakfast_today = False
         self.transport_today = None
         self.meals_today = 0
@@ -661,6 +707,10 @@ class Game:
         self.phase = "morning"
         self.notes = self.decay()
         self.actions = []
+        # Новый день — новый счёт расходов: журнал в кошельке показывает
+        # траты по дням.
+        for key in self.day_spent_by_category:
+            self.day_spent_by_category[key] = 0
         # Еда хранится два дня: приготовили в день D — доступна в D и D+1,
         # а на D+2 она портится и пропадает.
         if (self.meal_servings > 0
@@ -711,7 +761,8 @@ class Game:
         self.clamp()
         self.log.append((self.current_day, self.cash, self.savings, self.mood,
                          self.energy, self.cleanliness, self.hunger,
-                         "; ".join(self.actions), "; ".join(self.notes)))
+                         "; ".join(self.actions), "; ".join(self.notes),
+                         dict(self.day_spent_by_category)))
         self.actions = []
         self.notes = []
         if self.lost or self.current_day >= self.scenario.days:

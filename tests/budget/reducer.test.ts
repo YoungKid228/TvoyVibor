@@ -25,7 +25,9 @@ describe("утро: завтрак и дорога", () => {
   it("без завтрака и дороги свободное время не открывается", () => {
     const g = createInitialState();
     startDay(g);
-    expect(spendBlockReason(g, "kino")).toBe("утром можно только позавтракать");
+    expect(spendBlockReason(g, "kino")).toBe(
+      "утром можно только позавтракать",
+    );
   });
 
   it("после завтрака и дороги начинаются пары, потом свободное время", () => {
@@ -42,6 +44,22 @@ describe("утро: завтрак и дорога", () => {
     const g = createInitialState();
     startDay(g);
     expect(buy(g, "kino")).toBe("утром можно только позавтракать");
+  });
+
+  it("утром мытьё недоступно: окно до пар с 06:20 до 08:00 короткое", () => {
+    const g = createInitialState();
+    startDay(g);
+    expect(g.clock).toBe(380);
+    // Мытьё — вечернее дело (вкладка «Соломон»), утром на него нет места.
+    expect(spendBlockReason(g, "wash")).toBe("утром можно только позавтракать");
+    expect(buy(g, "wash")).toBe("утром можно только позавтракать");
+  });
+
+  it("пары начинаются в 08:00", () => {
+    const g = createInitialState();
+    startDay(g);
+    expect(DAY.classesStart).toBe(480);
+    expect(DAY.morningEnd).toBe(480);
   });
 
   it("второй завтрак не даётся", () => {
@@ -64,13 +82,13 @@ describe("утро: завтрак и дорога", () => {
     startDay(g);
     buy(g, "food-cheap");
     chooseTransport(g, "bus");
-    expect(g.cash).toBe(20000 - 120 - 35);
+    expect(g.cash).toBe(20000 - 500 - 35);
 
     const walk = createInitialState();
     startDay(walk);
     buy(walk, "food-cheap");
     chooseTransport(walk, "walk");
-    expect(walk.cash).toBe(20000 - 120);
+    expect(walk.cash).toBe(20000 - 500);
   });
 
   it("пешком Соломон пачкается сильнее, чем на автобусе", () => {

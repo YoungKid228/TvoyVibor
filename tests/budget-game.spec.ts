@@ -150,9 +150,15 @@ test("игра: грязного Соломона не пускают в авт�
   const skip = page.getByRole("button", { name: /Ничего не платить/ });
   await expect(skip).toBeVisible();
   await skip.click();
-  // Решение остаётся в журнале дня — открываем журнал и проверяем.
-  await page.getByText("Что было в этот день").click();
-  await expect(page.getByText(/сегодня ничего не платим/)).toBeVisible();
+  // Решение остаётся в журнале дня, а журнал живёт в кошельке.
+  await page.getByRole("button", { name: /^Кошелёк$/ }).click();
+  // Журнал дней живёт в кошельке; запись об отказе от платежей — там.
+  const journal = page.locator("details", { hasText: "Что было в этот день" });
+  await expect(journal).toBeVisible();
+  await expect(journal.getByText(/сегодня ничего не платим/)).toBeVisible();
+  // Возвращаемся к действиям: вкладки развлечений живут в разделе
+  // «Чем заняться?», а не в кошельке.
+  await page.getByRole("button", { name: /^Чем заняться\?$/ }).first().click();
 
   // Доводим Соломона до сильной грязи: чистота падает на 15 в день, плюс
   // 5 за пары и 3 за автобус. К третьему дню в свободное время Соломон

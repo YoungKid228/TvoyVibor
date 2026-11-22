@@ -18,6 +18,8 @@ import {
   transportBlockReason,
   buy,
   chooseTransport,
+  dinner,
+  finishFun,
   rest,
   saveToSavings,
   skipPayments,
@@ -76,6 +78,12 @@ type GameContextValue = {
   doWithdraw: (amount: number) => void;
   /** Решение «ничего не платить». */
   doSkipPayments: () => void;
+  /** Закончить развлекаться. */
+  doFinishFun: () => void;
+  /** Поужинать. */
+  doDinner: () => void;
+  /** Закрыть уведомление о метели. */
+  doAcknowledgeSnow: () => void;
   chooseEvent: (optionId: string) => void;
   finishDay: () => void;
 };
@@ -272,6 +280,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
         apply((draft) => ({ message: takeFromSavings(draft, amount) })),
       doSkipPayments: () =>
         apply((draft) => ({ message: skipPayments(draft) })),
+      doFinishFun: () =>
+        apply((draft) => ({ message: finishFun(draft) })),
+      doDinner: () =>
+        apply((draft) => ({ message: dinner(draft) })),
+      // Уведомление о метели: помечаем день, чтобы не показывать снова.
+      doAcknowledgeSnow: () =>
+        apply((draft) => {
+          draft.snowNoticeDay = draft.day;
+          return {};
+        }),
       chooseEvent: (optionId) =>
         apply((draft) => ({ message: resolveEvent(draft, optionId) })),
       finishDay: () =>

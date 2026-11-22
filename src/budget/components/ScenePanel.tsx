@@ -14,9 +14,9 @@ import type { Location } from "../core/types";
  * весь экран и пропорциями 3:2, как сами фоны. Картинка не обрезается и не
  * растягивается, поэтому Соломон всегда стоит на своём месте.
  *
- * Поверх кадра — две плашки: часы (сколько времени осталось и чем занят
- * игрок) и «Поспать». Сон закрывает день, поэтому кнопка должна быть на
- * виду всегда.
+ * Поверх кадра — плашка часов (сколько времени осталось и чем занят
+ * игрок). Кнопки сна на сцене нет: сон закрывает день через «Закончить
+ * день» во вкладке «Платежи», и путь у него один.
  */
 
 type Props = {
@@ -30,12 +30,6 @@ type Props = {
   clock: number;
   /** Короткая подпись того, чем занят игрок сейчас. */
   phaseLabel: string;
-  /** Доступен ли сон (иначе кнопка показывает причину). */
-  canSleep: boolean;
-  /** Почему сон недоступен. */
-  sleepHint?: string | null;
-  /** Нажатие «Поспать» — открывает подтверждение. */
-  onSleep: () => void;
 };
 
 /**
@@ -69,9 +63,6 @@ export default function ScenePanel({
   cleanliness,
   clock,
   phaseLabel,
-  canSleep,
-  sleepHint = null,
-  onSleep,
 }: Props) {
   const background = iconUrl(location.background);
   const spot = location.character;
@@ -151,18 +142,6 @@ export default function ScenePanel({
           </span>
           <span className="text-[10px] leading-tight opacity-90">{phaseLabel}</span>
         </div>
-
-        {/* Сон: кнопка всегда на виду — она закрывает день. */}
-        <button
-          type="button"
-          onClick={onSleep}
-          disabled={!canSleep}
-          title={sleepHint ?? "Закончить день сном"}
-          className="absolute right-2 top-2 flex min-h-11 items-center justify-center gap-1.5 rounded-lg border-2 border-stone-800/60 bg-stone-900/80 px-3 text-xs font-bold leading-tight text-stone-50 transition hover:bg-stone-800/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <Icon name="ui/solomon" alt="" size={18} className="flex-shrink-0" />
-          <span>Поспать</span>
-        </button>
       </div>
     </section>
   );

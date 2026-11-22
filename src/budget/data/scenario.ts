@@ -183,7 +183,11 @@ export const EVENTS: GameEvent[] = data.events.map((event) => ({
 }));
 
 /** Расписание дня: часы в минутах от 00:00. */
-export const DAY: DayPlan = data.day;
+export const DAY: DayPlan = {
+  ...data.day,
+  // Конец развлечений — 21:00: после этого вечер занят едой и платежами.
+  funEndMinutes: data.day.funEndMinutes ?? 1260,
+};
 
 export const RULES: Rules = {
   boringDaily: data.rules.boringDaily as number,

@@ -77,7 +77,7 @@
       "id": "food-cheap",
       "label": "Своя еда, готовим дома",
       "icon": "ui/spend-products",
-      "cost": 120,
+      "cost": 500,
       "minutes": 60,
       "location": "dorm",
       "moodGain": -2,
@@ -111,7 +111,7 @@
       "id": "food-luxe",
       "label": "Хороший обед",
       "icon": "ui/spend-cafe",
-      "cost": 500,
+      "cost": 600,
       "minutes": 20,
       "location": "arbat",
       "moodGain": 10,
@@ -336,7 +336,7 @@
       "label": "Помыться",
       "icon": "ui/spend-shower",
       "cost": 200,
-      "minutes": 40,
+      "minutes": 20,
       "location": "bathroom",
       "moodGain": 2,
       "energyCost": 10,
@@ -649,10 +649,11 @@
     "wallet": "dorm"
   },
   "day": {
-    "startMinutes": 360,
-    "morningEnd": 540,
-    "classesStart": 540,
+    "startMinutes": 380,
+    "morningEnd": 480,
+    "classesStart": 480,
     "classesEnd": 900,
+    "funEndMinutes": 1260,
     "nightMinutes": 1380
   },
   "transport": [

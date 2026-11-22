@@ -24,6 +24,12 @@ export async function startGame(page: Page): Promise<void> {
  * потом нажимается главная кнопка действия.
  */
 export async function morning(page: Page): Promise<void> {
+  // В снежный день игра показывает уведомление о метели — закрываем его,
+  // иначе оно перехватывает клики.
+  const notice = page.getByRole("dialog", { name: "Метель" });
+  if (await notice.isVisible()) {
+    await notice.getByRole("button", { name: /^Понятно$/ }).click();
+  }
   await page.getByRole("button", { name: /Своя еда/ }).click();
   await page.getByRole("button", { name: /^Позавтракать$/ }).click();
   await page.getByRole("button", { name: /Автобус/ }).click();
@@ -91,8 +97,11 @@ export async function payHousing(page: Page): Promise<void> {
 
 /** Закончить день сном и перейти к следующему. */
 export async function sleepAndNextDay(page: Page): Promise<void> {
-  // Кнопка сна есть на сцене и видна всегда.
-  await page.getByRole("button", { name: /^Поспать$/ }).click();
+  // Сон — через «Закончить день» во вкладке «Платежи»: отдельной кнопки
+  // на сцене больше нет.
+  await page.getByRole("button", { name: /^Чем заняться\?$/ }).first().click();
+  await page.getByRole("button", { name: /^Платежи$/ }).click();
+  await page.getByRole("button", { name: /^Закончить день$/ }).click();
   // Подтверждение: если времени много, игра предупреждает.
   const confirm = page.getByRole("button", { name: /Всё равно поспать|Да, поспать/ });
   await confirm.click();

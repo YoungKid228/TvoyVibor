@@ -95,20 +95,38 @@ export default function ActionCards({
             onBuy={onBuy}
           />
         ))}
-      </ul>
 
-      {/* «Ничего не платить» — честный вариант: игрок сам решает, что
-          обязательных платежей сегодня не будет. */}
-      {group === "bills" && onSkipPayments && (
-        <button
-          type="button"
-          onClick={onSkipPayments}
-          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-300 bg-white/60 px-3 py-2 text-xs font-bold text-stone-600 transition hover:border-orange-300 hover:text-orange-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
-        >
-          <Icon name="ui/ui-recommend" alt="" size={18} />
-          Ничего не платить
-        </button>
-      )}
+        {/* «Ничего не платить» — такая же карточка, как «Проездной» или
+            «Постирать вещи»: это отказ от обязательных платежей, а не
+            отдельный элемент интерфейса. */}
+        {group === "bills" && onSkipPayments && (
+          <li>
+            <button
+              type="button"
+              onClick={onSkipPayments}
+              className="flex min-h-16 w-full flex-col items-start gap-1 rounded-xl border-2 border-amber-200/70 bg-white px-3 py-2 text-left transition hover:border-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+            >
+              <span className="flex w-full items-baseline justify-between gap-2">
+                <span className="flex items-center gap-2">
+                  <Icon name="ui/ui-recommend" alt="" size={24} className="flex-shrink-0" />
+                  <span className="text-sm font-bold text-stone-900">
+                    Ничего не платить
+                  </span>
+                </span>
+                <span className="shrink-0 font-mono text-base font-bold text-emerald-700">
+                  0 ₽
+                </span>
+              </span>
+              <span className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px]">
+                <span className="text-stone-600">без затрат</span>
+                <span className="font-medium text-amber-700">
+                  — сегодня без жилья, интернета и проездного
+                </span>
+              </span>
+            </button>
+          </li>
+        )}
+      </ul>
     </section>
   );
 }
@@ -216,7 +234,11 @@ function SpendCard({
             <Icon name={spend.icon} alt="" size={24} className="flex-shrink-0" />
             <span className="text-sm font-bold text-stone-900">{spend.label}</span>
           </span>
-          <span className="shrink-0 font-mono text-xs font-bold text-stone-700">
+          <span
+            className={`shrink-0 font-mono text-base font-bold ${
+              spend.cost === 0 ? "text-emerald-700" : "text-red-600"
+            }`}
+          >
             {spend.cost === 0
               ? "бесплатно"
               : `−${spend.cost.toLocaleString("ru-RU")} ₽`}

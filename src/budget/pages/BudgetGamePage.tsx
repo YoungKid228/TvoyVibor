@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PixelButton from "../../components/PixelButton";
 import Icon from "../components/Icon";
 import ActionCards, { type SpendGroup } from "../components/ActionCards";
@@ -7,6 +7,7 @@ import BottomNav, { type PanelTab } from "../components/BottomNav";
 import EventScreen from "../components/EventScreen";
 import LossScreen from "../components/LossScreen";
 import SleepConfirm from "../components/SleepConfirm";
+import SnowNotice from "../components/SnowNotice";
 import MorningSheet from "../components/MorningSheet";
 import ResultScreen from "../components/ResultScreen";
 import RulesScreen from "../components/RulesScreen";
@@ -24,9 +25,11 @@ import {
 } from "../data/scenario";
 import {
   hasInternet,
+  isSnowDay,
   laundryDue,
   restBlockReason,
   spendBlockReason,
+  transportCost,
 } from "../core/reducer";
 import { useGame } from "../state/BudgetGameContext";
 import type { ScenarioKey, SpendId } from "../core/types";
@@ -234,6 +237,92 @@ const ACTIVITY_TABS: { id: SpendGroup; label: string; icon: string }[] = [
   { id: "bills", label: "Платежи", icon: "ui/ui-mandatory" },
 ];
 
+/**
+ * Главная кнопка вкладки — как утром («Позавтракать», «Ехать на пары»).
+ *
+ * У каждой вечерней вкладки своя кнопка:
+ *   «Развлечься» — «Закончить развлекаться»: вечер уходит на дело;
+ *   «Кушать»     — «Поужинать»: второй приём пищи, без него Соломон
+ *                  голодает, потому что сон опустошает сытость;
+ *   «Платежи»    — «Закончить день»: закрывает день и открывает
+ *                  подтверждение сна. Раньше сон вызывался кнопкой «Поспать»
+ *                  на сцене — теперь путь один.
+ */
+/**
+ * Закрыта ли вкладка вечернего времени.
+ *
+ * «Развлечься» закрывается кнопкой «Закончить развлекаться» (или сама,
+ * когда вышло время до 21:00), «Кушать» — когда Соломон сыт: еда больше
+ * не лезет. «Платежи» открыты до конца дня.
+ */
+function activityTabClosed(
+  group: SpendGroup,
+  state: ReturnType<typeof useGame>["state"],
+): boolean {
+  if (group === "fun") return state.funClosed;
+  if (group === "food") return state.mealsToday >= RULES.mealsPerDay;
+  return false;
+}
+
+/**
+ * Следующая открытая вкладка после указанной.
+ *
+ * Порядок вечера: развлечься → кушать → платежи. Закрытые вкладки
+ * пропускаются: если развлечения закончены, а Соломон уже сыт, остаются
+ * только платежи.
+ */
+function nextOpenTab(
+  after: SpendGroup,
+  state: ReturnType<typeof useGame>["state"],
+): SpendGroup {
+  const order: SpendGroup[] = ["fun", "food", "bills"];
+  const start = order.indexOf(after);
+  for (let i = start + 1; i < order.length; i += 1) {
+    if (!activityTabClosed(order[i], state)) return order[i];
+  }
+  return "bills";
+}
+
+/** Первая открытая вкладка — с неё начинается свободное время. */
+function firstOpenTab(state: ReturnType<typeof useGame>["state"]): SpendGroup {
+  const order: SpendGroup[] = ["fun", "food", "bills"];
+  return order.find((group) => !activityTabClosed(group, state)) ?? "bills";
+}
+
+function tabCta(
+  activityTab: SpendGroup,
+  state: ReturnType<typeof useGame>["state"],
+  actions: {
+    doFinishFun: () => void;
+    doDinner: () => void;
+    askSleep: () => void;
+  },
+): { label: string; icon: string; onClick: () => void; disabled?: boolean } {
+  if (activityTab === "fun") {
+    return {
+      label: "Закончить развлекаться",
+      icon: "ui/spend-kino",
+      onClick: actions.doFinishFun,
+      disabled: state.funClosed,
+    };
+  }
+  if (activityTab === "food") {
+    return {
+      label: "Поужинать",
+      icon: "ui/spend-breakfast",
+      onClick: actions.doDinner,
+      disabled: state.mealsToday >= RULES.mealsPerDay,
+    };
+  }
+  return {
+    label: "Закончить день",
+    // Отдельной иконки ночи в наборе нет — берём часы: они и так означают
+    // время суток.
+    icon: "ui/ui-clock",
+    onClick: actions.askSleep,
+  };
+}
+
 function DayScreen() {
   const game = useGame();
   const { state } = game;
@@ -256,6 +345,9 @@ function DayScreen() {
   // Счёт на лечение приходит ночью: показываем окно, когда счёт изменился.
   const [billsShown, setBillsShown] = useState(state.treatmentBills);
   const [showBill, setShowBill] = useState(false);
+  // Метель — уведомление при подъёме: игрок должен знать про неё до выбора
+  // дороги, иначе он выбирает транспорт вслепую.
+  const [snowNotice, setSnowNotice] = useState(false);
 
   useEffect(() => {
     if (state.treatmentBills > billsShown) {
@@ -263,6 +355,17 @@ function DayScreen() {
       setShowBill(true);
     }
   }, [state.treatmentBills, billsShown]);
+
+  // Уведомление о метели — один раз в день снегопада, при подъёме.
+  useEffect(() => {
+    if (
+      state.phase === "morning" &&
+      isSnowDay(state) &&
+      state.snowNoticeDay !== state.day
+    ) {
+      setSnowNotice(true);
+    }
+  }, [state.phase, state.day, state.snowNoticeDay]);
 
   const location = locationById(
     state.pendingEvent
@@ -282,6 +385,50 @@ function DayScreen() {
         : state.phase === "done"
           ? "день закончен"
           : "свободное время";
+
+  // Прошлые значения — чтобы отследить момент закрытия вкладки и
+  // переключиться ровно один раз, а не на каждом рендере.
+  const prevFunClosed = useRef(state.funClosed);
+  const prevMeals = useRef(state.mealsToday);
+  const prevPhase = useRef(state.phase);
+
+  /**
+   * Пары кончились — свободное время открывается на первой открытой
+   * вкладке. Если развлечения или еда уже закрыты (вчерашний выбор мог
+   * остаться), открывается та, что ещё доступна.
+   */
+  useEffect(() => {
+    const freeStarted = state.phase === "free" && prevPhase.current !== "free";
+    prevPhase.current = state.phase;
+    if (!freeStarted) return;
+    setTab("spend");
+    setActivityTab(firstOpenTab(state));
+  }, [state.phase, state]);
+
+  /**
+   * Вкладка, которая закрылась, уводит игрока на следующую открытую.
+   *
+   * Закончил развлечения — перекидывает на «Кушать»; поужинал — на
+   * «Платежи». Закрытые вкладки пропускаются.
+   */
+  useEffect(() => {
+    const funJustClosed = state.funClosed && !prevFunClosed.current;
+    const mealJustEnded =
+      state.mealsToday >= RULES.mealsPerDay &&
+      prevMeals.current < RULES.mealsPerDay;
+    prevFunClosed.current = state.funClosed;
+    prevMeals.current = state.mealsToday;
+    if (funJustClosed) {
+      setActivityTab((current) =>
+        current === "fun" ? nextOpenTab("fun", state) : current,
+      );
+    }
+    if (mealJustEnded) {
+      setActivityTab((current) =>
+        current === "food" ? nextOpenTab("food", state) : current,
+      );
+    }
+  }, [state.funClosed, state.mealsToday, state]);
 
   /**
    * Трата переносит игрока туда, где она происходит: уроки — в общежитие,
@@ -321,16 +468,14 @@ function DayScreen() {
         onMenu={game.toMenu}
       />
 
-      {/* Сцена: локация, Соломон, часы и кнопка сна. */}
+      {/* Сцена: локация, Соломон и часы. Кнопки сна нет: сон закрывает
+          день через «Закончить день» во вкладке «Платежи». */}
       <ScenePanel
         location={location}
         mood={state.scales.mood}
         cleanliness={state.scales.cleanliness}
         clock={state.clock}
         phaseLabel={phaseLabel}
-        canSleep={!restBlockReason(state)}
-        sleepHint={restBlockReason(state)}
-        onSleep={() => setAskSleep(true)}
       />
 
       {/* Шторка действий. */}
@@ -359,19 +504,25 @@ function DayScreen() {
             >
               ← К завтраку
             </button>
-            <ActionCards
-              state={state}
-              group="care"
-              onBuy={handleBuy}
-            />
-            {tab === "wallet" && (
+            {/* В кошельке — только деньги: карточки ухода за Соломоном
+                живут в своём разделе, а не поверх кошелька. */}
+            {tab === "wallet" ? (
               <WalletPanel
                 cash={state.cash}
                 savings={state.savings}
                 income={state.income}
                 expenses={state.expenses}
+                log={state.log}
+                day={state.day}
+                dayNotes={state.dayNotes}
                 onSave={game.doSave}
                 onWithdraw={game.doWithdraw}
+              />
+            ) : (
+              <ActionCards
+                state={state}
+                group="care"
+                onBuy={handleBuy}
               />
             )}
           </ActionSheet>
@@ -404,6 +555,15 @@ function DayScreen() {
                 : undefined
             }
             description={SECTION_TITLES[tab].description}
+            cta={
+              tab === "spend" && !state.pendingEvent
+                ? tabCta(activityTab, state, {
+                    doFinishFun: game.doFinishFun,
+                    doDinner: game.doDinner,
+                    askSleep: () => setAskSleep(true),
+                  })
+                : undefined
+            }
           >
             {/* Событие — первым делом: пока оно открыто, день не идёт
                 дальше, а значит оно и есть главное, что сейчас на экране. */}
@@ -424,6 +584,9 @@ function DayScreen() {
                     savings={state.savings}
                     income={state.income}
                     expenses={state.expenses}
+                    log={state.log}
+                    day={state.day}
+                    dayNotes={state.dayNotes}
                     onSave={game.doSave}
                     onWithdraw={game.doWithdraw}
                   />
@@ -438,31 +601,6 @@ function DayScreen() {
                 <p className="text-center text-sm text-stone-700">
                   {solomonLine(state.scales.mood)}
                 </p>
-                <details
-                  className="rounded-lg border border-stone-300 bg-white p-3 text-sm"
-                >
-                  <summary className="cursor-pointer font-medium text-stone-700">
-                    Что было в этот день
-                  </summary>
-                  {state.dayNotes.length > 0 && (
-                    <ul className="mt-2 list-disc pl-5 text-stone-600">
-                      {state.dayNotes.map((note, index) => (
-                        <li key={`${note}-${index}`}>{note}</li>
-                      ))}
-                    </ul>
-                  )}
-                  <ul className="mt-2 list-disc pl-5 text-stone-600">
-                    {state.log
-                      .slice(-3)
-                      .reverse()
-                      .map((entry) => (
-                        <li key={entry.day}>
-                          <span className="font-medium">День {entry.day}:</span>{" "}
-                          {entry.actions.join("; ") || "без действий"}
-                        </li>
-                      ))}
-                  </ul>
-                </details>
               </>
             )}
           </ActionSheet>
@@ -488,6 +626,18 @@ function DayScreen() {
         onTab={handleTab}
         disabled={Boolean(state.pendingEvent)}
       />
+
+      {/* Уведомление о метели — поверх всего: игрок должен узнать про
+          снегопад до выбора дороги. */}
+      {snowNotice && (
+        <SnowNotice
+          taxiCost={transportCost(state, "taxi")}
+          onClose={() => {
+            setSnowNotice(false);
+            game.doAcknowledgeSnow();
+          }}
+        />
+      )}
 
       {/* Подтверждение сна — поверх всего: сон закрывает день, и спросить
           надо так, чтобы вопрос не потерялся за шторкой. */}

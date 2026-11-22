@@ -74,7 +74,11 @@ export default function EventScreen({ event, onChoose, error }: Props) {
                   {option.label}
                 </span>
               </span>
-              <span className="font-mono text-xs text-stone-700">
+              <span
+                className={`font-mono text-base font-bold ${
+                  option.cost === 0 ? "text-emerald-700" : "text-red-600"
+                }`}
+              >
                 {option.cost === 0
                   ? "бесплатно"
                   : `−${option.cost.toLocaleString("ru-RU")} ₽`}

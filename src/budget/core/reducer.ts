@@ -70,6 +70,17 @@ export function createInitialState(
       телефон: 0,
       накопления: 0,
     },
+    // Расходы за текущий день — они попадают в журнал в кошельке.
+    daySpentByCategory: {
+      обязательные: 0,
+      быт: 0,
+      развлечения: 0,
+      покупки: 0,
+      подарки: 0,
+      телефон: 0,
+      накопления: 0,
+    },
+    snowNoticeDay: null,
     phoneResolved: false,
     giftResolved: false,
     phoneBroken: false,
@@ -81,6 +92,7 @@ export function createInitialState(
     washesToday: 0,
     laundriesToday: 0,
     funToday: 0,
+    funClosed: false,
     breakfastToday: false,
     transportToday: null,
     mealsToday: 0,
@@ -156,8 +168,15 @@ export function spendBlockReason(
   // тогда, когда действие выполнить нельзя.
   if (state.phase === "done") return "день уже закончился";
   if (state.phase === "morning") {
-    if (!spendId.startsWith("food-")) return "утром можно только позавтракать";
-    if (state.breakfastToday) return "завтрак уже был";
+    // Утром — только завтрак: окно с 06:20 до 08:00 короткое, и мытьё в
+    // него не влезает. Помыться Соломон может вечером, во вкладке
+    // «Соломон».
+    if (!spendId.startsWith("food-")) {
+      return "утром можно только позавтракать";
+    }
+    if (state.breakfastToday) {
+      return "завтрак уже был";
+    }
     if (state.clock + spend.minutes > DAY.morningEnd) {
       return "не успеваешь к парам";
     }
@@ -208,6 +227,17 @@ export function spendBlockReason(
     state.scales.hunger <= 0
   ) {
     return "Соломон голоден — не до развлечений";
+  }
+  // Развлечения заканчиваются в 21:00: ночь близко, а Соломону спать.
+  if (
+    ENTERTAINMENT_SPENDS.includes(spendId) &&
+    state.clock + spend.minutes > DAY.funEndMinutes
+  ) {
+    return "уже 21:00 — пора заканчивать развлечения";
+  }
+  // Игрок сам закрыл развлечения — вечер занят делом.
+  if (ENTERTAINMENT_SPENDS.includes(spendId) && state.funClosed) {
+    return "развлечения закончены";
   }
   // Долга нет: без денег трата не проходит.
   if (spend.cost > 0 && !canPay(state, spend.cost)) {
@@ -462,6 +492,45 @@ export function skipPayments(state: GameState): string {
   return "платежи отложены";
 }
 
+/**
+ * Закончить развлекаться.
+ *
+ * Игрок сам решает, что вечер закончён: карточки развлечений
+ * недоступны до следующего дня, а остаток времени уходит на еду, платежи
+ * и сон. Кнопка появляется внизу вкладки «Развлечься».
+ *
+ * Если игрок и так потратил на развлечения всё время до 21:00, кнопка
+ * срабатывает сама — см. `advanceFreeTime()`.
+ */
+export function finishFun(state: GameState): string {
+  if (state.funClosed) return "развлечения уже закончены";
+  state.funClosed = true;
+  state.dayActions.push("развлечения закончены");
+  state.dayNotes.push("развлечения закончены — вечер занят делом");
+  return "развлечения закончены";
+}
+
+/**
+ * Поужинать.
+ *
+ * Второй приём пищи: сон опустошает сытость, и без ужина Соломон голодает.
+ * Если есть приготовленная еда — съедается она, иначе покупается своя.
+ */
+export function dinner(state: GameState): string {
+  if (state.phase !== "free") return "ужинать рано";
+  if (state.mealsToday >= RULES.mealsPerDay) {
+    return `Соломон сыт: еда больше не лезет (${RULES.mealsPerDay} приёма пищи в день)`;
+  }
+  const leftovers = spendById("food-leftovers");
+  const own = spendById("food-cheap");
+  // Сначала — то, что уже приготовлено: это дешевле и не тратит время.
+  if (state.mealStock.servings > 0 && leftovers) {
+    return buy(state, "food-leftovers");
+  }
+  if (own) return buy(state, "food-cheap");
+  return "нечего есть";
+}
+
 /** Сон: закрывает день. */
 export function rest(state: GameState): string {
   const reason = restBlockReason(state);
@@ -574,6 +643,11 @@ export function advance(state: GameState): string[] {
           state.pendingEvent = event;
           return state.dayActions;
         }
+        // Развлечения закончились сами: время вышло, а игрок всё ещё
+        // сидит в развлечениях — закрываем их, чтобы вечер ушёл на дело.
+        if (!state.funClosed && state.clock >= DAY.funEndMinutes) {
+          finishFun(state);
+        }
         return state.dayActions;
       }
       default:
@@ -603,6 +677,7 @@ export function startDay(state: GameState): string[] {
   state.washesToday = 0;
   state.laundriesToday = 0;
   state.funToday = 0;
+  state.funClosed = false;
   state.breakfastToday = false;
   state.transportToday = null;
   state.mealsToday = 0;
@@ -610,6 +685,11 @@ export function startDay(state: GameState): string[] {
   state.clock = DAY.startMinutes;
   state.phase = "morning";
   state.dayNotes = decay(state);
+  // Новый день — новый счёт расходов: журнал в кошельке показывает траты
+  // по дням.
+  for (const key of Object.keys(state.daySpentByCategory) as (keyof typeof state.daySpentByCategory)[]) {
+    state.daySpentByCategory[key] = 0;
+  }
   // Еда хранится два дня: приготовили в день D — доступна в D и D+1,
   // а на D+2 она портится и пропадает.
   if (
@@ -724,6 +804,7 @@ export function endDay(state: GameState, actions: string[]): void {
     cleanliness: state.scales.cleanliness,
     actions,
     notes: state.dayNotes,
+    spentByCategory: { ...state.daySpentByCategory },
   });
 
   state.dayActions = [];
@@ -752,12 +833,17 @@ export function normalizeState(state: GameState): GameState {
     ...state,
     dayStarted,
     dayActions: dayStarted ? state.dayActions : [],
+    // Дневной счёт расходов: у старых сохранений его нет — берём из
+    // общего счёта, иначе журнал в кошельке был бы пустым.
+    daySpentByCategory: state.daySpentByCategory ?? { ...state.spentByCategory },
     dayNotes: state.dayNotes ?? [],
+    snowNoticeDay: state.snowNoticeDay ?? null,
     sleepsToday: state.sleepsToday ?? 0,
     petsToday: state.petsToday ?? 0,
     washesToday: state.washesToday ?? 0,
     laundriesToday: state.laundriesToday ?? 0,
     funToday: state.funToday ?? 0,
+    funClosed: state.funClosed ?? false,
     breakfastToday: state.breakfastToday ?? false,
     transportToday: state.transportToday ?? null,
     mealsToday: state.mealsToday ?? 0,

@@ -398,13 +398,13 @@ def check_content(doc: str) -> None:
             fail.append(f"обязательный платёж {spend} ({label}) не описан в документе")
 
     # Расписание дня: утро, пары, свободное время, сон.
-    if b.DAY_START != 360:
-        fail.append("день должен начинаться в 06:00")
-    if b.CLASSES_START != 540 or b.CLASSES_END != 900:
-        fail.append("пары должны идти с 09:00 до 15:00")
+    if b.DAY_START != 380:
+        fail.append("день должен начинаться в 06:20")
+    if b.CLASSES_START != 480 or b.CLASSES_END != 900:
+        fail.append("пары должны идти с 08:00 до 15:00")
     if b.NIGHT != 1380:
         fail.append("ночь должна наступать в 23:00")
-    for text in ("06:00", "09:00", "15:00", "23:00"):
+    for text in ("06:20", "08:00", "15:00", "23:00"):
         if text not in doc:
             fail.append(f"время {text} не описано в документе")
 
@@ -495,8 +495,8 @@ def check_content(doc: str) -> None:
 
     # Долга нет: без денег жильё не оплачивается, кошелёк не уходит в минус.
     g = b.Game(b.SHORT)
-    # Денег хватает на завтрак и дорогу, но не на жильё.
-    g.cash = 200
+    # Денег хватает на завтрак (500 ₽) и дорогу (35 ₽), но не на жильё.
+    g.cash = 600
     g.savings = 0
     g.start_day()
     g.buy("food-cheap")

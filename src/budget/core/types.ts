@@ -152,6 +152,8 @@ export type DayPlan = {
   classesStart: number;
   /** Конец пар. */
   classesEnd: number;
+  /** После этого времени развлечения закончены — вечер занят делом. */
+  funEndMinutes: number;
   /** После этого времени день закончен — только сон. */
   nightMinutes: number;
 };
@@ -326,6 +328,8 @@ export type DayLogEntry = {
   actions: string[];
   /** Причины изменения шкал в этот день. */
   notes: string[];
+  /** Сколько потрачено за день по каждой статье. */
+  spentByCategory: Record<SpendCategory, number>;
 };
 
 /** Причина проигрыша. */
@@ -394,6 +398,20 @@ export type GameState = {
   income: number;
   expenses: number;
   spentByCategory: Record<SpendCategory, number>;
+  /**
+   * Расходы по статьям за текущий день.
+   *
+   * Общий счёт живёт всю игру, а дневной — обнуляется каждый день: он
+   * попадает в журнал в кошельке («сколько потратили на что»).
+   */
+  daySpentByCategory: Record<SpendCategory, number>;
+  /**
+   * День, в который игроку показали уведомление о метели.
+   *
+   * Уведомление одно на день: показываем при подъёме в снежный день и
+   * больше не повторяем, даже если игрок перезагрузит страницу.
+   */
+  snowNoticeDay: number | null;
   /** Флаги одноразовых событий — чтобы нельзя было пройти их дважды. */
   phoneResolved: boolean;
   giftResolved: boolean;
@@ -414,6 +432,13 @@ export type GameState = {
   laundriesToday: number;
   /** Сколько развлечений было сегодня. */
   funToday: number;
+  /**
+   * Игрок закончил развлекаться сам.
+   *
+   * После этого карточки развлечений недоступны до следующего дня: вечер
+   * уходит на еду, платежи и сон.
+   */
+  funClosed: boolean;
   /** Завтрак выбран? */
   breakfastToday: boolean;
   /** Как добрались до пар? */

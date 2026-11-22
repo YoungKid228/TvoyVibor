@@ -22,7 +22,10 @@ export function pay(
   if (state.cash >= amount) {
     state.cash -= amount;
     state.expenses += amount;
-    if (category) state.spentByCategory[category] += amount;
+    if (category) {
+      state.spentByCategory[category] += amount;
+      state.daySpentByCategory[category] += amount;
+    }
     return `-${amount}`;
   }
   if (state.savings >= amount - state.cash) {
@@ -30,7 +33,10 @@ export function pay(
     state.savings -= take;
     state.cash -= amount - take;
     state.expenses += amount;
-    if (category) state.spentByCategory[category] += amount;
+    if (category) {
+      state.spentByCategory[category] += amount;
+      state.daySpentByCategory[category] += amount;
+    }
     return `-${amount} (из подушки ${take})`;
   }
   return "нет денег";
@@ -57,6 +63,7 @@ export function save(state: GameState, amount: number): string {
   state.cash -= amount;
   state.savings += amount;
   state.spentByCategory["накопления"] += amount;
+  state.daySpentByCategory["накопления"] += amount;
   return `подушка +${amount}`;
 }
 

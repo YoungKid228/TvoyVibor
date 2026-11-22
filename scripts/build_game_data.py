@@ -60,10 +60,11 @@ data["professions"] = [
 # Часы дня. Утро — завтрак и дорога, потом пары до 15:00, потом свободное
 # время до ночи. Всё в минутах от 00:00.
 data["day"] = collections.OrderedDict([
-    ("startMinutes", 360),      # 06:00 — начало дня
-    ("morningEnd", 540),        # 09:00 — к этому времени нужно успеть к парам
-    ("classesStart", 540),      # 09:00 — начало пар
+    ("startMinutes", 380),      # 06:20 — подъём
+    ("morningEnd", 480),        # 08:00 — к этому времени нужно успеть к парам
+    ("classesStart", 480),      # 08:00 — начало пар
     ("classesEnd", 900),        # 15:00 — конец пар
+    ("funEndMinutes", 1260),    # 21:00 — конец развлечений
     ("nightMinutes", 1380),     # 23:00 — после этого только сон
 ])
 
@@ -93,7 +94,7 @@ data["spends"] = [
     # зато после неё остаётся запас еды на два дня (порциями — mealServings).
     {
         "id": "food-cheap", "label": "Своя еда, готовим дома", "icon": "ui/spend-products",
-        "cost": 120, "minutes": 60, "location": "dorm",
+        "cost": 500, "minutes": 60, "location": "dorm",
         "moodGain": -2, "energyCost": 15, "energyGain": 0,
         "hungerGain": 45, "cleanlinessGain": 0, "repGain": 0,
         "category": "обязательные", "preparesMeal": True, "requires": None,
@@ -107,7 +108,7 @@ data["spends"] = [
     },
     {
         "id": "food-luxe", "label": "Хороший обед", "icon": "ui/spend-cafe",
-        "cost": 500, "minutes": 20, "location": "arbat",
+        "cost": 600, "minutes": 20, "location": "arbat",
         "moodGain": 10, "energyCost": 0, "energyGain": 25,
         "hungerGain": 55, "cleanlinessGain": 0, "repGain": 0,
         "category": "обязательные", "preparesMeal": False, "requires": "clean",
@@ -203,7 +204,7 @@ data["spends"] = [
     },
     {
         "id": "wash", "label": "Помыться", "icon": "ui/spend-shower",
-        "cost": 200, "minutes": 40, "location": "bathroom",
+        "cost": 200, "minutes": 20, "location": "bathroom",
         "moodGain": 2, "energyCost": 10, "energyGain": 0,
         "hungerGain": 0, "cleanlinessGain": 0, "repGain": 0,
         "category": "быт", "preparesMeal": False, "requires": None,

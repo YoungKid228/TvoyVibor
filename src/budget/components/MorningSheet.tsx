@@ -47,6 +47,8 @@ export default function MorningSheet({
   onTransport,
 }: Props) {
   const [tab, setTab] = useState<MorningTab>("breakfast");
+  // Выбранный вариант завтрака. Мытья здесь нет: помыться Соломон может
+  // во вкладке «Соломон», а утреннее окно короткое — с 06:20 до 08:00.
   const [food, setFood] = useState<SpendId>(DEFAULT_FOOD);
   const [transport, setTransport] = useState<TransportId>(DEFAULT_TRANSPORT);
 
@@ -59,7 +61,6 @@ export default function MorningSheet({
   const foods = FOOD_SPENDS.map((id) =>
     SPENDS.find((spend) => spend.id === id),
   ).filter((spend): spend is NonNullable<typeof spend> => Boolean(spend));
-
   const foodBlocked = state.breakfastToday
     ? "завтрак уже был"
     : spendBlockReason(state, food);
@@ -74,7 +75,7 @@ export default function MorningSheet({
       activeTab={tab}
       onTab={(id) => setTab(id as MorningTab)}
       title={breakfast ? "Завтрак" : "Отправиться на учёбу"}
-      timeLabel="06:00 — утро"
+      timeLabel="06:20 — утро"
       description={
         breakfast
           ? "Выберите вариант завтрака на сегодня: сначала завтрак, потом дорога на пары."
@@ -218,7 +219,16 @@ function OptionCard({
           </span>
         </div>
         <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
-          <span className="font-mono font-bold text-stone-700">{price}</span>
+          {/* Цена — самое важное число на карточке: красная и на размер
+              больше. Бесплатное — зелёное, чтобы «0 ₽» не читалось как
+              запрет. */}
+          <span
+            className={`font-mono text-base font-bold ${
+              price === "бесплатно" ? "text-emerald-700" : "text-red-600"
+            }`}
+          >
+            {price}
+          </span>
           <span className="text-stone-500">{minutes} мин</span>
           {effects.slice(0, 3).map((effect) => (
             <span
@@ -281,7 +291,9 @@ function transportEffects(
     effects.push({ text: `энергия −${energyCost}`, tone: "cost" });
   }
   if (dirt > 0) {
-    effects.push({ text: `пачкается +${dirt}`, tone: "cost" });
+    // «Чистота −8» вместо «пачкается +8»: величина читается прямо, а не
+    // требует догадываться, плюс это или минус.
+    effects.push({ text: `Чистота −${dirt}`, tone: "cost" });
   }
   if (moodGain > 0) {
     effects.push({ text: `настроение +${moodGain}`, tone: "gain" });
