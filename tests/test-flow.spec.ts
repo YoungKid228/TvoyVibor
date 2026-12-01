@@ -82,13 +82,13 @@ test("результат содержит блоки, профиль и пере
   );
   await expect(page.getByTestId("result-ending")).toBeVisible();
 
-  // переход на направления с экрана окончания
+  // переход на конкретную программу с экрана окончания
   await page
     .getByTestId("result-action")
-    .filter({ hasText: "Смотреть направления подготовки" })
+    .filter({ hasText: "Экономика и бухгалтерский учёт" })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Направления подготовки" }),
+    page.getByRole("heading", { name: /Экономика и бухгалтерский учёт/ }),
   ).toBeVisible();
 });
 

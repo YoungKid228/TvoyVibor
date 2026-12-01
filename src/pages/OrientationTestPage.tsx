@@ -278,16 +278,7 @@ export default function OrientationTestPage({
         <p className="mb-6 text-sm leading-relaxed text-stone-600">
           {test.tasks.intro}
         </p>
-        <div className="mb-6 flex flex-col gap-2">
-          {test.tasks.items.map((item, index) => (
-            <PixelCard key={item.id}>
-              <p className="text-sm font-medium">
-                {index + 1}. {item.text}
-              </p>
-            </PixelCard>
-          ))}
-        </div>
-        <div className="flex items-center justify-between">
+        <div className="mb-6 flex items-center justify-between">
           <PixelButton
             type="button"
             data-testid="back-btn"

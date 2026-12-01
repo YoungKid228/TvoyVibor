@@ -12,7 +12,7 @@ type Props = {
 };
 
 const audienceLabels: Record<Audience, string> = {
-  school: "Я школьник (8–11 класс)",
+  school: "Я школьник (9–11 класс)",
   adult: "Я взрослый поступающий (СПО, вуз, смена ступени)",
 };
 

@@ -97,10 +97,13 @@ describe("OrientationResultScreen", () => {
     );
     fireEvent.click(
       getAllByTestId("result-action").find((el) =>
-        el.textContent?.includes("направления"),
+        el.textContent?.includes("Банковское дело"),
       )!,
     );
-    expect(onNavigate).toHaveBeenCalledWith({ kind: "directions" });
+    expect(onNavigate).toHaveBeenCalledWith({
+      kind: "program",
+      programId: "banking",
+    });
   });
 
   it("у низкого результата есть переход в игру, а не только в направления", () => {
@@ -115,6 +118,42 @@ describe("OrientationResultScreen", () => {
     );
     const labels = getAllByTestId("result-action").map((el) => el.textContent);
     expect(labels.join(" ")).toContain("экономическую игру");
+  });
+
+  it("кнопки нарастают вместе с баллом: от игры к конкретным программам", () => {
+    const labelsOf = (total: number) => {
+      const result = scoreOrientationTest(
+        school,
+        answersForTotal(school, total),
+        null,
+      );
+      const { getAllByTestId } = render(
+        <OrientationResultScreen
+          test={school}
+          result={result}
+          onRestart={() => {}}
+          onNavigate={() => {}}
+        />,
+      );
+      const labels = getAllByTestId("result-action").map((el) => el.textContent);
+      cleanup();
+      return labels.join(" | ");
+    };
+
+    // 20–24: только игра
+    expect(labelsOf(22)).toBe("Попробовать экономическую игру");
+    // 25–44: галерея и игра
+    expect(labelsOf(34)).toContain("галерее");
+    expect(labelsOf(34)).toContain("экономическую игру");
+    // 45–59: СПО и направления
+    expect(labelsOf(52)).toContain("Экономика и бухгалтерский учёт");
+    expect(labelsOf(52)).toContain("Направления подготовки");
+    // 60–79: СПО, банковское дело и галерея
+    expect(labelsOf(70)).toContain("Банковское дело");
+    expect(labelsOf(70)).toContain("галерее");
+    // 80–100: СПО, банковское дело, бакалавриат и галерея
+    expect(labelsOf(90)).toContain("Финансы и кредит");
+    expect(labelsOf(90)).toContain("галерее");
   });
 });
 

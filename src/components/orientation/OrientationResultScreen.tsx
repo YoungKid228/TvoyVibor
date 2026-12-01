@@ -71,11 +71,11 @@ export default function OrientationResultScreen({
         <p className="mt-2 text-sm text-stone-700">{band.ending.text}</p>
 
         <div className="mt-4 flex flex-col gap-2">
-          {band.ending.actions.map((action) => (
+          {band.ending.actions.map((action, index) => (
             <PixelButton
               key={action.label}
               type="button"
-              variant={action.target.kind === "directions" ? "primary" : "neutral"}
+              variant={index === 0 ? "primary" : "neutral"}
               data-testid="result-action"
               onClick={() => onNavigate(action.target)}
               className="min-h-11 px-4 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
