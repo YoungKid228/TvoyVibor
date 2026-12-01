@@ -10,7 +10,6 @@
 import mood from './mood.png';
 import energy from './energy.png';
 import hunger from './hunger.png';
-import hygiene from './hygiene.png';
 import solomon from './solomon.png';
 // Сердечки пришли вместе с иконками Соломона и лежат в assets/squirrel.
 import heart1 from '../squirrel/heart_1.png';
@@ -20,7 +19,6 @@ import heart3 from '../squirrel/heart_3.png';
 // Фоны локаций. Лежат в `src/assets/backgrounds/` — это готовые сцены
 // без персонажа, в игре Соломон ставится на них поверх.
 import locArbatBg from '../backgrounds/loc-arbat.png';
-import locBathroomBg from '../backgrounds/loc-bathroom.png';
 import locCityBg from '../backgrounds/loc-city.png';
 import locDormBg from '../backgrounds/loc-dorm.png';
 import locEmbankmentBg from '../backgrounds/loc-embankment.png';
@@ -38,7 +36,6 @@ import spendKino from './spend-kino.png';
 import spendPark from './spend-park.png';
 import spendProducts from './spend-products.png';
 import spendSchnitzel from './spend-schnitzel.png';
-import spendShower from './spend-shower.png';
 
 // Иконки профессий (prof-*)
 import profCourier from './prof-courier.png';
@@ -49,7 +46,6 @@ import profStudent from './prof-student.png';
 
 // Иконки крупных покупок (item-*)
 import itemLaptop from './item-laptop.png';
-import itemWasher from './item-washer.png';
 
 // Иконки событий (event-*)
 import eventBlizzardBus from './event-blizzard-bus.png';
@@ -64,7 +60,6 @@ import eventPhoneRepair from './event-phone-repair.png';
 
 // Иконки мест (loc-*)
 import locArbat from './loc-arbat.png';
-import locBathroom from './loc-bathroom.png';
 import locCity from './loc-city.png';
 import locDorm from './loc-dorm.png';
 import locEmbankment from './loc-embankment.png';
@@ -97,7 +92,6 @@ const ICON_MAP: Record<string, string> = {
   'ui/mood': mood,
   'ui/energy': energy,
   'ui/hunger': hunger,
-  'ui/hygiene': hygiene,
   'ui/solomon': solomon,
   'ui/heart-1': heart1,
   'ui/heart-2': heart2,
@@ -112,7 +106,6 @@ const ICON_MAP: Record<string, string> = {
   'ui/spend-park': spendPark,
   'ui/spend-products': spendProducts,
   'ui/spend-schnitzel': spendSchnitzel,
-  'ui/spend-shower': spendShower,
 
   'ui/prof-courier': profCourier,
   'ui/prof-creative': profCreative,
@@ -120,7 +113,6 @@ const ICON_MAP: Record<string, string> = {
   'ui/prof-none': profNone,
   'ui/prof-student': profStudent,
   'ui/item-laptop': itemLaptop,
-  'ui/item-washer': itemWasher,
 
   'ui/event-blizzard-bus': eventBlizzardBus,
   'ui/event-blizzard-taxi': eventBlizzardTaxi,
@@ -133,7 +125,6 @@ const ICON_MAP: Record<string, string> = {
   'ui/event-phone-repair': eventPhoneRepair,
 
   'ui/loc-arbat': locArbat,
-  'ui/loc-bathroom': locBathroom,
   'ui/loc-city': locCity,
   'ui/loc-dorm': locDorm,
   'ui/loc-embankment': locEmbankment,
@@ -155,7 +146,6 @@ const ICON_MAP: Record<string, string> = {
   // Фоны локаций. Лежат в отдельной папке, но идут через тот же реестр:
   // путь в данных уже полный, значит искать надо ровно его.
   'backgrounds/loc-arbat': locArbatBg,
-  'backgrounds/loc-bathroom': locBathroomBg,
   'backgrounds/loc-city': locCityBg,
   'backgrounds/loc-dorm': locDormBg,
   'backgrounds/loc-embankment': locEmbankmentBg,

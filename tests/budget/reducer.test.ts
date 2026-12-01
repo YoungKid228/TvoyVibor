@@ -46,15 +46,6 @@ describe("утро: завтрак и дорога", () => {
     expect(buy(g, "kino")).toBe("утром можно только позавтракать");
   });
 
-  it("утром мытьё недоступно: окно до пар с 06:20 до 08:00 короткое", () => {
-    const g = createInitialState();
-    startDay(g);
-    expect(g.clock).toBe(380);
-    // Мытьё — вечернее дело (вкладка «Соломон»), утром на него нет места.
-    expect(spendBlockReason(g, "wash")).toBe("утром можно только позавтракать");
-    expect(buy(g, "wash")).toBe("утром можно только позавтракать");
-  });
-
   it("пары начинаются в 08:00", () => {
     const g = createInitialState();
     startDay(g);
@@ -89,21 +80,6 @@ describe("утро: завтрак и дорога", () => {
     buy(walk, "food-cheap");
     chooseTransport(walk, "walk");
     expect(walk.cash).toBe(20000 - 500);
-  });
-
-  it("пешком Соломон пачкается сильнее, чем на автобусе", () => {
-    const walk = createInitialState();
-    startDay(walk);
-    buy(walk, "food-cheap");
-    chooseTransport(walk, "walk");
-
-    const bus = createInitialState();
-    startDay(bus);
-    buy(bus, "food-cheap");
-    chooseTransport(bus, "bus");
-
-    // Пешком пачкается сильнее на 5 пунктов (8 против 3).
-    expect(walk.scales.cleanliness).toBe(bus.scales.cleanliness - 5);
   });
 
   it("дорога отнимает сытость", () => {
@@ -162,26 +138,6 @@ describe("свободное время", () => {
     g.scales.energy = 50;
     buy(g, "pet");
     expect(g.scales.energy).toBe(62);
-  });
-
-  it("стирку нельзя повторять весь вечер", () => {
-    const g = freeTimeState();
-    expect(spendBlockReason(g, "laundry")).toBeNull();
-    buy(g, "laundry");
-    expect(spendBlockReason(g, "laundry")).toBe(
-      `стирка на сегодня уже была (${RULES.laundryPerDay})`,
-    );
-  });
-
-  it("мытьё Соломона остаётся один раз в день", () => {
-    const g = freeTimeState();
-    buy(g, "wash");
-    expect(spendBlockReason(g, "wash")).toContain("мытьё");
-  });
-
-  it("«Помыться» — это мытьё Соломона, отдельного мытья себя нет", () => {
-    const g = freeTimeState();
-    expect(buy(g, "wash")).toContain("Помыться");
   });
 });
 

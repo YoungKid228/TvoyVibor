@@ -2,10 +2,10 @@ import type { Scales } from "../core/types";
 import Icon from "./Icon";
 
 /**
- * Панель шкал (HUD) — четыре шкалы.
+ * Панель шкал (HUD) — три шкалы.
  *
- * Настроение и чистота общие у игрока и Соломона: счастье здесь одно,
- * и грязь тоже одна. Шкала настроения помечена — это главная шкала игры.
+ * Настроение общее у игрока и Соломона: счастье здесь одно.
+ * Шкала настроения помечена — это главная шкала игры.
  */
 
 type ScaleKey = keyof Scales;
@@ -57,14 +57,6 @@ const SCALES: ScaleDef[] = [
     color: "#ca8a04",
     icon: "ui/hunger",
   },
-  {
-    key: "cleanliness",
-    label: "Чистота",
-    short: "Чистота",
-    hint: "Общая чистота: игрок и Соломон. Падает на 15 в день. Мытьё — 200 ₽.",
-    color: "#1d4ed8",
-    icon: "ui/hygiene",
-  },
 ];
 
 type Props = {
@@ -73,7 +65,7 @@ type Props = {
 
 export default function ScalePanel({ scales }: Props) {
   return (
-    <div className="grid grid-cols-4 gap-1.5">
+    <div className="grid grid-cols-3 gap-1.5">
       {SCALES.map((scale) => (
         <ScaleBar
           key={scale.key}

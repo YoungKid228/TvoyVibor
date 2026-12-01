@@ -9,12 +9,19 @@
 
 Изменения 19.11.2026 (правки заказчика):
   * модуль «Заработать» убран целиком — работ в игре больше нет;
-  * «Помыться» осталось одно — мытьё Соломона;
   * еда, приготовленная утром, хранится два дня и считается порциями;
   * новое развлечение «Играть в компьютер» (нужен интернет);
   * интернет подорожал на 1000 ₽;
-  * пары и дорога меняют сытость и чистоту;
+  * пары и дорога меняют сытость;
   * без развлечений за день Соломон грустит.
+
+Изменения 27.11.2026 (правки заказчика):
+  * загрязнение убрано целиком: нет шкалы чистоты, нет грязных вариантов
+    спрайта, нет запретов по грязи;
+  * убрано мытьё («Помыться») и стирка («Постирать вещи»);
+  * сон восстанавливает силы полностью (качество сна больше ни от чего
+    не зависит);
+  * локация «Ванная» убрана из данных.
 """
 
 import collections
@@ -27,7 +34,7 @@ with open(PATH, encoding="utf-8") as fh:
     data = json.load(fh, object_pairs_hook=collections.OrderedDict)
 
 # ---------------------------------------------------------------- шкалы ---
-# Четыре шкалы. Настроение общее (и игрока, и Соломона), чистота тоже общая.
+# Три шкалы. Настроение общее (и игрока, и Соломона).
 data["scales"] = [
     {
         "id": "mood", "label": "Настроение", "icon": "ui/mood",
@@ -40,10 +47,6 @@ data["scales"] = [
     {
         "id": "hunger", "label": "Сытость", "icon": "ui/hunger",
         "start": 70, "min": 0, "max": 100, "decay": 25,
-    },
-    {
-        "id": "cleanliness", "label": "Чистота", "icon": "ui/loc-bathroom",
-        "start": 100, "min": 0, "max": 100, "decay": 15,
     },
 ]
 
@@ -76,10 +79,9 @@ data["scenarios"] = collections.OrderedDict([
         ("internetTrialDays", 3),    # первые дни интернет бесплатный
         ("internetDays", 7),         # на сколько дней хватает оплаты
         ("transitDays", 7),          # на сколько дней хватает проездного
-        ("laundryEveryDays", 3),     # как часто нужно стирать вещи
         ("phoneDay", 5), ("giftDay", 6),
         ("snowDays", [4]),           # дни снегопада
-        ("hungerDecay", 25), ("cleanlinessDecay", 15),
+        ("hungerDecay", 25),
     ])),
 ])
 
@@ -96,28 +98,28 @@ data["spends"] = [
         "id": "food-cheap", "label": "Своя еда, готовим дома", "icon": "ui/spend-products",
         "cost": 500, "minutes": 60, "location": "dorm",
         "moodGain": -2, "energyCost": 15, "energyGain": 0,
-        "hungerGain": 45, "cleanlinessGain": 0, "repGain": 0,
+        "hungerGain": 45, "repGain": 0,
         "category": "обязательные", "preparesMeal": True, "requires": None,
     },
     {
         "id": "food-fast", "label": "Фастфуд", "icon": "ui/spend-schnitzel",
         "cost": 250, "minutes": 20, "location": "arbat",
         "moodGain": 5, "energyCost": 0, "energyGain": 12,
-        "hungerGain": 45, "cleanlinessGain": 0, "repGain": 0,
-        "category": "обязательные", "preparesMeal": False, "requires": "clean",
+        "hungerGain": 45, "repGain": 0,
+        "category": "обязательные", "preparesMeal": False, "requires": None,
     },
     {
         "id": "food-luxe", "label": "Хороший обед", "icon": "ui/spend-cafe",
         "cost": 600, "minutes": 20, "location": "arbat",
         "moodGain": 10, "energyCost": 0, "energyGain": 25,
-        "hungerGain": 55, "cleanlinessGain": 0, "repGain": 0,
-        "category": "обязательные", "preparesMeal": False, "requires": "clean",
+        "hungerGain": 55, "repGain": 0,
+        "category": "обязательные", "preparesMeal": False, "requires": None,
     },
     {
         "id": "food-leftovers", "label": "Еда, приготовленная утром", "icon": "ui/spend-breakfast",
         "cost": 0, "minutes": 20, "location": "dorm",
         "moodGain": 0, "energyCost": 0, "energyGain": 6,
-        "hungerGain": 35, "cleanlinessGain": 0, "repGain": 0,
+        "hungerGain": 35, "repGain": 0,
         "category": "обязательные", "preparesMeal": False, "requires": "mealStock",
     },
     # Быстрые завтраки между «своей едой» и фастфудом: сытость меньше,
@@ -126,72 +128,65 @@ data["spends"] = [
         "id": "food-coffee", "label": "Кофе и булочка", "icon": "ui/spend-coffee",
         "cost": 150, "minutes": 15, "location": "arbat",
         "moodGain": 4, "energyCost": 0, "energyGain": 5,
-        "hungerGain": 20, "cleanlinessGain": 0, "repGain": 0,
-        "category": "обязательные", "preparesMeal": False, "requires": "clean",
+        "hungerGain": 20, "repGain": 0,
+        "category": "обязательные", "preparesMeal": False, "requires": None,
     },
     {
         "id": "food-syrniki", "label": "Сырники со сметаной", "icon": "ui/spend-breakfast",
         "cost": 200, "minutes": 25, "location": "arbat",
         "moodGain": 6, "energyCost": 0, "energyGain": 8,
-        "hungerGain": 30, "cleanlinessGain": 0, "repGain": 0,
-        "category": "обязательные", "preparesMeal": False, "requires": "clean",
+        "hungerGain": 30, "repGain": 0,
+        "category": "обязательные", "preparesMeal": False, "requires": None,
     },
     # Обязательные платежи.
     {
         "id": "housing", "label": "Жильё в общежитии", "icon": "ui/loc-dorm",
         "cost": 3500, "minutes": 30, "location": "dorm",
         "moodGain": 2, "energyCost": 0, "energyGain": 0,
-        "hungerGain": 0, "cleanlinessGain": 0, "repGain": 0,
+        "hungerGain": 0, "repGain": 0,
         "category": "обязательные", "preparesMeal": False, "requires": None, "once": True,
     },
     {
         "id": "internet", "label": "Интернет", "icon": "ui/item-laptop",
         "cost": 1500, "minutes": 10, "location": "dorm",
         "moodGain": 0, "energyCost": 0, "energyGain": 0,
-        "hungerGain": 0, "cleanlinessGain": 0, "repGain": 0,
+        "hungerGain": 0, "repGain": 0,
         "category": "обязательные", "preparesMeal": False, "requires": None, "period": True,
     },
     {
         "id": "transit-pass", "label": "Проездной на месяц", "icon": "ui/ui-transport",
         "cost": 1000, "minutes": 20, "location": "city",
         "moodGain": 3, "energyCost": 0, "energyGain": 0,
-        "hungerGain": 0, "cleanlinessGain": 0, "repGain": 0,
+        "hungerGain": 0, "repGain": 0,
         "category": "обязательные", "preparesMeal": False, "requires": None, "period": True,
-    },
-    {
-        "id": "laundry", "label": "Постирать вещи", "icon": "ui/item-washer",
-        "cost": 100, "minutes": 30, "location": "dorm",
-        "moodGain": 3, "energyCost": 2, "energyGain": 0,
-        "hungerGain": 0, "cleanlinessGain": 5, "repGain": 0,
-        "category": "быт", "preparesMeal": False, "requires": None,
     },
     # Развлечения — их немного, и часть из них завязана на интернет.
     {
         "id": "kino", "label": "Поход в кино", "icon": "ui/spend-kino",
         "cost": 800, "minutes": 150, "location": "city",
         "moodGain": 10, "energyCost": 12, "energyGain": 0,
-        "hungerGain": 0, "cleanlinessGain": 0, "repGain": 0,
-        "category": "развлечения", "preparesMeal": False, "requires": "mood+clean",
+        "hungerGain": 0, "repGain": 0,
+        "category": "развлечения", "preparesMeal": False, "requires": "mood",
     },
     {
         "id": "park", "label": "Прогулка в парке", "icon": "ui/spend-park",
         "cost": 200, "minutes": 90, "location": "embankment",
         "moodGain": 8, "energyCost": 8, "energyGain": 0,
-        "hungerGain": 0, "cleanlinessGain": 0, "repGain": 0,
+        "hungerGain": 0, "repGain": 0,
         "category": "развлечения", "preparesMeal": False, "requires": None,
     },
     {
         "id": "tiktok", "label": "Листать тик-токи", "icon": "ui/event-phone-new",
         "cost": 0, "minutes": 60, "location": "dorm",
         "moodGain": 6, "energyCost": 5, "energyGain": 0,
-        "hungerGain": 0, "cleanlinessGain": 0, "repGain": 0,
+        "hungerGain": 0, "repGain": 0,
         "category": "развлечения", "preparesMeal": False, "requires": "internet",
     },
     {
         "id": "computer", "label": "Играть в компьютер", "icon": "ui/item-laptop",
         "cost": 0, "minutes": 90, "location": "dorm",
         "moodGain": 7, "energyCost": 6, "energyGain": 0,
-        "hungerGain": 0, "cleanlinessGain": 0, "repGain": 0,
+        "hungerGain": 0, "repGain": 0,
         "category": "развлечения", "preparesMeal": False, "requires": "internet",
     },
     # Уход за Соломоном.
@@ -199,21 +194,14 @@ data["spends"] = [
         "id": "pet", "label": "Погладить Соломона", "icon": "ui/heart-2",
         "cost": 0, "minutes": 15, "location": "city",
         "moodGain": 5, "energyCost": 0, "energyGain": 12,
-        "hungerGain": 0, "cleanlinessGain": 0, "repGain": 0,
-        "category": "быт", "preparesMeal": False, "requires": None,
-    },
-    {
-        "id": "wash", "label": "Помыться", "icon": "ui/spend-shower",
-        "cost": 200, "minutes": 20, "location": "bathroom",
-        "moodGain": 2, "energyCost": 10, "energyGain": 0,
-        "hungerGain": 0, "cleanlinessGain": 0, "repGain": 0,
+        "hungerGain": 0, "repGain": 0,
         "category": "быт", "preparesMeal": False, "requires": None,
     },
     {
         "id": "lessons", "label": "Сделать уроки", "icon": "ui/prof-student",
         "cost": 0, "minutes": 90, "location": "dorm",
         "moodGain": 3, "energyCost": 15, "energyGain": 0,
-        "hungerGain": 0, "cleanlinessGain": 0, "repGain": 1,
+        "hungerGain": 0, "repGain": 1,
         "category": "быт", "preparesMeal": False, "requires": None,
     },
 ]
@@ -221,15 +209,15 @@ data["spends"] = [
 data["transport"] = [
     {
         "id": "walk", "label": "Пешком", "icon": "ui/event-blizzard-walk",
-        "cost": 0, "minutes": 40, "energyCost": 10, "hungerCost": 5, "dirt": 8, "moodGain": -1,
+        "cost": 0, "minutes": 40, "energyCost": 10, "hungerCost": 5, "moodGain": -1,
     },
     {
         "id": "bus", "label": "Автобус", "icon": "ui/event-blizzard-bus",
-        "cost": 35, "minutes": 35, "energyCost": 3, "hungerCost": 5, "dirt": 3, "moodGain": 0,
+        "cost": 35, "minutes": 35, "energyCost": 3, "hungerCost": 5, "moodGain": 0,
     },
     {
         "id": "taxi", "label": "Такси", "icon": "ui/event-blizzard-taxi",
-        "cost": 150, "minutes": 15, "energyCost": 3, "hungerCost": 5, "dirt": 2, "moodGain": 1,
+        "cost": 150, "minutes": 15, "energyCost": 3, "hungerCost": 5, "moodGain": 1,
     },
 ]
 
@@ -239,29 +227,24 @@ rules = collections.OrderedDict([
     ("boringDaily", 2),
     ("petNeglectMood", 4),      # Соломон скучает без ухода — минус к настроению
     ("sleepMood", 4),
-    ("sleepEnergy", 100),       # сон возвращает силы (если Соломон чистый — полностью)
+    ("sleepEnergy", 100),       # сон возвращает силы полностью
     ("sleepHunger", 30),        # сон опускает сытость, а не поднимает
     ("sleepPerDay", 1),
     ("petPerDay", 3),
-    ("washPerDay", 1),
-    ("laundryPerDay", 1),       # стирка — раз в день, иначе деньги утекают внику
     ("mealsPerDay", 2),         # больше двух приёмов пищи Соломон не съест
     ("mealServings", 3),        # сколько порций в приготовленной еде
     ("mealKeepsDays", 2),       # сколько дней еда хранится (сегодня и ещё один)
     ("funPerDay", 1),           # сколько развлечений нужно за день
     ("noFunMoodPenalty", 12),   # настроение без развлечений за день
     ("repCap", 5),
-    ("cleanAt", 67), ("dirtyAt", 33),
-    ("cleanlinessDecay", 15),
     ("saveBonusAt", 4000), ("saveBonus", 1),
     ("gloomyOwnerMood", 30),
-    ("hungerPenalty", 5), ("hygienePenalty", 3),
+    ("hungerPenalty", 5),
     ("note", "Константы модели. Должны совпадать с scripts/balance_sim.py."),
     # --- пары и уроки ---
     ("classesEnergyCost", 25),
     ("classesMoodCost", 3),
     ("classesHungerCost", 15),
-    ("classesCleanlinessCost", 5),
     ("classesMinutes", 360),
     ("lessonStreakForTutor", 3),
     ("lessonMoodGain", 3),
@@ -274,13 +257,9 @@ rules = collections.OrderedDict([
     # Энергия или сытость на нуле два дня подряд — счёт на лечение.
     ("collapseDaysToBill", 2),
     ("treatmentCost", 1500),
-    # Обморок на морозе: грязный Соломон в метель идёт пешком и мёрзнет.
+    # Обморок на морозе: в метель Соломон идёт пешком и мёрзнет.
     ("sickMoodCost", 5),
     ("sickEnergyCost", 10),
-    # --- качество сна ---
-    ("cleanFactorGood", 1.0),
-    ("cleanFactorWeak", 0.7),
-    ("cleanFactorBad", 0.45),
 ])
 
 data["rules"] = rules
@@ -353,10 +332,14 @@ data["spendCategories"] = collections.OrderedDict([
 # Вкладки: две. Модуль «Заработать» убран по решению заказчика.
 data["tabLocations"] = collections.OrderedDict([
     ("spend", "arbat"),
-    ("solomon", "bathroom"),
+    # Соломон — в общежитии: мытьё и стирка из игры убраны.
+    ("solomon", "dorm"),
     # Кошелёк: деньги лежат в общежитии, там же мы и откладываем подушку.
     ("wallet", "dorm"),
 ])
+
+# Локация «Ванная» ушла из игры вместе с мытьём.
+data.get("locations", {}).pop("bathroom", None)
 
 # Мы — Соломон: игрок сам белка-студент, а не сосед, у которого живёт белка.
 data["meta"]["subtitle"] = "Соломон — студент ПГУ им. Шолом-Алейхема в Биробиджане"

@@ -4,17 +4,16 @@
 
 Скрипт превращает присланный арт в файлы, пригодные для игры:
 
-  1. Позы Соломона. Присланные файлы `pose-N_M.png` — это полотна
-     1024…1193 × 1401…1536 пикселей по ~1.3 МБ каждый (27 файлов, ~34 МБ).
-     Каждая поза приходит в трёх вариантах загрязнения: M = 0 (чистый),
-     1 (слегка грязный), 2 (сильно грязный) — так описано в
-     `assets/squirrel/пояснялка по поводу pose.md`. Номера поз не сплошные:
-     3 в новом наборе отсутствует.
+  1. Позы Соломона. Присланные файлы `pose-N_0.png` — это полотна
+     1024…1193 × 1401…1536 пикселей по ~1.3 МБ каждый. Игра использует
+     только чистый вариант позы: грязные варианты (M = 1 и 2) из игры
+     убраны и лежат в `assets/неиспользуемый материал/squirrel/`.
+     Номера поз не сплошные: 3 в новом наборе отсутствует.
 
      Скрипт обрезает прозрачные поля, приводит все позы к одному масштабу
      (арт вырос в 4.39 раза относительно старых спрайтов) и складывает их
      на общий холст 300×340. После этого любая поза рисуется в игре
-     одинаково крупно, а переключение варианта загрязнения не «прыгает».
+     одинаково крупно.
 
 Фоны локаций (`src/assets/backgrounds/loc-*.png`) готовые и приходят уже без
 персонажа — их скрипт не трогает: в игре Соломон ставится на такой фон по
@@ -47,11 +46,7 @@ ART_SCALE = 4.39
 #
 # Они нарисованы чуть крупнее остальных, и в игре Соломон «прыгал» бы при
 # смене настроения. Коэффициенты приводят высоту персонажа к общим ~296 px.
-POSE_SCALE_FIX = {
-    "pose-11_0.png": 0.902,
-    "pose-12_0.png": 1.021,
-    "pose-13_0.png": 0.902,
-}
+POSE_SCALE_FIX: dict[str, float] = {}
 
 # Позы, которые есть только в старом наборе: новый арт их не содержит.
 LEGACY_ONLY = {"pose-03"}
@@ -97,11 +92,12 @@ def compose(character: Image.Image) -> Image.Image:
 
 
 def build_poses() -> list[str]:
-    """Собрать спрайты поз: новые (с загрязнением) + устаревшая поза 3."""
+    """Собрать спрайты поз: чистые варианты + устаревшая поза 3."""
     SPRITES.mkdir(parents=True, exist_ok=True)
     made: list[str] = []
 
-    for source in sorted(SQUIRREL.glob("pose-*_*.png")):
+    # Только чистые варианты: `pose-N_0.png` → `pose-N.png`.
+    for source in sorted(SQUIRREL.glob("pose-*_0.png")):
         image = Image.open(source).convert("RGBA")
         character = image.crop(character_box(image))
         scale = 1 / ART_SCALE * POSE_SCALE_FIX.get(source.name, 1.0)
@@ -110,7 +106,8 @@ def build_poses() -> list[str]:
              max(1, round(character.height * scale))),
             RESAMPLE,
         )
-        target = SPRITES / source.name
+        # Имя без суффикса варианта: в игре у позы один вид.
+        target = SPRITES / source.name.replace("_0.png", ".png")
         compose(character).save(target, optimize=True)
         made.append(target.name)
 
@@ -121,7 +118,7 @@ def build_poses() -> list[str]:
             continue
         image = Image.open(source).convert("RGBA")
         character = image.crop(character_box(image))
-        target = SPRITES / f"{name.replace('-', '-')}.png"
+        target = SPRITES / f"{name}.png"
         compose(character).save(target, optimize=True)
         made.append(target.name)
 

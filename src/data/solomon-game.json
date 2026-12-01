@@ -41,15 +41,6 @@
       "min": 0,
       "max": 100,
       "decay": 25
-    },
-    {
-      "id": "cleanliness",
-      "label": "Чистота",
-      "icon": "ui/loc-bathroom",
-      "start": 100,
-      "min": 0,
-      "max": 100,
-      "decay": 15
     }
   ],
   "scenarios": {
@@ -62,14 +53,12 @@
       "internetTrialDays": 3,
       "internetDays": 7,
       "transitDays": 7,
-      "laundryEveryDays": 3,
       "phoneDay": 5,
       "giftDay": 6,
       "snowDays": [
         4
       ],
-      "hungerDecay": 25,
-      "cleanlinessDecay": 15
+      "hungerDecay": 25
     }
   },
   "spends": [
@@ -84,7 +73,6 @@
       "energyCost": 15,
       "energyGain": 0,
       "hungerGain": 45,
-      "cleanlinessGain": 0,
       "repGain": 0,
       "category": "обязательные",
       "preparesMeal": true,
@@ -101,11 +89,10 @@
       "energyCost": 0,
       "energyGain": 12,
       "hungerGain": 45,
-      "cleanlinessGain": 0,
       "repGain": 0,
       "category": "обязательные",
       "preparesMeal": false,
-      "requires": "clean"
+      "requires": null
     },
     {
       "id": "food-luxe",
@@ -118,11 +105,10 @@
       "energyCost": 0,
       "energyGain": 25,
       "hungerGain": 55,
-      "cleanlinessGain": 0,
       "repGain": 0,
       "category": "обязательные",
       "preparesMeal": false,
-      "requires": "clean"
+      "requires": null
     },
     {
       "id": "food-leftovers",
@@ -135,7 +121,6 @@
       "energyCost": 0,
       "energyGain": 6,
       "hungerGain": 35,
-      "cleanlinessGain": 0,
       "repGain": 0,
       "category": "обязательные",
       "preparesMeal": false,
@@ -152,11 +137,10 @@
       "energyCost": 0,
       "energyGain": 5,
       "hungerGain": 20,
-      "cleanlinessGain": 0,
       "repGain": 0,
       "category": "обязательные",
       "preparesMeal": false,
-      "requires": "clean"
+      "requires": null
     },
     {
       "id": "food-syrniki",
@@ -169,11 +153,10 @@
       "energyCost": 0,
       "energyGain": 8,
       "hungerGain": 30,
-      "cleanlinessGain": 0,
       "repGain": 0,
       "category": "обязательные",
       "preparesMeal": false,
-      "requires": "clean"
+      "requires": null
     },
     {
       "id": "housing",
@@ -186,7 +169,6 @@
       "energyCost": 0,
       "energyGain": 0,
       "hungerGain": 0,
-      "cleanlinessGain": 0,
       "repGain": 0,
       "category": "обязательные",
       "preparesMeal": false,
@@ -204,7 +186,6 @@
       "energyCost": 0,
       "energyGain": 0,
       "hungerGain": 0,
-      "cleanlinessGain": 0,
       "repGain": 0,
       "category": "обязательные",
       "preparesMeal": false,
@@ -222,29 +203,11 @@
       "energyCost": 0,
       "energyGain": 0,
       "hungerGain": 0,
-      "cleanlinessGain": 0,
       "repGain": 0,
       "category": "обязательные",
       "preparesMeal": false,
       "requires": null,
       "period": true
-    },
-    {
-      "id": "laundry",
-      "label": "Постирать вещи",
-      "icon": "ui/item-washer",
-      "cost": 100,
-      "minutes": 30,
-      "location": "dorm",
-      "moodGain": 3,
-      "energyCost": 2,
-      "energyGain": 0,
-      "hungerGain": 0,
-      "cleanlinessGain": 5,
-      "repGain": 0,
-      "category": "быт",
-      "preparesMeal": false,
-      "requires": null
     },
     {
       "id": "kino",
@@ -257,11 +220,10 @@
       "energyCost": 12,
       "energyGain": 0,
       "hungerGain": 0,
-      "cleanlinessGain": 0,
       "repGain": 0,
       "category": "развлечения",
       "preparesMeal": false,
-      "requires": "mood+clean"
+      "requires": "mood"
     },
     {
       "id": "park",
@@ -274,7 +236,6 @@
       "energyCost": 8,
       "energyGain": 0,
       "hungerGain": 0,
-      "cleanlinessGain": 0,
       "repGain": 0,
       "category": "развлечения",
       "preparesMeal": false,
@@ -291,7 +252,6 @@
       "energyCost": 5,
       "energyGain": 0,
       "hungerGain": 0,
-      "cleanlinessGain": 0,
       "repGain": 0,
       "category": "развлечения",
       "preparesMeal": false,
@@ -308,7 +268,6 @@
       "energyCost": 6,
       "energyGain": 0,
       "hungerGain": 0,
-      "cleanlinessGain": 0,
       "repGain": 0,
       "category": "развлечения",
       "preparesMeal": false,
@@ -325,24 +284,6 @@
       "energyCost": 0,
       "energyGain": 12,
       "hungerGain": 0,
-      "cleanlinessGain": 0,
-      "repGain": 0,
-      "category": "быт",
-      "preparesMeal": false,
-      "requires": null
-    },
-    {
-      "id": "wash",
-      "label": "Помыться",
-      "icon": "ui/spend-shower",
-      "cost": 200,
-      "minutes": 20,
-      "location": "bathroom",
-      "moodGain": 2,
-      "energyCost": 10,
-      "energyGain": 0,
-      "hungerGain": 0,
-      "cleanlinessGain": 0,
       "repGain": 0,
       "category": "быт",
       "preparesMeal": false,
@@ -359,7 +300,6 @@
       "energyCost": 15,
       "energyGain": 0,
       "hungerGain": 0,
-      "cleanlinessGain": 0,
       "repGain": 1,
       "category": "быт",
       "preparesMeal": false,
@@ -524,27 +464,20 @@
     "sleepHunger": 30,
     "sleepPerDay": 1,
     "petPerDay": 3,
-    "washPerDay": 1,
-    "laundryPerDay": 1,
     "mealsPerDay": 2,
     "mealServings": 3,
     "mealKeepsDays": 2,
     "funPerDay": 1,
     "noFunMoodPenalty": 12,
     "repCap": 5,
-    "cleanAt": 67,
-    "dirtyAt": 33,
-    "cleanlinessDecay": 15,
     "saveBonusAt": 4000,
     "saveBonus": 1,
     "gloomyOwnerMood": 30,
     "hungerPenalty": 5,
-    "hygienePenalty": 3,
     "note": "Константы модели. Должны совпадать с scripts/balance_sim.py.",
     "classesEnergyCost": 25,
     "classesMoodCost": 3,
     "classesHungerCost": 15,
-    "classesCleanlinessCost": 5,
     "classesMinutes": 360,
     "lessonStreakForTutor": 3,
     "lessonMoodGain": 3,
@@ -555,10 +488,7 @@
     "collapseDaysToBill": 2,
     "treatmentCost": 1500,
     "sickMoodCost": 5,
-    "sickEnergyCost": 10,
-    "cleanFactorGood": 1.0,
-    "cleanFactorWeak": 0.7,
-    "cleanFactorBad": 0.45
+    "sickEnergyCost": 10
   },
   "spendCategories": {
     "obligatory": "обязательные",
@@ -609,17 +539,6 @@
         "y": 95
       }
     },
-    "bathroom": {
-      "id": "bathroom",
-      "label": "Ванная",
-      "background": "backgrounds/loc-bathroom",
-      "icon": "ui/loc-bathroom",
-      "character": {
-        "height": 30,
-        "x": 40,
-        "y": 94
-      }
-    },
     "university": {
       "id": "university",
       "label": "Университет",
@@ -645,7 +564,7 @@
   },
   "tabLocations": {
     "spend": "arbat",
-    "solomon": "bathroom",
+    "solomon": "dorm",
     "wallet": "dorm"
   },
   "day": {
@@ -665,7 +584,6 @@
       "minutes": 40,
       "energyCost": 10,
       "hungerCost": 5,
-      "dirt": 8,
       "moodGain": -1
     },
     {
@@ -676,7 +594,6 @@
       "minutes": 35,
       "energyCost": 3,
       "hungerCost": 5,
-      "dirt": 3,
       "moodGain": 0
     },
     {
@@ -687,7 +604,6 @@
       "minutes": 15,
       "energyCost": 3,
       "hungerCost": 5,
-      "dirt": 2,
       "moodGain": 1
     }
   ]

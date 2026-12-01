@@ -3,6 +3,7 @@ import {
   ENTERTAINMENT_SPENDS,
   RULES,
   SCENARIOS,
+  TRANSPORTS,
   eventsForScenario,
   professionById,
   spendById,
@@ -16,7 +17,9 @@ import type {
   LossReason,
   ProfessionId,
   ScenarioKey,
+  Spend,
   SpendId,
+  Transport,
   TransportId,
 } from "./types";
 
@@ -55,7 +58,6 @@ export function createInitialState(
       mood: 70 + profession.moodBonus,
       energy: 100,
       hunger: 70,
-      cleanliness: 100,
     },
     rep: profession.repBonus,
     items: [],
@@ -89,8 +91,6 @@ export function createInitialState(
     dayActions: [],
     sleepsToday: 0,
     petsToday: 0,
-    washesToday: 0,
-    laundriesToday: 0,
     funToday: 0,
     funClosed: false,
     breakfastToday: false,
@@ -104,7 +104,6 @@ export function createInitialState(
     housingPaid: false,
     internetUntil: scenario.internetTrialDays,
     transitUntil: 0,
-    laundryDay: 1,
     collapseDays: 0,
     treatmentBills: 0,
     lost: false,
@@ -150,11 +149,54 @@ export function transportCost(state: GameState, transportId: TransportId): numbe
 }
 
 /**
+ * Доступна ли дорога: в метель пешком не ходят.
+ *
+ * Исключение одно: если денег не хватает даже на автобус, иначе игрок
+ * вообще не попадёт на пары.
+ */
+function roadAllowed(state: GameState, road: Transport): boolean {
+  if (road.id === "walk") {
+    if (isSnowDay(state) && canPay(state, transportCost(state, "bus"))) {
+      return false;
+    }
+    return true;
+  }
+  return true;
+}
+
+
+/**
+ * Почему утреннее действие не проходит.
+ *
+ * Утром обязательны два шага: позавтракать и доехать до пар. Любое
+ * утреннее действие должно оставлять возможность эти два шага успеть:
+ * иначе игрок останется в утре без дороги на пары, а день не начнётся.
+ *
+ * Проверяем ровно два варианта: хватит ли времени после этого завтрака на
+ * дорогу и хватит ли денег на завтрак и дорогу вместе.
+ */
+function morningSpendReason(state: GameState, spend: Spend): string | null {
+  const clock = state.clock + spend.minutes;
+  const money = state.cash + state.savings - spend.cost;
+  let timeFits = false;
+  for (const road of TRANSPORTS) {
+    // Дорога после завтрака должна уложиться в окно до пар.
+    if (clock + road.minutes > DAY.morningEnd) continue;
+    timeFits = true;
+    if (transportCost(state, road.id) > money) continue;
+    if (!roadAllowed(state, road)) continue;
+    return null;
+  }
+  return timeFits
+    ? "после завтрака не хватает денег на дорогу"
+    : "после завтрака не успеваешь к парам";
+}
+
+/**
  * Проверка, доступна ли трата.
  *
- * Долг разрешён: если денег нет нигде, трата проходит в кредит — кошелёк
- * уходит в минус, настроение падает, а финальный разбор показывает, что
- * игрок перестал считать. Правило живёт в ядре (`buy()`), а не здесь.
+ * Долга нет: если денег нет нигде, трата просто не проходит. Правило живёт
+ * в ядре (`buy()`), а не здесь.
  */
 export function spendBlockReason(
   state: GameState,
@@ -168,18 +210,15 @@ export function spendBlockReason(
   // тогда, когда действие выполнить нельзя.
   if (state.phase === "done") return "день уже закончился";
   if (state.phase === "morning") {
-    // Утром — только завтрак: окно с 06:20 до 08:00 короткое, и мытьё в
-    // него не влезает. Помыться Соломон может вечером, во вкладке
-    // «Соломон».
+    // Утром доступен только завтрак: остальное ждёт вечера.
     if (!spendId.startsWith("food-")) {
       return "утром можно только позавтракать";
     }
-    if (state.breakfastToday) {
+    if (spendId.startsWith("food-") && state.breakfastToday) {
       return "завтрак уже был";
     }
-    if (state.clock + spend.minutes > DAY.morningEnd) {
-      return "не успеваешь к парам";
-    }
+    const morningReason = morningSpendReason(state, spend);
+    if (morningReason) return morningReason;
   } else if (state.phase !== "free") {
     return "сейчас всё занято: сначала пары";
   } else if (state.clock + spend.minutes > DAY.nightMinutes) {
@@ -187,14 +226,6 @@ export function spendBlockReason(
   }
   if (spendId === "pet" && state.petsToday >= RULES.petPerDay) {
     return `поглаживаний на сегодня хватает (${RULES.petPerDay})`;
-  }
-  if (spendId === "wash" && state.washesToday >= RULES.washPerDay) {
-    return `мытьё на сегодня уже было (${RULES.washPerDay})`;
-  }
-  // Стирку нельзя повторять весь вечер: иначе вечером можно вымыть
-  // весь кошелёк в сорок нажатий.
-  if (spendId === "laundry" && state.laundriesToday >= RULES.laundryPerDay) {
-    return `стирка на сегодня уже была (${RULES.laundryPerDay})`;
   }
   // Запас еды кончился — это точнее, чем «сыт»: можно доесть остатки.
   if (spend.requires === "mealStock" && state.mealStock.servings <= 0) {
@@ -204,7 +235,7 @@ export function spendBlockReason(
   if (spendId.startsWith("food-") && state.mealsToday >= RULES.mealsPerDay) {
     return `Соломон сыт: еда больше не лезет (${RULES.mealsPerDay} приёма пищи в день)`;
   }
-  // Требований может быть несколько ("mood+clean"): проверяем по очереди и
+  // Требований может быть несколько ("mood+internet"): проверяем по очереди и
   // показываем игроку первое невыполненное.
   for (const token of (spend.requires ?? "").split("+")) {
     if (!token) continue;
@@ -213,12 +244,6 @@ export function spendBlockReason(
     }
     if (token === "mood" && state.scales.mood < RULES.moodForFun) {
       return "настроение плохое — не до развлечений";
-    }
-    // Грязного Соломона не пускают в общественные места. Порог — «сильно
-    // грязный» (≤ 33), а не ноль: спрайт грязного Соломона виден игроку,
-    // и правило должно быть видно вместе с ним.
-    if (token === "clean" && state.scales.cleanliness <= RULES.dirtyAt) {
-      return "Соломон грязный — в общественное место его не пустят";
     }
   }
   // Голодный Соломон не развлекается: сначала накормить.
@@ -269,18 +294,6 @@ export function restBlockReason(state: GameState): string | null {
   return null;
 }
 
-/**
- * Нужно ли стирать вещи.
- *
- * Раз в несколько дней Соломону нечего надеть: если вещи не стирали, он
- * расстраивается. Проверка вынесена отдельно, чтобы интерфейс мог
- * предупредить игрока заранее, а не после штрафа.
- */
-export function laundryDue(state: GameState): boolean {
-  const scenario = SCENARIOS[state.scenarioKey];
-  return state.day - state.laundryDay >= scenario.laundryEveryDays;
-}
-
 /* ------------------------------------------------------------------ */
 /* Действия игрока                                                     */
 /* ------------------------------------------------------------------ */
@@ -305,16 +318,8 @@ export function buy(state: GameState, spendId: SpendId): string {
     state.scales.energy - spend.energyCost + spend.energyGain,
   );
   state.scales.hunger = Math.min(100, state.scales.hunger + spend.hungerGain);
-  state.scales.cleanliness = Math.min(
-    100,
-    state.scales.cleanliness + spend.cleanlinessGain,
-  );
   addRep(state, spend.repGain);
 
-  if (spendId === "wash") {
-    // Мытьё возвращает блеск: спрайт снова становится чистым.
-    state.scales.cleanliness = 100;
-  }
   if (spendId.startsWith("food-")) {
     state.mealsToday += 1;
     state.breakfastToday = true;
@@ -342,10 +347,6 @@ export function buy(state: GameState, spendId: SpendId): string {
     // пятьдесят кликов набивают шкалы и обесценивают всю экономику.
     state.petsToday += 1;
   }
-  if (spendId === "wash") {
-    // Мытьё — тоже суточное действие.
-    state.washesToday += 1;
-  }
   if (spendId === "lessons") {
     state.lessonsToday = true;
     state.lessonStreak += 1;
@@ -365,10 +366,6 @@ export function buy(state: GameState, spendId: SpendId): string {
       state.day + scenario.transitDays - 1,
       scenario.days,
     );
-  }
-  if (spendId === "laundry") {
-    state.laundryDay = state.day;
-    state.laundriesToday += 1;
   }
   state.clock += spend.minutes;
   clampScales(state);
@@ -393,20 +390,13 @@ export function transportBlockReason(
   if (state.transportToday) return "дорога уже выбрана";
   const item = transportById(transportId);
   if (!item) return "нет такого транспорта";
-  // Грязного Соломона не пускают в общественный транспорт. Порог — «сильно
-  // грязный» (≤ 33): столько грязи видно на спрайте, и правило должно
-  // быть видно вместе с ним.
-  if (
-    (transportId === "bus" || transportId === "taxi") &&
-    state.scales.cleanliness <= RULES.dirtyAt
-  ) {
-    return "Соломон грязный — в общественное место его не пустят";
-  }
   if (transportId === "walk" && isSnowDay(state)) {
-    // Пешком в метель не ходят — но если весь транспорт закрыт из-за грязи,
+    // Пешком в метель не ходят — но если денег не хватает даже на автобус,
     // игрок останется без дороги на пары. Тогда идти можно, но Соломон
     // замёрзнет.
-    if (!dirtyBlocksTransport(state)) return "в метель пешком не дойдёшь";
+    if (canPay(state, transportCost(state, "bus"))) {
+      return "в метель пешком не дойдёшь";
+    }
   }
   if (state.clock + item.minutes > DAY.morningEnd) {
     return "не успеваешь к парам";
@@ -419,19 +409,9 @@ export function transportBlockReason(
 }
 
 /**
- * Закрыт ли весь платный транспорт из-за грязи.
- *
- * Нужно, чтобы в метель можно было дойти пешком: иначе грязный Соломон
- * остался бы без дороги на пары вообще.
- */
-export function dirtyBlocksTransport(state: GameState): boolean {
-  return state.scales.cleanliness <= RULES.dirtyAt;
-}
-
-/**
  * Утренний выбор дороги до пар.
  *
- * Пешком — бесплатно, но устаёшь и Соломон пачкается. Автобус дешевле такси.
+ * Пешком — бесплатно, но устаёшь. Автобус дешевле такси.
  * С проездным всё бесплатно.
  */
 export function chooseTransport(
@@ -450,13 +430,7 @@ export function chooseTransport(
   state.scales.energy = Math.max(0, state.scales.energy - item.energyCost);
   state.scales.hunger = Math.max(0, state.scales.hunger - item.hungerCost);
   state.scales.mood += item.moodGain;
-  if (item.dirt > 0) {
-    state.scales.cleanliness = Math.max(
-      0,
-      state.scales.cleanliness - item.dirt,
-    );
-  }
-  // Обморок на морозе: грязный Соломон в метель идёт пешком и мёрзнет.
+  // Обморок на морозе: в метель Соломон идёт пешком и мёрзнет.
   if (transportId === "walk" && isSnowDay(state)) {
     state.scales.mood = Math.max(
       0,
@@ -674,8 +648,6 @@ export function startDay(state: GameState): string[] {
   // Суточные счётчики действий обнуляются каждый день.
   state.sleepsToday = 0;
   state.petsToday = 0;
-  state.washesToday = 0;
-  state.laundriesToday = 0;
   state.funToday = 0;
   state.funClosed = false;
   state.breakfastToday = false;
@@ -749,13 +721,7 @@ export function endDay(state: GameState, actions: string[]): void {
     }
   }
 
-  // 2. Стирка: Соломону нечего надеть.
-  if (state.day - state.laundryDay >= scenario.laundryEveryDays) {
-    state.scales.mood = Math.max(0, state.scales.mood - 5);
-    state.dayNotes.push("настроение −5: Соломону нечего надеть — постирайте вещи");
-  }
-
-  // 3. День без радости: без развлечений Соломон грустит.
+  // 2. День без радости: без развлечений Соломон грустит.
   if (state.funToday < RULES.funPerDay) {
     state.scales.mood = Math.max(0, state.scales.mood - RULES.noFunMoodPenalty);
     state.dayNotes.push(
@@ -763,7 +729,7 @@ export function endDay(state: GameState, actions: string[]): void {
     );
   }
 
-  // 4. Ноль на шкале — это событие.
+  // 3. Ноль на шкале — это событие.
   //   * энергия или сытость на нуле два дня подряд: Соломон теряет сознание,
   //     и на лечение уходят деньги;
   //   * настроение на нуле: депрессия, и на этом игра проиграна.
@@ -786,7 +752,7 @@ export function endDay(state: GameState, actions: string[]): void {
     state.lossReason = LOSS_REASONS.depression;
   }
 
-  // 5. Жильё: не заплатил к сроку — выселение.
+  // 4. Жильё: не заплатил к сроку — выселение.
   if (!state.housingPaid && state.day >= scenario.housingDeadline) {
     state.lost = true;
     state.lossReason = LOSS_REASONS.housing;
@@ -799,9 +765,7 @@ export function endDay(state: GameState, actions: string[]): void {
     savings: state.savings,
     mood: state.scales.mood,
     energy: state.scales.energy,
-
     hunger: state.scales.hunger,
-    cleanliness: state.scales.cleanliness,
     actions,
     notes: state.dayNotes,
     spentByCategory: { ...state.daySpentByCategory },
@@ -840,8 +804,6 @@ export function normalizeState(state: GameState): GameState {
     snowNoticeDay: state.snowNoticeDay ?? null,
     sleepsToday: state.sleepsToday ?? 0,
     petsToday: state.petsToday ?? 0,
-    washesToday: state.washesToday ?? 0,
-    laundriesToday: state.laundriesToday ?? 0,
     funToday: state.funToday ?? 0,
     funClosed: state.funClosed ?? false,
     breakfastToday: state.breakfastToday ?? false,
@@ -855,7 +817,6 @@ export function normalizeState(state: GameState): GameState {
     housingPaid: state.housingPaid ?? false,
     internetUntil: state.internetUntil ?? 0,
     transitUntil: state.transitUntil ?? 0,
-    laundryDay: state.laundryDay ?? 1,
     collapseDays: state.collapseDays ?? 0,
     treatmentBills: state.treatmentBills ?? 0,
     lost: state.lost ?? false,
@@ -869,10 +830,6 @@ export function normalizeState(state: GameState): GameState {
       mood: Math.max(0, Math.min(100, state.scales.mood)),
       energy: Math.max(0, Math.min(100, state.scales.energy)),
       hunger: Math.max(0, Math.min(100, state.scales.hunger)),
-      cleanliness: Math.max(
-        0,
-        Math.min(100, state.scales.cleanliness ?? 100),
-      ),
     },
     rep: Math.max(0, Math.min(RULES.repCap, state.rep)),
   };

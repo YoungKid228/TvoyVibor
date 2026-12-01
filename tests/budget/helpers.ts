@@ -25,8 +25,7 @@ export function freeTimeState(): GameState {
 /**
  * Состояние на утре: дорогу ещё не выбирали.
  *
- * Нужно для проверок транспорта: грязного Соломона не пускают в автобус
- * и такси, а выбор дороги возможен только утром.
+ * Нужно для проверок транспорта: выбор дороги возможен только утром.
  */
 export function morningState(): GameState {
   const state = createInitialState();
@@ -42,9 +41,7 @@ export function morningState(): GameState {
  * сон. Нужно, чтобы проверить сроки (жильё, интернет) и проигрыш.
  *
  * Прожитая неделя — это игра по правилам: без развлечений настроение
- * падает до нуля (а это проигрыш), а без мытья Соломон становится слишком
- * грязным, чтобы сесть в автобус. Поэтому в каждом дне есть прогулка, ласка
- * и мытьё.
+ * падает до нуля (а это проигрыш). Поэтому в каждом дне есть прогулка и ласка.
  */
 export function stateOnDay(day: number, payHousing = true): GameState {
   const state = createInitialState();
@@ -57,11 +54,9 @@ export function stateOnDay(day: number, payHousing = true): GameState {
     buy(state, "food-leftovers");
     // Жильё оплачиваем: иначе на пятом дне игру выселяют.
     if (payHousing && !state.housingPaid) buy(state, "housing");
-    // Развлечение, ласка и мытьё: иначе Соломон впадёт в депрессию или
-    // окажется слишком грязным для транспорта.
+    // Развлечение и ласка: иначе Соломон впадёт в депрессию.
     buy(state, "park");
     buy(state, "pet");
-    if (state.scales.cleanliness < 40) buy(state, "wash");
     rest(state);
     endDay(state, state.dayActions);
   }

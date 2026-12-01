@@ -11,12 +11,11 @@ import type { GameState, SpendId } from "../core/types";
  *   «Развлечься» — кино, прогулка, тик-токи, компьютер;
  *   «Кушать»    — еда и остатки приготовленного;
  *   «Платежи»   — обязательные платежи и вариант «ничего не платить»;
- *   «Соломон»   — помыться, погладить, сделать уроки.
+ *   «Соломон»   — погладить, сделать уроки.
  *
  * У каждого действия есть цена (время и, иногда, деньги) и последствия.
  * Недоступные действия подписаны причиной (лимит, нет энергии, нет
- * интернета, грязный Соломон), чтобы игрок понимал правила, а не угадывал
- * их.
+ * интернета), чтобы игрок понимал правила, а не угадывал их.
  */
 
 /** Группа карточек в шторке. */
@@ -38,13 +37,11 @@ const SPEND_TABS: Record<SpendId, SpendGroup> = {
   housing: "bills",
   internet: "bills",
   "transit-pass": "bills",
-  laundry: "bills",
   kino: "fun",
   park: "fun",
   tiktok: "fun",
   computer: "fun",
   pet: "care",
-  wash: "care",
   lessons: "care",
 };
 
@@ -96,9 +93,9 @@ export default function ActionCards({
           />
         ))}
 
-        {/* «Ничего не платить» — такая же карточка, как «Проездной» или
-            «Постирать вещи»: это отказ от обязательных платежей, а не
-            отдельный элемент интерфейса. */}
+        {/* «Ничего не платить» — такая же карточка, как «Проездной»:
+            это отказ от обязательных платежей, а не отдельный элемент
+            интерфейса. */}
         {group === "bills" && onSkipPayments && (
           <li>
             <button
@@ -163,15 +160,6 @@ function SpendCard({
   if (spend.hungerGain) {
     effects.push({ text: `сытость +${spend.hungerGain}`, tone: "gain" });
   }
-  if (spend.cleanlinessGain) {
-    effects.push({
-      text: `чистота +${spend.cleanlinessGain}`,
-      tone: "gain",
-    });
-  }
-  if (spendId === "wash") {
-    effects.push({ text: "чистота → 100", tone: "gain" });
-  }
   if (spendId === "lessons") {
     effects.push({
       text: `уроки подряд: ${state.lessonStreak + 1}`,
@@ -181,18 +169,6 @@ function SpendCard({
   if (spendId === "pet") {
     effects.push({
       text: `осталось ${Math.max(0, RULES.petPerDay - state.petsToday)} из ${RULES.petPerDay}`,
-      tone: "cost",
-    });
-  }
-  if (spendId === "wash") {
-    effects.push({
-      text: `осталось ${Math.max(0, RULES.washPerDay - state.washesToday)} из ${RULES.washPerDay}`,
-      tone: "cost",
-    });
-  }
-  if (spendId === "laundry") {
-    effects.push({
-      text: `осталось ${Math.max(0, RULES.laundryPerDay - state.laundriesToday)} из ${RULES.laundryPerDay}`,
       tone: "cost",
     });
   }

@@ -26,7 +26,6 @@ import {
 import {
   hasInternet,
   isSnowDay,
-  laundryDue,
   restBlockReason,
   spendBlockReason,
   transportCost,
@@ -164,12 +163,10 @@ function BriefingScreen() {
       <header className="rounded-xl border-2 border-amber-300 bg-amber-50 p-4 shadow-[3px_3px_0_#fcd34d]">
         <h2 className="text-xl font-bold text-stone-900">Вы — Соломон</h2>
         <p className="mt-2 text-sm text-stone-800">
-          Соломон — белка-студент: у него есть настроение и чистота, общие с
-          вами. Когда его не моют, он пачкается и его не пускают в транспорт и
-          общественные места; когда не кормят — он голодает и теряет сознание.
-          Если два дня подряд не есть, придёт счёт на лечение. А если весь
-          день не развлекаться — Соломон заскучает, и настроение, упавшее до
-          нуля, закончит игру.
+          Соломон — белка-студент: его настроение общее с вами. Когда его не
+          кормят — он голодает и теряет сознание. Если два дня подряд не есть,
+          придёт счёт на лечение. А если весь день не развлекаться — Соломон
+          заскучает, и настроение, упавшее до нуля, закончит игру.
         </p>
       </header>
 
@@ -473,7 +470,6 @@ function DayScreen() {
       <ScenePanel
         location={location}
         mood={state.scales.mood}
-        cleanliness={state.scales.cleanliness}
         clock={state.clock}
         phaseLabel={phaseLabel}
       />
@@ -715,7 +711,7 @@ const SECTION_TITLES: Record<
     title: "Соломон",
     icon: "ui/tab-pet",
     description:
-      "Уход за собой: помыться, погладить и сделать уроки. Без ухода Соломон пачкается и хуже спит.",
+      "Уход за Соломоном: погладить и сделать уроки. Без ухода Соломон скучает и хуже спарит.",
   },
 };
 
@@ -746,9 +742,6 @@ function Reminders({ state }: { state: ReturnType<typeof useGame>["state"] }) {
       "Интернет не оплачен: нет тик-токов и игр в компьютер. Остаются кино и прогулки.",
     );
   }
-  if (laundryDue(state)) {
-    notes.push("Соломону нечего надеть — постирайте вещи, иначе он расстроится.");
-  }
   if (!state.lessonsToday && state.phase !== "morning") {
     notes.push(
       "Уроки не сделаны: три пропуска подряд — и начнутся проблемы с учёбой.",
@@ -760,14 +753,9 @@ function Reminders({ state }: { state: ReturnType<typeof useGame>["state"] }) {
       "Настроение на нуле — Соломон впадает в депрессию, а это проигрыш. Развлекитесь: прогулка, кино, тик-токи.",
     );
   }
-  if (state.scales.cleanliness <= RULES.dirtyAt) {
-    notes.push(
-      `Соломон ${state.scales.cleanliness <= 0 ? "совсем грязный" : "сильно грязный"}: его не пустят в автобус, такси, кафе и кино. Помыться — 200 ₽.`,
-    );
-  }
   if (state.scales.energy <= 0) {
     notes.push(
-      "Сил нет: Соломон не может готовить, мыться и делать уроки. Сон вернёт силы, но опустит сытость.",
+      "Сил нет: Соломон не может готовить и делать уроки. Сон вернёт силы, но опустит сытость.",
     );
   }
   if (state.scales.hunger <= 0) {

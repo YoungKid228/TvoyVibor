@@ -1,5 +1,5 @@
 import Icon from "./Icon";
-import SolomonSprite, { dirtLabel } from "./SolomonSprite";
+import SolomonSprite from "./SolomonSprite";
 import { iconUrl } from "../../assets/ui/icons";
 import type { Location } from "../core/types";
 
@@ -24,8 +24,6 @@ type Props = {
   location: Location;
   /** Настроение Соломона, 0…100. */
   mood: number;
-  /** Чистота Соломона, 0…100. */
-  cleanliness: number;
   /** Текущее время суток, минуты от 00:00. */
   clock: number;
   /** Короткая подпись того, чем занят игрок сейчас. */
@@ -57,10 +55,17 @@ function formatClock(minutes: number): string {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
+/** Короткое слово о состоянии Соломона — по его настроению. */
+function moodLabel(mood: number): string {
+  if (mood >= 75) return "радуется";
+  if (mood >= 50) return "доволен";
+  if (mood >= 25) return "скучает";
+  return "грустит";
+}
+
 export default function ScenePanel({
   location,
   mood,
-  cleanliness,
   clock,
   phaseLabel,
 }: Props) {
@@ -105,7 +110,7 @@ export default function ScenePanel({
           />
         )}
 
-        {/* Соломон стоит на сцене: поза по настроению, вид — по чистоте. */}
+        {/* Соломон стоит на сцене: поза по настроению. */}
         <div
           className="absolute aspect-square"
           style={{
@@ -115,12 +120,7 @@ export default function ScenePanel({
             transform: "translateX(-50%)",
           }}
         >
-          <SolomonSprite
-            mood={mood}
-            cleanliness={cleanliness}
-            height={340}
-            className="h-full w-full"
-          />
+          <SolomonSprite mood={mood} height={340} className="h-full w-full" />
         </div>
 
         {/* Подпись сцены: где мы и в каком он состоянии. */}
@@ -130,7 +130,7 @@ export default function ScenePanel({
             {location.label}
           </span>
           <span className="text-xs text-stone-100 drop-shadow">
-            Соломон {dirtLabel(cleanliness)}
+            Соломон {moodLabel(mood)}
           </span>
         </div>
 

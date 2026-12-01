@@ -104,9 +104,6 @@ export function stats(state: GameState): GameStats {
   const entries = state.log;
   const avgMood =
     entries.reduce((sum, entry) => sum + entry.mood, 0) / (entries.length || 1);
-  const avgCleanliness =
-    entries.reduce((sum, entry) => sum + entry.cleanliness, 0) /
-    (entries.length || 1);
   const balance = finalBalance(state);
   const audit = expenseAudit(state);
 
@@ -115,7 +112,6 @@ export function stats(state: GameState): GameStats {
     cash: state.cash,
     savings: state.savings,
     avgMood: pythonRound(avgMood, 1),
-    avgCleanliness: pythonRound(avgCleanliness, 1),
     income: state.income,
     expenses: state.expenses,
     moneyGrade: moneyGrade(balance),

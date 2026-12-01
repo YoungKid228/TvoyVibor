@@ -12,23 +12,21 @@ import { RULES, TRANSPORTS } from "../../src/budget/data/scenario";
 import { freeTimeState } from "./helpers";
 
 describe("шкалы", () => {
-  it("ежедневный спад уменьшает сытость и общую чистоту", () => {
+  it("ежедневный спад уменьшает сытость", () => {
     const g = createInitialState();
     const before = { ...g.scales };
     decay(g);
     expect(g.scales.hunger).toBe(before.hunger - 25);
-    expect(g.scales.cleanliness).toBe(before.cleanliness - 15);
     // −2 скука, −4 за брошенного Соломона
     expect(g.scales.mood).toBe(before.mood - 6);
   });
 
-  it("голод и грязь бьют по настроению", () => {
+  it("голод бьёт по настроению", () => {
     const g = createInitialState();
     g.scales.hunger = 0;
-    g.scales.cleanliness = 0;
     decay(g);
-    // −2 скука, −4 Соломон скучает, −5 голод, −3 грязь, −2 за грязного Соломона
-    expect(g.scales.mood).toBe(70 - 2 - 4 - 5 - 3 - 2);
+    // −2 скука, −4 Соломон скучает, −5 голод
+    expect(g.scales.mood).toBe(70 - 2 - 4 - 5);
   });
 
   it("долга в игре нет: кошелёк не уходит в минус", () => {
@@ -55,12 +53,12 @@ describe("шкалы", () => {
   it("шкалы не выходят за 0…100", () => {
     const g = createInitialState();
     g.scales.mood = 99;
-    g.scales.cleanliness = 99;
+    g.scales.energy = 99;
     decay(g);
     expect(g.scales.mood).toBeLessThanOrEqual(100);
-    expect(g.scales.cleanliness).toBeLessThanOrEqual(100);
+    expect(g.scales.energy).toBeLessThanOrEqual(100);
     expect(g.scales.mood).toBeGreaterThanOrEqual(0);
-    expect(g.scales.cleanliness).toBeGreaterThanOrEqual(0);
+    expect(g.scales.energy).toBeGreaterThanOrEqual(0);
   });
 });
 
@@ -72,13 +70,11 @@ describe("спад шкал объясняет причины (обратная 
     expect(notes.join("; ")).toContain("скука");
   });
 
-  it("называет причину штрафа за голод и грязь", () => {
+  it("называет причину штрафа за голод", () => {
     const g = createInitialState();
     g.scales.hunger = 0;
-    g.scales.cleanliness = 0;
     const notes = decay(g).join("; ");
     expect(notes).toContain("голод");
-    expect(notes).toContain("грязь");
   });
 
   it("называет бонус за подушку и скуку Соломона", () => {
@@ -91,7 +87,7 @@ describe("спад шкал объясняет причины (обратная 
 });
 
 describe("пары меняют шкалы", () => {
-  it("после пар падают энергия, сытость и чистота", () => {
+  it("после пар падают энергия и сытость", () => {
     const g = createInitialState();
     startDay(g);
     buy(g, "food-cheap");
@@ -108,12 +104,9 @@ describe("пары меняют шкалы", () => {
     expect(g.scales.hunger).toBe(
       before.hunger - bus.hungerCost - RULES.classesHungerCost,
     );
-    expect(g.scales.cleanliness).toBe(
-      before.cleanliness - bus.dirt - RULES.classesCleanlinessCost,
-    );
   });
 
-  it("игрок видит причины: пары, сытость, чистота", () => {
+  it("игрок видит причины: пары и сытость", () => {
     const g = createInitialState();
     startDay(g);
     buy(g, "food-cheap");
@@ -161,13 +154,8 @@ describe("сон", () => {
     expect(g.scales.hunger).toBe(before.hunger - RULES.sleepHunger);
   });
 
-  it("качество сна зависит от чистоты", () => {
-    const clean = freeTimeState();
-    clean.scales.cleanliness = 100;
-    const dirty = freeTimeState();
-    dirty.scales.cleanliness = 10;
-    expect(sleepFactors(clean).energy).toBe(RULES.cleanFactorGood);
-    expect(sleepFactors(dirty).energy).toBe(RULES.cleanFactorBad);
+  it("сон возвращает силы полностью", () => {
+    expect(sleepFactors().energy).toBe(1);
   });
 });
 
@@ -177,11 +165,9 @@ describe("обрезка шкал в ядре", () => {
     g.scales.mood = 150;
     g.scales.energy = 300;
     g.scales.hunger = -20;
-    g.scales.cleanliness = 500;
     clampScales(g);
     expect(g.scales.mood).toBe(100);
     expect(g.scales.energy).toBe(100);
     expect(g.scales.hunger).toBe(0);
-    expect(g.scales.cleanliness).toBe(100);
   });
 });

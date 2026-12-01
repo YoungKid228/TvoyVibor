@@ -27,12 +27,10 @@ export type Screen =
 export type Scales = {
   /** Настроение — общее у игрока и Соломона: счастье здесь одно. */
   mood: number;
-  /** Энергия: хватит ли сил на смену, учёбу и готовку. */
+  /** Энергия: хватит ли сил на учёбу и готовку. */
   energy: number;
   /** Сытость. */
   hunger: number;
-  /** Чистота — общая: и игрок, и Соломон. 0 — грязно. */
-  cleanliness: number;
 };
 
 /** Запас приготовленной еды. */
@@ -72,18 +70,16 @@ export type SpendId =
   | "housing"
   | "internet"
   | "transit-pass"
-  | "laundry"
   | "kino"
   | "park"
   | "tiktok"
   | "computer"
   | "pet"
-  | "wash"
   | "lessons";
 
 export type TransportId = "walk" | "bus" | "taxi";
 
-export type ItemId = "laptop" | "washer" | "gym";
+export type ItemId = "laptop";
 
 export type ProfessionId =
   | "none"
@@ -109,8 +105,6 @@ export type Spend = {
   /** Прирост энергии от еды (положительное число). */
   energyGain: number;
   hungerGain: number;
-  /** Прирост общей чистоты. */
-  cleanlinessGain: number;
   repGain: number;
   /** Статья разбора расходов. */
   category: SpendCategory;
@@ -137,8 +131,6 @@ export type Transport = {
   energyCost: number;
   /** Расход сытости: до пары ещё нужно идти. */
   hungerCost: number;
-  /** Насколько Соломон пачкается по дороге. */
-  dirt: number;
   moodGain: number;
 };
 
@@ -183,15 +175,11 @@ export type Scenario = {
   internetDays: number;
   /** На сколько дней хватает проездного. */
   transitDays: number;
-  /** Как часто нужно стирать вещи. */
-  laundryEveryDays: number;
   phoneDay: number;
   giftDay: number;
   /** Дни снегопада: дорога дороже и дольше. */
   snowDays: number[];
   hungerDecay: number;
-  /** Насколько падает общая чистота за день (0…100). */
-  cleanlinessDecay: number;
 };
 
 /** Правила модели — константы, общие для обоих режимов. */
@@ -210,10 +198,6 @@ export type Rules = {
   sleepPerDay: number;
   /** Сколько раз в день можно погладить Соломона. */
   petPerDay: number;
-  /** Сколько раз в день можно мыть Соломона. */
-  washPerDay: number;
-  /** Сколько раз в день можно стирать вещи. */
-  laundryPerDay: number;
   /** Сколько порций в приготовленной еде. */
   mealServings: number;
   /** Сколько дней еда хранится: готовим в день D — доступно в D и D+1. */
@@ -222,26 +206,17 @@ export type Rules = {
   funPerDay: number;
   /** Насколько падает настроение за день без развлечений. */
   noFunMoodPenalty: number;
-  /** Чистота Соломона, начиная с которой он считается чистым (вариант спрайта 0). */
-  cleanAt: number;
-  /** Чистота Соломона, ниже которой он считается сильно грязным (вариант 2). */
-  dirtyAt: number;
-  /** Насколько Соломон пачкается за день. */
-  cleanlinessDecay: number;
   /** Потолок репутации: выше него репутация ничего не даёт. */
   repCap: number;
   saveBonusAt: number;
   saveBonus: number;
   hungerPenalty: number;
-  hygienePenalty: number;
   /** Расход энергии за пары. */
   classesEnergyCost: number;
   /** Расход настроения за пары. */
   classesMoodCost: number;
   /** Расход сытости за пары. */
   classesHungerCost: number;
-  /** Расход чистоты за пары. */
-  classesCleanlinessCost: number;
   /** Длительность пар, минут. */
   classesMinutes: number;
   /** Штраф настроению за пропущенные уроки. */
@@ -263,9 +238,6 @@ export type Rules = {
   sickMoodCost: number;
   /** Обморок на морозе: сколько энергии уходит. */
   sickEnergyCost: number;
-  cleanFactorGood: number;
-  cleanFactorWeak: number;
-  cleanFactorBad: number;
 };
 
 /** Где стоит персонаж в кадре локации — в процентах от размера фона. */
@@ -323,8 +295,6 @@ export type DayLogEntry = {
   mood: number;
   energy: number;
   hunger: number;
-  /** Общая чистота на конец дня. */
-  cleanliness: number;
   actions: string[];
   /** Причины изменения шкал в этот день. */
   notes: string[];
@@ -357,7 +327,6 @@ export type GameStats = {
   cash: number;
   savings: number;
   avgMood: number;
-  avgCleanliness: number;
   income: number;
   expenses: number;
   moneyGrade: string;
@@ -426,10 +395,6 @@ export type GameState = {
   sleepsToday: number;
   /** Сколько раз игрок гладил Соломона. */
   petsToday: number;
-  /** Сколько раз игрок мыл Соломона. */
-  washesToday: number;
-  /** Сколько раз игрок стирал вещи сегодня. */
-  laundriesToday: number;
   /** Сколько развлечений было сегодня. */
   funToday: number;
   /**
@@ -466,8 +431,6 @@ export type GameState = {
   internetUntil: number;
   /** До какого дня (включительно) действует проездной. */
   transitUntil: number;
-  /** В какой день последний раз стирали вещи. */
-  laundryDay: number;
   /**
    * Сколько дней подряд энергия или сытость была на нуле. На второй такой
    * день Соломон теряет сознание, и приходит счёт на лечение.

@@ -51,11 +51,11 @@ function sleep() {
 
 /**
  * Прожить свободное время по-человечески: покормить Соломона второй раз,
- * оплатить жильё, развлечься и вымыть Соломона.
+ * оплатить жильё и развлечься.
  *
  * Два приёма пищи в день обязательны: сон опускает сытость, и без еды
  * Соломон голодает. Развлечение нужно, чтобы настроение не упало до нуля
- * (а это проигрыш), а мытьё — чтобы грязного Соломона пустили в автобус.
+ * (а это проигрыш).
  */
 function feedAndPay() {
   fireEvent.click(screen.getByRole("button", { name: /Чем заняться/ }));
@@ -73,10 +73,6 @@ function feedAndPay() {
   fireEvent.click(screen.getByRole("button", { name: /Развлечься/ }));
   const park = screen.queryByRole("button", { name: /Прогулка в парке/ });
   if (park) fireEvent.click(park);
-  // Раздел «Соломон» — мытьё: иначе в автобус не пустят.
-  fireEvent.click(screen.getByRole("button", { name: /^Соломон$/ }));
-  const wash = screen.queryByRole("button", { name: /Помыться/ });
-  if (wash) fireEvent.click(wash);
 }
 
 describe("игра «Белка Соломон»", () => {
@@ -113,11 +109,11 @@ describe("игра «Белка Соломон»", () => {
     expect(screen.getByText("Необязательные")).toBeTruthy();
   });
 
-  it("после старта показывает день 1, четыре шкалы и кошелёк", () => {
+  it("после старта показывает день 1, три шкалы и кошелёк", () => {
     startGame();
     expect(screen.getByText(/День 1 из 7/)).toBeTruthy();
-    // Четыре шкалы с ролью progressbar: настроение, энергия, сытость, чистота.
-    expect(screen.getAllByRole("progressbar")).toHaveLength(4);
+    // Три шкалы с ролью progressbar: настроение, энергия, сытость.
+    expect(screen.getAllByRole("progressbar")).toHaveLength(3);
     // Кошелёк — в своём разделе: внизу только три кнопки, без сумм.
     fireEvent.click(screen.getByRole("button", { name: /Кошелёк/ }));
     expect(screen.getAllByText("20 000 ₽").length).toBeGreaterThan(0);
@@ -200,7 +196,7 @@ describe("игра «Белка Соломон»", () => {
     fireEvent.click(screen.getByRole("button", { name: /Чем заняться/ }));
     expect(screen.getByLabelText(/^Сцена: Арбат/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /^Соломон$/ }));
-    expect(screen.getByLabelText(/^Сцена: Ванная/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Сцена: Общежитие/)).toBeTruthy();
   });
 
   it("поглаживание восстанавливает энергию", () => {
@@ -210,22 +206,14 @@ describe("игра «Белка Соломон»", () => {
     expect(screen.getByText(/энергия \+12/)).toBeTruthy();
   });
 
-  it("мытьё осталось одно — «Помыться»", () => {
+  it("в разделе «Соломон» только ласка и уроки", () => {
     startGame();
     morning();
     fireEvent.click(screen.getByRole("button", { name: /^Соломон$/ }));
-    expect(screen.getByRole("button", { name: /Помыться/ })).toBeTruthy();
-    // Отдельного «помыться самому» больше нет.
-    expect(screen.queryByRole("button", { name: /Вымыть Соломона/ })).toBeNull();
-  });
-
-  it("утром мытья нет: окно до пар слишком короткое", () => {
-    startGame();
-    // Утром в ленте завтрака только еда — мытьё живёт во вкладке «Соломон».
+    expect(screen.getByRole("button", { name: /Погладить Соломона/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Сделать уроки/ })).toBeTruthy();
+    // Мытья в игре больше нет.
     expect(screen.queryByRole("button", { name: /Помыться/ })).toBeNull();
-    morning();
-    fireEvent.click(screen.getByRole("button", { name: /^Соломон$/ }));
-    expect(screen.getByRole("button", { name: /Помыться/ })).toBeTruthy();
   });
 
   it("цены на карточках красные, а «бесплатно» — зелёное", () => {

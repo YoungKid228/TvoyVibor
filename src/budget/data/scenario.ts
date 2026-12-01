@@ -31,7 +31,6 @@ type RawSpend = {
   energyCost: number;
   energyGain: number;
   hungerGain: number;
-  cleanlinessGain: number;
   repGain: number;
   category: SpendCategory;
   preparesMeal: boolean;
@@ -48,7 +47,6 @@ type RawTransport = {
   minutes: number;
   energyCost: number;
   hungerCost: number;
-  dirt: number;
   moodGain: number;
 };
 
@@ -110,7 +108,6 @@ export const SPENDS: Spend[] = data.spends.map((spend) => ({
   energyCost: spend.energyCost,
   energyGain: spend.energyGain,
   hungerGain: spend.hungerGain,
-  cleanlinessGain: spend.cleanlinessGain,
   repGain: spend.repGain,
   category: spend.category,
   preparesMeal: spend.preparesMeal,
@@ -127,7 +124,6 @@ export const TRANSPORTS: Transport[] = data.transport.map((item) => ({
   minutes: item.minutes,
   energyCost: item.energyCost,
   hungerCost: item.hungerCost,
-  dirt: item.dirt,
   moodGain: item.moodGain,
 }));
 
@@ -198,24 +194,17 @@ export const RULES: Rules = {
   mealsPerDay: data.rules.mealsPerDay as number,
   sleepPerDay: data.rules.sleepPerDay as number,
   petPerDay: data.rules.petPerDay as number,
-  washPerDay: data.rules.washPerDay as number,
-  laundryPerDay: data.rules.laundryPerDay as number,
   mealServings: data.rules.mealServings as number,
   mealKeepsDays: data.rules.mealKeepsDays as number,
   funPerDay: data.rules.funPerDay as number,
   noFunMoodPenalty: data.rules.noFunMoodPenalty as number,
-  cleanAt: data.rules.cleanAt as number,
-  dirtyAt: data.rules.dirtyAt as number,
-  cleanlinessDecay: data.rules.cleanlinessDecay as number,
   repCap: data.rules.repCap as number,
   saveBonusAt: data.rules.saveBonusAt as number,
   saveBonus: data.rules.saveBonus as number,
   hungerPenalty: data.rules.hungerPenalty as number,
-  hygienePenalty: data.rules.hygienePenalty as number,
   classesEnergyCost: data.rules.classesEnergyCost as number,
   classesMoodCost: data.rules.classesMoodCost as number,
   classesHungerCost: data.rules.classesHungerCost as number,
-  classesCleanlinessCost: data.rules.classesCleanlinessCost as number,
   classesMinutes: data.rules.classesMinutes as number,
   missedLessonMood: data.rules.missedLessonMood as number,
   lessonProblemsAfter: data.rules.lessonProblemsAfter as number,
@@ -225,9 +214,6 @@ export const RULES: Rules = {
   treatmentCost: data.rules.treatmentCost as number,
   sickMoodCost: data.rules.sickMoodCost as number,
   sickEnergyCost: data.rules.sickEnergyCost as number,
-  cleanFactorGood: data.rules.cleanFactorGood as number,
-  cleanFactorWeak: data.rules.cleanFactorWeak as number,
-  cleanFactorBad: data.rules.cleanFactorBad as number,
 };
 
 export const SPEND_CATEGORIES: Record<SpendCategoryKey, SpendCategory> =
@@ -277,12 +263,10 @@ function makeScenario(
     internetTrialDays: raw.internetTrialDays as number,
     internetDays: raw.internetDays as number,
     transitDays: raw.transitDays as number,
-    laundryEveryDays: raw.laundryEveryDays as number,
     phoneDay: raw.phoneDay as number,
     giftDay: raw.giftDay as number,
     snowDays: raw.snowDays as number[],
     hungerDecay: raw.hungerDecay as number,
-    cleanlinessDecay: raw.cleanlinessDecay as number,
   };
 }
 

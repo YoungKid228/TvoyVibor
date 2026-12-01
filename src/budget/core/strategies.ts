@@ -77,9 +77,6 @@ export const policySaver: Policy = (state) => {
     acts.push(buy(state, "park"));
     // Ласка — бесплатно, а настроение поднимает.
     acts.push(buy(state, "pet"));
-    // Мытьё — до того, как Соломон станет сильно грязным: грязного не
-    // пускают в транспорт, а Соломон ещё и хуже спит.
-    if (state.scales.cleanliness < 25) acts.push(buy(state, "wash"));
   }
 
   acts.push(rest(state));
@@ -100,9 +97,6 @@ export const policyStudent: Policy = (state) => {
     acts.push(buy(state, "lessons"));
     // Развлечение — через день: без него настроение дойдёт до нуля.
     if (state.day % 2 === 1) acts.push(buy(state, "park"));
-    // Мытьё — до того, как Соломон станет сильно грязным: грязного не
-    // пускают в автобус, такси и кафе.
-    if (state.scales.cleanliness < 45) acts.push(buy(state, "wash"));
   }
 
   acts.push(rest(state));
@@ -123,8 +117,6 @@ export const policyBalanced: Policy = (state) => {
     acts.push(buy(state, "lessons"));
     // Уход за Соломоном: он грустит, когда за ним не смотрят.
     acts.push(buy(state, "pet"));
-    // Чистота общая: одного мытья хватает и за игрока, и за Соломона.
-    if (state.scales.cleanliness < 60) acts.push(buy(state, "wash"));
     // Второй приём пищи: сон опускает сытость, без еды Соломон голодает.
     acts.push(meal(state, "food-fast"));
     // Раз в два дня — прогулка в парке.
@@ -148,9 +140,6 @@ export const policyGecko: Policy = (state) => {
     if (state.day % 2 === 1) acts.push(buy(state, "kino"));
     acts.push(buy(state, "park"));
     acts.push(meal(state, "food-luxe"));
-    // Грязного Соломона не пускают в такси, кино и ресторан, поэтому
-    // богатый игрок тоже моется — иначе он останется без дороги.
-    if (state.scales.cleanliness < 45) acts.push(buy(state, "wash"));
   }
 
   acts.push(rest(state));

@@ -47,8 +47,8 @@ export default function MorningSheet({
   onTransport,
 }: Props) {
   const [tab, setTab] = useState<MorningTab>("breakfast");
-  // Выбранный вариант завтрака. Мытья здесь нет: помыться Соломон может
-  // во вкладке «Соломон», а утреннее окно короткое — с 06:20 до 08:00.
+  // Выбранный вариант завтрака. Мытья в игре нет: за Соломона только
+  // ласка и уроки, а утреннее окно короткое — с 06:20 до 08:00.
   const [food, setFood] = useState<SpendId>(DEFAULT_FOOD);
   const [transport, setTransport] = useState<TransportId>(DEFAULT_TRANSPORT);
 
@@ -143,7 +143,6 @@ export default function MorningSheet({
                   price={cost === 0 ? "бесплатно" : `−${cost} ₽`}
                   effects={transportEffects(
                     item.energyCost,
-                    item.dirt,
                     item.moodGain,
                   )}
                   selected={item.id === transport}
@@ -283,17 +282,11 @@ function foodEffects(
 /** Последствия варианта дороги. */
 function transportEffects(
   energyCost: number,
-  dirt: number,
   moodGain: number,
 ): { text: string; tone: "gain" | "cost" }[] {
   const effects: { text: string; tone: "gain" | "cost" }[] = [];
   if (energyCost > 0) {
     effects.push({ text: `энергия −${energyCost}`, tone: "cost" });
-  }
-  if (dirt > 0) {
-    // «Чистота −8» вместо «пачкается +8»: величина читается прямо, а не
-    // требует догадываться, плюс это или минус.
-    effects.push({ text: `Чистота −${dirt}`, tone: "cost" });
   }
   if (moodGain > 0) {
     effects.push({ text: `настроение +${moodGain}`, tone: "gain" });

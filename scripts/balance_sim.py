@@ -13,11 +13,10 @@ docs/Хермес-вариант.md. Код игры в src/budget/ повтор
     из стартового капитала.
   * День устроен по часам: утро (завтрак и дорога к парам) → пары до 15:00 →
     свободное время → сон. Сон — обязательное условие конца дня.
-  * Пары и дорога отнимают не только силы, но и сытость и чистоту.
+  * Пары и дорога отнимают не только силы, но и сытость.
   * Еда, приготовленная утром, — это запас: несколько порций на два дня.
   * Настроение — главная шкала: без развлечений за день оно падает сильно.
-  * Сон восстанавливает не полностью: качество сна зависит от чистоты
-    Соломона (70 % и 45 %).
+  * Сон восстанавливает силы полностью: шкалы чистоты в игре нет.
   * Все шкалы ограничены диапазоном 0…100 в любой момент игры.
   * Долга нет: если денег не хватает, трата не проходит.
   * Проигрыш возможен: не оплатил жильё вовремя или два дня подряд не ел.
@@ -38,12 +37,10 @@ class Scenario:
     internet_trial_days: int   # первые дни интернет бесплатный
     internet_days: int         # на сколько дней хватает оплаты интернета
     transit_days: int          # на сколько дней хватает проездного
-    laundry_every_days: int    # как часто нужно стирать вещи
     phone_day: int
     gift_day: int
     snow_days: tuple
     hunger_decay: int = 25
-    cleanliness_decay: int = 15  # общая чистота падает за день
 
 
 SHORT = Scenario(
@@ -55,7 +52,6 @@ SHORT = Scenario(
     internet_trial_days=3,
     internet_days=7,
     transit_days=7,
-    laundry_every_days=3,
     phone_day=5,
     gift_day=6,
     snow_days=(4,),
@@ -83,7 +79,6 @@ SLEEP_HUNGER = 30         # сон НЕ восстанавливает сыто�
 SAVE_BONUS = 1
 SAVE_BONUS_AT = 4000
 HUNGER_PENALTY = 5
-HYGIENE_PENALTY = 3
 MEALS_PER_DAY = 2          # больше двух приёмов пищи в день Соломон не съест
 MEAL_SERVINGS = 3          # порций в приготовленной еде
 MEAL_KEEPS_DAYS = 2        # еда хранится сегодня и ещё один день
@@ -93,12 +88,6 @@ NO_FUN_MOOD_PENALTY = 12   # настроение − за день без ра�
 # Суточные лимиты действий.
 SLEEP_PER_DAY = 1
 PET_PER_DAY = 3
-WASH_PER_DAY = 1
-LAUNDRY_PER_DAY = 1
-
-# Пороги загрязнения Соломона.
-CLEAN_AT = 67
-DIRTY_AT = 33
 
 REP_CAP = 5
 
@@ -106,7 +95,6 @@ REP_CAP = 5
 CLASSES_ENERGY_COST = 25
 CLASSES_MOOD_COST = 3
 CLASSES_HUNGER_COST = 15
-CLASSES_CLEANLINESS_COST = 5
 CLASSES_MINUTES = 360
 MISSED_LESSON_MOOD = 8
 LESSON_PROBLEMS_AFTER = 3
@@ -116,7 +104,6 @@ MOOD_FOR_FUN = 40
 # Ноль на шкале — это не просто число, а событие:
 #   * энергия и сытость на нуле два дня подряд — Соломон теряет сознание,
 #     и на лечение уходят деньги (не проигрыш, но день и кошелёк);
-#   * чистота на нуле — Соломона не пускают в транспорт и общественные места;
 #   * настроение на нуле — депрессия, и на этом игра проиграна.
 NEGLECT_HUNGER = 25
 NEGLECT_DAYS_TO_LOSE = 2
@@ -125,46 +112,38 @@ TREATMENT_COST = 1500       # счёт за лечение, ₽
 SICK_MOOD_COST = 5          # обморок на морозе: настроение
 SICK_ENERGY_COST = 10       # обморок на морозе: энергия
 
-# Множители восстановления во сне.
-CLEAN_FACTOR_GOOD = 1.0
-CLEAN_FACTOR_WEAK = 0.7
-CLEAN_FACTOR_BAD = 0.45
-
 # Обязательные расходы по правилам игры: жильё + интернет.
 HOUSING_COST = 3500
 INTERNET_COST = 1500
 
 # --- траты ----------------------------------------------------------------
-# ₽, минуты, настроение (общее), энергия, +энергия, сытость, чистота,
-# репутация, статья, готовит еду, условие.
-# Настроение и чистота — общие шкалы игрока и Соломона.
+# ₽, минуты, настроение (общее), энергия, +энергия, сытость, репутация,
+# статья, готовит еду, условие.
+# Настроение — общая шкала игрока и Соломона.
 SPEND = {
-    "food-cheap":     (500, 60, -2, 15, 0, 45, 0, 0, "обязательные", True, None),
-    "food-fast":      (250, 20, 5, 0, 12, 45, 0, 0, "обязательные", False, "clean"),
-    "food-luxe":      (600, 20, 10, 0, 25, 55, 0, 0, "обязательные", False, "clean"),
-    "food-leftovers": (0, 20, 0, 0, 6, 35, 0, 0, "обязательные", False, "mealStock"),
-    "food-coffee":    (150, 15, 4, 0, 5, 20, 0, 0, "обязательные", False, "clean"),
-    "food-syrniki":   (200, 25, 6, 0, 8, 30, 0, 0, "обязательные", False, "clean"),
-    "housing":        (3500, 30, 2, 0, 0, 0, 0, 0, "обязательные", False, None),
-    "internet":       (1500, 10, 0, 0, 0, 0, 0, 0, "обязательные", False, None),
-    "transit-pass":   (1000, 20, 3, 0, 0, 0, 0, 0, "обязательные", False, None),
-    "laundry":        (100, 30, 3, 2, 0, 0, 5, 0, "быт", False, None),
-    "kino":           (800, 150, 10, 12, 0, 0, 0, 0, "развлечения", False, "mood+clean"),
-    "park":           (200, 90, 8, 8, 0, 0, 0, 0, "развлечения", False, None),
-    "tiktok":         (0, 60, 6, 5, 0, 0, 0, 0, "развлечения", False, "internet"),
-    "computer":       (0, 90, 7, 6, 0, 0, 0, 0, "развлечения", False, "internet"),
-    "pet":            (0, 15, 5, 0, 12, 0, 0, 0, "быт", False, None),
-    "wash":           (200, 20, 2, 10, 0, 0, 0, 0, "быт", False, None),
-    "lessons":        (0, 90, 3, 15, 0, 0, 0, 1, "быт", False, None),
+    "food-cheap":     (500, 60, -2, 15, 0, 45, 0, "обязательные", True, None),
+    "food-fast":      (250, 20, 5, 0, 12, 45, 0, "обязательные", False, None),
+    "food-luxe":      (600, 20, 10, 0, 25, 55, 0, "обязательные", False, None),
+    "food-leftovers": (0, 20, 0, 0, 6, 35, 0, "обязательные", False, "mealStock"),
+    "food-coffee":    (150, 15, 4, 0, 5, 20, 0, "обязательные", False, None),
+    "food-syrniki":   (200, 25, 6, 0, 8, 30, 0, "обязательные", False, None),
+    "housing":        (3500, 30, 2, 0, 0, 0, 0, "обязательные", False, None),
+    "internet":       (1500, 10, 0, 0, 0, 0, 0, "обязательные", False, None),
+    "transit-pass":   (1000, 20, 3, 0, 0, 0, 0, "обязательные", False, None),
+    "kino":           (800, 150, 10, 12, 0, 0, 0, "развлечения", False, "mood"),
+    "park":           (200, 90, 8, 8, 0, 0, 0, "развлечения", False, None),
+    "tiktok":         (0, 60, 6, 5, 0, 0, 0, "развлечения", False, "internet"),
+    "computer":       (0, 90, 7, 6, 0, 0, 0, "развлечения", False, "internet"),
+    "pet":            (0, 15, 5, 0, 12, 0, 0, "быт", False, None),
+    "lessons":        (0, 90, 3, 15, 0, 0, 1, "быт", False, None),
 }
 
-# Требования к трате могут быть несколько: "mood+clean" — нужно и то, и это.
+# Требования к трате могут быть несколько: "mood+internet" — нужно и то, и это.
 # Условия проверяются по очереди, и игрок видит первую не выполненную.
 REQUIREMENTS = {
     "mealStock": "запас еды пуст: сначала приготовь еду",
     "internet": "нет интернета",
     "mood": "настроение плохое — не до развлечений",
-    "clean": "Соломон грязный — в общественное место его не пустят",
     "hungry": "Соломон голоден — не до развлечений",
     "late": "уже 21:00 — пора заканчивать развлечения",
 }
@@ -180,13 +159,11 @@ SPEND_LABELS = {
     "housing": "Жильё в общежитии",
     "internet": "Интернет",
     "transit-pass": "Проездной на месяц",
-    "laundry": "Постирать вещи",
     "kino": "Поход в кино",
     "park": "Прогулка в парке",
     "tiktok": "Листать тик-токи",
     "computer": "Играть в компьютер",
     "pet": "Погладить Соломона",
-    "wash": "Помыться",
     "lessons": "Сделать уроки",
 }
 
@@ -200,11 +177,11 @@ SPEND_PERIOD = {"internet", "transit-pass"}
 ENTERTAINMENT_SPENDS = {"kino", "park", "tiktok", "computer"}
 
 # --- дорога ---------------------------------------------------------------
-# ₽, минуты, энергия, сытость, грязь, настроение.
+# ₽, минуты, энергия, сытость, настроение.
 TRANSPORT = {
-    "walk": (0, 40, 10, 5, 8, -1),
-    "bus":  (35, 35, 3, 5, 3, 0),
-    "taxi": (150, 15, 3, 5, 2, 1),
+    "walk": (0, 40, 10, 5, -1),
+    "bus":  (35, 35, 3, 5, 0),
+    "taxi": (150, 15, 3, 5, 1),
 }
 
 # --- события --------------------------------------------------------------
@@ -237,8 +214,6 @@ class Game:
         self.mood = 70 + self.profession["mood"]
         self.energy = 100
         self.hunger = 70
-        # Чистота общая: и игрок, и Соломон.
-        self.cleanliness = 100
         self.rep = self.profession["rep"]
         self.income = 0
         self.expenses = 0
@@ -280,7 +255,6 @@ class Game:
         self.housing_paid = False
         self.internet_until = scenario.internet_trial_days
         self.transit_until = 0
-        self.laundry_day = 1
         self.neglect_days = 0
         # Дни подряд, когда энергия или сытость на нуле: на второй такой
         # день приходит счёт на лечение.
@@ -297,8 +271,6 @@ class Game:
         # Суточные счётчики.
         self.sleeps_today = 0
         self.pets_today = 0
-        self.washes_today = 0
-        self.laundries_today = 0
         self.fun_today = 0
         self.fun_closed = False
         self.notes = []
@@ -309,14 +281,6 @@ class Game:
         self.mood = max(0, min(100, self.mood))
         self.energy = max(0, min(100, self.energy))
         self.hunger = max(0, min(100, self.hunger))
-        self.cleanliness = max(0, min(100, self.cleanliness))
-
-    def dirt_variant(self) -> int:
-        if self.cleanliness >= CLEAN_AT:
-            return 0
-        if self.cleanliness > DIRTY_AT:
-            return 1
-        return 2
 
     def add_rep(self, amount: int) -> None:
         self.rep = max(0, min(REP_CAP, self.rep + amount))
@@ -382,15 +346,14 @@ class Game:
         return cost
 
     def spend_block_reason(self, key: str):
-        (cost, minutes, mood_d, energy_d, energy_g, food_d, clean_d, rep_d,
+        (cost, minutes, mood_d, energy_d, energy_g, food_d, rep_d,
          category, prepares, req) = SPEND[key]
         if self.pending_event:
             return "сначала закрой событие"
         if self.phase == "done":
             return "день уже закончился"
         if self.phase == "morning":
-            # Утром — только завтрак: окно с 06:20 до 08:00 короткое,
-            # и мытьё в него не влезает.
+            # Утром — только завтрак: окно с 06:20 до 08:00 короткое.
             if not key.startswith("food-"):
                 return "утром можно только позавтракать"
             if self.breakfast_today:
@@ -403,15 +366,11 @@ class Game:
             return "уже ночь, пора спать"
         if key == "pet" and self.pets_today >= PET_PER_DAY:
             return f"поглаживаний на сегодня хватает ({PET_PER_DAY})"
-        if key == "wash" and self.washes_today >= WASH_PER_DAY:
-            return f"мытьё на сегодня уже было ({WASH_PER_DAY})"
-        if key == "laundry" and self.laundries_today >= LAUNDRY_PER_DAY:
-            return f"стирка на сегодня уже была ({LAUNDRY_PER_DAY})"
         if req == "mealStock" and self.meal_servings <= 0:
             return REQUIREMENTS["mealStock"]
         if key.startswith("food-") and self.meals_today >= MEALS_PER_DAY:
             return f"Соломон сыт: еда больше не лезет ({MEALS_PER_DAY} приёма пищи в день)"
-        # Требований может быть несколько ("mood+clean"): проверяем по очереди.
+        # Требований может быть несколько ("mood+internet"): проверяем по очереди.
         for token in (req or "").split("+"):
             if not token:
                 continue
@@ -419,8 +378,6 @@ class Game:
                 return REQUIREMENTS["internet"]
             if token == "mood" and self.mood < MOOD_FOR_FUN:
                 return REQUIREMENTS["mood"]
-            if token == "clean" and self.cleanliness <= DIRTY_AT:
-                return REQUIREMENTS["clean"]
         # Голодный Соломон не развлекается: сначала накормить.
         if key in ENTERTAINMENT_SPENDS and self.hunger <= 0:
             return REQUIREMENTS["hungry"]
@@ -452,7 +409,7 @@ class Game:
 
     # --- действия игрока --------------------------------------------------
     def buy(self, key: str) -> str:
-        (cost, minutes, mood_d, energy_d, energy_g, food_d, clean_d, rep_d,
+        (cost, minutes, mood_d, energy_d, energy_g, food_d, rep_d,
          category, prepares, req) = SPEND[key]
         reason = self.spend_block_reason(key)
         if reason:
@@ -462,10 +419,7 @@ class Game:
         self.mood += mood_d
         self.energy = max(0, self.energy - energy_d + energy_g)
         self.hunger = min(100, self.hunger + food_d)
-        self.cleanliness = min(100, self.cleanliness + clean_d)
         self.add_rep(rep_d)
-        if key == "wash":
-            self.cleanliness = 100
         if key.startswith("food-"):
             self.meals_today += 1
             self.breakfast_today = True
@@ -490,9 +444,6 @@ class Game:
         if key == "transit-pass":
             self.transit_until = min(self.current_day + self.scenario.transit_days - 1,
                                      self.scenario.days)
-        if key == "laundry":
-            self.laundry_day = self.current_day
-            self.laundries_today += 1
         self.clock += minutes
         self.clamp()
         label = f"{SPEND_LABELS[key]} {paid}"
@@ -501,19 +452,15 @@ class Game:
         return label
 
     def choose_transport(self, key: str) -> str:
-        cost, minutes, energy_d, hunger_d, dirt, mood_d = TRANSPORT[key]
+        cost, minutes, energy_d, hunger_d, mood_d = TRANSPORT[key]
         if self.phase != "morning":
             return "дорога выбирается только утром"
         if self.transport_today:
             return "дорога уже выбрана"
-        # Грязного Соломона не пускают в общественный транспорт.
-        if key in ("bus", "taxi") and self.cleanliness <= DIRTY_AT:
-            return REQUIREMENTS["clean"]
-        # Пешком в метель не ходят — но если весь транспорт закрыт из-за
-        # грязи, иначе игрок останется без дороги на пары. Тогда можно
-        # идти, но Соломон замёрзнет.
+        # Пешком в метель не ходят. Исключение одно: если денег не хватает
+        # даже на автобус, иначе игрок вообще не попадёт на пары.
         snow_walk = key == "walk" and self.is_snow_day()
-        if snow_walk and not self.dirty_blocks_transport():
+        if snow_walk and self.can_pay(self.transport_cost("bus")):
             return "в метель пешком не дойдёшь"
         if self.clock + minutes > MORNING_END:
             return "не успеваешь к парам"
@@ -525,9 +472,7 @@ class Game:
         self.energy = max(0, self.energy - energy_d)
         self.hunger = max(0, self.hunger - hunger_d)
         self.mood += mood_d
-        if dirt:
-            self.cleanliness = max(0, self.cleanliness - dirt)
-        # Обморок на морозе: грязный Соломон в метель замёрз.
+        # Обморок на морозе: в метель Соломон замёрз.
         if snow_walk:
             self.mood = max(0, self.mood - SICK_MOOD_COST)
             self.energy = max(0, self.energy - SICK_ENERGY_COST)
@@ -541,10 +486,6 @@ class Game:
         self.actions.append(label)
         self.advance()
         return label
-
-    def dirty_blocks_transport(self) -> bool:
-        """Закрыт ли весь платный транспорт из-за грязи."""
-        return self.cleanliness <= DIRTY_AT
 
     def finish_fun(self) -> str:
         """Игрок закончил развлекаться: вечер занят делом."""
@@ -570,13 +511,8 @@ class Game:
         if reason:
             return reason
         self.sleeps_today += 1
-        if self.cleanliness >= CLEAN_AT:
-            clean = CLEAN_FACTOR_GOOD
-        elif self.cleanliness > DIRTY_AT:
-            clean = CLEAN_FACTOR_WEAK
-        else:
-            clean = CLEAN_FACTOR_BAD
-        energy = round(SLEEP_ENERGY * clean)
+        # Сон восстанавливает силы полностью.
+        energy = SLEEP_ENERGY
         # Сон не восстанавливает сытость — наоборот, опускает её почти до нуля.
         hunger_loss = min(self.hunger, SLEEP_HUNGER)
         self.energy = min(100, self.energy + energy)
@@ -627,7 +563,6 @@ class Game:
         sc = self.scenario
         notes = []
         self.hunger = max(0, self.hunger - sc.hunger_decay)
-        self.cleanliness = max(0, self.cleanliness - sc.cleanliness_decay)
         # Настроение общее: и скука, и брошенный Соломон бьют по нему.
         self.mood -= BORING + PET_NEGLECT_MOOD
         notes.append(f"настроение −{BORING}: скука")
@@ -635,16 +570,9 @@ class Game:
         if self.hunger == 0:
             self.mood -= HUNGER_PENALTY
             notes.append(f"настроение −{HUNGER_PENALTY}: голод")
-        if self.cleanliness == 0:
-            self.mood -= HYGIENE_PENALTY
-            notes.append(f"настроение −{HYGIENE_PENALTY}: грязь")
         if self.savings >= SAVE_BONUS_AT:
             self.mood += SAVE_BONUS
             notes.append(f"настроение +{SAVE_BONUS}: подушка 4 000 ₽")
-        dirt = self.dirt_variant()
-        if dirt:
-            self.mood -= dirt
-            notes.append(f"настроение −{dirt}: Соломон грязный")
         self.clamp()
         return notes
 
@@ -653,10 +581,8 @@ class Game:
         self.energy = max(0, self.energy - CLASSES_ENERGY_COST)
         self.mood = max(0, self.mood - CLASSES_MOOD_COST)
         self.hunger = max(0, self.hunger - CLASSES_HUNGER_COST)
-        self.cleanliness = max(0, self.cleanliness - CLASSES_CLEANLINESS_COST)
         notes.append(f"энергия −{CLASSES_ENERGY_COST}: пары")
         notes.append(f"сытость −{CLASSES_HUNGER_COST}: пары")
-        notes.append(f"чистота −{CLASSES_CLEANLINESS_COST}: пары")
         self.clamp()
         return notes
 
@@ -695,8 +621,6 @@ class Game:
         self.current_week = (self.current_day - 1) // 7
         self.sleeps_today = 0
         self.pets_today = 0
-        self.washes_today = 0
-        self.laundries_today = 0
         self.fun_today = 0
         self.fun_closed = False
         self.breakfast_today = False
@@ -730,9 +654,6 @@ class Game:
             if self.missed_lessons >= LESSON_PROBLEMS_AFTER:
                 self.lesson_problems = True
                 self.notes.append("у Соломона начались проблемы с учёбой")
-        if self.current_day - self.laundry_day >= self.scenario.laundry_every_days:
-            self.mood = max(0, self.mood - 5)
-            self.notes.append("настроение −5: Соломону нечего надеть — постирайте вещи")
         # День без развлечений: Соломон грустит.
         if self.fun_today < FUN_PER_DAY:
             self.mood = max(0, self.mood - NO_FUN_MOOD_PENALTY)
@@ -760,7 +681,7 @@ class Game:
             self.loss_reason = "housing"
         self.clamp()
         self.log.append((self.current_day, self.cash, self.savings, self.mood,
-                         self.energy, self.cleanliness, self.hunger,
+                         self.energy, self.hunger,
                          "; ".join(self.actions), "; ".join(self.notes),
                          dict(self.day_spent_by_category)))
         self.actions = []
@@ -783,8 +704,8 @@ class Game:
 
 FAIL_PREFIXES = ("нет ", "недельный", "выгорание", "лимит", "мало ", "смен нет",
                  "не хватает",
-                 "поглаживаний на сегодня", "сон уже был", "мытьё на сегодня",
-                 "стирка на сегодня", "нужен ", "работать", "не хватит", "утром ",
+                 "поглаживаний на сегодня", "сон уже был",
+                 "нужен ", "работать", "не хватит", "утром ",
                  "завтрак уже", "не успеваешь", "уже ночь", "сейчас всё",
                  "дорога ", "в метель", "жильё уже", "интернет уже",
                  "проездной уже", "нечего есть", "запас еды пуст")
@@ -833,10 +754,6 @@ def policy_saver(g: Game):
         # Ласка — бесплатно, а настроение поднимает: копилке это тем более
         # по карману.
         acts.append(g.buy("pet"))
-        # Мытьё — до того, как Соломон станет сильно грязным: грязного не
-        # пускают в транспорт и заведения, а Соломон ещё и хуже спит.
-        if g.cleanliness < 25:
-            acts.append(g.buy("wash"))
     acts.append(g.sleep())
     return acts
 
@@ -856,10 +773,6 @@ def policy_student(g: Game):
         # Развлечение — через день: без него настроение дойдёт до нуля.
         if g.current_day % 2 == 1:
             acts.append(g.buy("park"))
-        # Мытьё — до того, как Соломон станет сильно грязным: грязного не
-        # пускают в автобус, такси и кафе.
-        if g.cleanliness < 45:
-            acts.append(g.buy("wash"))
     acts.append(g.sleep())
     return acts
 
@@ -879,9 +792,6 @@ def policy_balanced(g: Game):
         acts.append(g.buy("lessons"))
         # Уход за Соломоном: он грустит, когда за ним не смотрят.
         acts.append(g.buy("pet"))
-        # Чистота общая: одного мытья хватает и за игрока, и за Соломона.
-        if g.cleanliness < 60:
-            acts.append(g.buy("wash"))
         # Второй приём пищи: сон опускает сытость, без еды Соломон голодает.
         acts.append(meal(g, "food-fast"))
         # Раз в два дня — прогулка в парке.
@@ -906,10 +816,6 @@ def policy_gecko(g: Game):
             acts.append(g.buy("kino"))
         acts.append(g.buy("park"))
         acts.append(meal(g, "food-luxe"))
-        # Грязного Соломона не пускают в такси, кино и ресторан, поэтому
-        # богатый игрок тоже моется — иначе он останется без дороги.
-        if g.cleanliness < 45:
-            acts.append(g.buy("wash"))
     acts.append(g.sleep())
     return acts
 
@@ -994,7 +900,6 @@ def expense_audit(g: Game) -> dict:
 
 def stats(g: Game) -> dict:
     avg_mood = sum(r[3] for r in g.log) / len(g.log)
-    avg_clean = sum(r[5] for r in g.log) / len(g.log)
     balance = g.cash + g.savings
     audit = expense_audit(g)
     return {
@@ -1002,7 +907,6 @@ def stats(g: Game) -> dict:
         "кошелёк": g.cash,
         "подушка": g.savings,
         "среднее_настроение": round(avg_mood, 1),
-        "средняя_чистота": round(avg_clean, 1),
         "доход": g.income,
         "расход": g.expenses,
         "оценка_деньги": money_grade(balance),
@@ -1026,8 +930,7 @@ def report(scenario: Scenario) -> None:
         g = Game(scenario, 11).run(policy)
         s = stats(g)
         print(f"{name}: баланс {s['итоговый_баланс']}, кошелёк {s['кошелёк']}, "
-              f"подушка {s['подушка']}, настр {s['среднее_настроение']}, "
-              f"чистота {s['средняя_чистота']} → {s['итог']}")
+              f"подушка {s['подушка']}, настр {s['среднее_настроение']} → {s['итог']}")
         print(f"    статьи расходов: {g.spent_by_category}")
         print(f"    проверка расходов: {s['аудит']['вердикт']} "
               f"(доля необязательных {s['аудит']['доля_необязательных']:.0%})")
@@ -1044,12 +947,12 @@ def markdown_tables() -> None:
     scenario = SHORT
     print(f"### {scenario.title}")
     print()
-    print("| Стратегия | Баланс | Кошелёк | Подушка | Ср. настроение | Ср. чистота | Вердикт |")
-    print("|---|---|---|---|---|---|---|")
+    print("| Стратегия | Баланс | Кошелёк | Подушка | Ср. настроение | Вердикт |")
+    print("|---|---|---|---|---|---|")
     for name, policy in POLICIES.items():
         s = stats(Game(scenario, 11).run(policy))
         print(f"| {name} | {s['итоговый_баланс']} | {s['кошелёк']} | {s['подушка']} | "
-              f"{s['среднее_настроение']} | {s['средняя_чистота']} | {s['итог']} |")
+              f"{s['среднее_настроение']} | {s['итог']} |")
     print()
     print("| Стратегия | Доля необязательных | Вердикт проверки |")
     print("|---|---|---|")
@@ -1061,10 +964,10 @@ def markdown_tables() -> None:
 
     print("### Ход недели (короткий режим, стратегия «Баланс»)")
     print()
-    print("| День | Кошелёк | Подушка | Настроение | Энергия | Чистота | Сытость |")
-    print("|---|---|---|---|---|---|---|")
+    print("| День | Кошелёк | Подушка | Настроение | Энергия | Сытость |")
+    print("|---|---|---|---|---|---|")
     for r in Game(SHORT, 11).run(policy_balanced).log:
-        print(f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} | {r[4]} | {r[5]} | {r[6]} |")
+        print(f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} | {r[4]} | {r[5]} |")
 
 
 def main() -> None:
@@ -1074,16 +977,15 @@ def main() -> None:
     g = Game(SHORT, 11).run(policy_balanced)
     s = stats(g)
     print(f"Студент          баланс {s['итоговый_баланс']:>6} | "
-          f"настр {s['среднее_настроение']:>5} | чистота {s['средняя_чистота']:>5} | "
-          f"{s['итог']}")
+          f"настр {s['среднее_настроение']:>5} | {s['итог']}")
 
     print()
     print("=== Ход недели (короткий режим, стратегия «Баланс») ===")
-    print("день | кошелёк | подушка | настр | энерг | чистота | сытость | действия")
+    print("день | кошелёк | подушка | настр | энерг | сытость | действия")
     g = Game(SHORT, 11).run(policy_balanced)
     for r in g.log:
         print(f"{r[0]:>3} | {r[1]:>6} | {r[2]:>5} | {r[3]:>3} | {r[4]:>3} | "
-              f"{r[5]:>5} | {r[6]:>3} | {r[8]}")
+              f"{r[5]:>3} | {r[7]}")
     print(f"доход {g.income} | расход {g.expenses} | кошелёк {g.cash} | "
           f"подушка {g.savings}")
 

@@ -27,7 +27,7 @@ export default function ResultScreen({ state, onRestart, onMenu }: Props) {
         <h2 className="text-xl font-bold text-stone-900">
           Итог недели: {s.verdict}
         </h2>
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <GradeCard
             title="Оценка по деньгам"
             value={`${s.finalBalance.toLocaleString("ru-RU")} ₽`}
@@ -39,12 +39,6 @@ export default function ResultScreen({ state, onRestart, onMenu }: Props) {
             value={`${s.avgMood.toFixed(1)}`}
             grade={s.moodGrade}
             iconName="ui/heart-3"
-          />
-          <GradeCard
-            title="Средняя чистота"
-            value={`${s.avgCleanliness.toFixed(1)}`}
-            grade={s.avgCleanliness >= 60 ? "Чистота в порядке" : "Грязь накапливается"}
-            iconName="ui/spend-shower"
           />
         </div>
       </header>

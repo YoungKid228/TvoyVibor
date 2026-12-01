@@ -232,7 +232,7 @@ function DayJournal({
             </ul>
             <p className="mt-1 text-xs text-stone-600">
               настроение {entry.mood} · энергия {entry.energy} · сытость{" "}
-              {entry.hunger} · чистота {entry.cleanliness}
+              {entry.hunger}
             </p>
             {entry.actions.length > 0 && (
               <p className="mt-0.5 text-xs text-stone-500">
