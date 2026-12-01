@@ -1,26 +1,22 @@
 import { useMemo, useState } from "react";
 import TestCard from "../components/TestCard";
-import { loadProgress } from "../lib/storage";
-import type { Audience, CareerTest, Direction } from "../types/test";
+import SpecialText from "../components/SpecialText";
+import { loadOrientationProgress } from "../lib/orientationStorage";
+import type { Direction } from "../types/test";
+import type { Audience, OrientationTest } from "../types/orientation";
 
 type Props = {
-  tests: CareerTest[];
+  tests: OrientationTest[];
   directions: Direction[];
   onSelect: (testId: string) => void;
 };
 
 const audienceLabels: Record<Audience, string> = {
-  school: "Я школьник (9–11 класс)",
-  college_or_bachelor: "Я студент СПО / бакалавриата / магистратуры",
+  school: "Я школьник (8–11 класс)",
+  adult: "Я взрослый поступающий (СПО, вуз, смена ступени)",
 };
 
-import SpecialText from "../components/SpecialText";
-
-export default function HomePage({
-  tests,
-  directions,
-  onSelect,
-}: Props) {
+export default function HomePage({ tests, directions, onSelect }: Props) {
   const [audience, setAudience] = useState<Audience>("school");
 
   const audienceTests = useMemo(
@@ -29,23 +25,24 @@ export default function HomePage({
   );
 
   const activeDirections = useMemo(() => {
-    const ids = new Set(audienceTests.map((t) => t.directionId));
-    return directions.filter((d) => ids.has(d.id));
-  }, [audienceTests, directions]);
+    // Направление у тестов одно — «Экономика»: показываем его, если оно есть в данных.
+    return directions;
+  }, [directions]);
 
   return (
     <section aria-label="Выбор теста">
       <SpecialText className="mb-1 text-2xl font-bold sm:text-3xl">
-        Выбери свой вариант теста
+        Профориентационные тесты
       </SpecialText>
       <p className="mb-6 text-sm text-stone-500">
-        Ответь на 20 вопросов — и увидишь, какие профессии направления
-        «Экономика» тебе ближе всего.
+        Подходит ли вам направление «Экономика, финансы и кредит»? Ответьте на
+        утверждения по блокам — и увидите, на что вы уже можете опереться и
+        какие шаги стоит сделать до подачи документов.
       </p>
 
       <fieldset className="mb-6">
         <legend className="mb-2 text-sm font-medium text-stone-700">
-          Кто ты?
+          Кто вы?
         </legend>
         <div className="flex flex-col gap-2">
           {(Object.keys(audienceLabels) as Audience[]).map((a) => (
@@ -80,7 +77,7 @@ export default function HomePage({
           <TestCard
             key={test.id}
             test={test}
-            hasProgress={loadProgress(test.id) != null}
+            hasProgress={loadOrientationProgress(test.id) != null}
             onStart={() => onSelect(test.id)}
           />
         ))}

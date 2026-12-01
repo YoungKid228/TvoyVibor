@@ -3,13 +3,12 @@ import directions from "../src/data/directions.json";
 import professionsData from "../src/data/professions.json";
 import programsData from "../src/data/programs.json";
 import professionDetailsData from "../src/data/professionDetails.json";
-import testsData from "../src/data/tests.json";
+import testsData from "../src/data/orientation-tests.json";
 import type {
-  CareerTest,
   Profession,
   Program,
-  Question,
 } from "../src/types/test";
+import type { OrientationTest } from "../src/types/orientation";
 
 const professions = professionsData as Profession[];
 const programs = programsData as Program[];
@@ -17,12 +16,10 @@ const professionDetails = professionDetailsData as Record<
   string,
   { tasksAndSkills: string | null; salary: string | null; career: string | null }
 >;
-const { questions, tests } = testsData as unknown as {
-  questions: Question[];
-  tests: CareerTest[];
+const { tests } = testsData as unknown as {
+  tests: OrientationTest[];
 };
 
-const questionById = new Map(questions.map((q) => [q.id, q]));
 const professionIds = new Set(professions.map((p) => p.id));
 const directionIds = new Set(directions.map((d) => d.id));
 const programIds = new Set(programs.map((p) => p.id));
@@ -73,59 +70,107 @@ describe("data integrity", () => {
     expect(byProgram.size).toBe(4);
   });
 
-  it("every published test has exactly 20 existing questions", () => {
+  it("every test covers its declared audience with blocks and tasks", () => {
+    const audiences = new Set<string>();
     for (const test of tests) {
-      expect(test.questionIds, test.id).toHaveLength(20);
-      for (const qid of test.questionIds) {
-        expect(questionById.has(qid), `${test.id}: ${qid}`).toBe(true);
-      }
+      audiences.add(test.audience);
+      expect(test.blocks.length, test.id).toBeGreaterThan(0);
+      expect(test.tasks.items.length, test.id).toBe(5);
+      expect(test.resultBands.length, test.id).toBeGreaterThan(0);
+      expect(test.blockProfiles.length, test.id).toBeGreaterThan(0);
     }
+    expect(audiences.has("school")).toBe(true);
+    expect(audiences.has("adult")).toBe(true);
   });
 
   it("all ids are unique within their sets", () => {
-    expect(uniqueIds(questions.map((q) => q.id))).toBe(true);
     expect(uniqueIds(tests.map((t) => t.id))).toBe(true);
     expect(uniqueIds(programs.map((p) => p.id))).toBe(true);
   });
-
-  it("every test references an existing direction and covers both audiences", () => {
-    const audiences = new Set<string>();
-    for (const test of tests) {
-      expect(directionIds.has(test.directionId), test.id).toBe(true);
-      audiences.add(test.audience);
-    }
-    expect(audiences.has("school")).toBe(true);
-    expect(audiences.has("college_or_bachelor")).toBe(true);
-  });
 });
 
-describe("question weights", () => {
-  it("each question has at least one nonzero weight referencing a known profession", () => {
-    for (const q of questions) {
-      const nonzero = Object.entries(q.weights).filter(([, w]) => w !== 0);
-      expect(nonzero.length, q.id).toBeGreaterThanOrEqual(1);
-      for (const [pid, w] of nonzero) {
-        expect(professionIds.has(pid), `${q.id}: ${pid}`).toBe(true);
-        expect(Number.isInteger(w), `${q.id}/${pid}`).toBe(true);
-        expect(Math.abs(w as number), `${q.id}/${pid}`).toBeLessThanOrEqual(3);
+describe("orientation tests", () => {
+  it("Тест 1 содержит 20 утверждений в трёх блоках", () => {
+    const school = tests.find((t) => t.audience === "school")!;
+    expect(school.blocks.map((b) => b.id)).toEqual(["A", "B", "V"]);
+    expect(school.blocks.map((b) => b.statements.length)).toEqual([6, 7, 7]);
+    expect(
+      school.blocks.reduce((sum, b) => sum + b.statements.length, 0),
+    ).toBe(20);
+  });
+
+  it("Тест 2 содержит 32 утверждения в четырёх блоках", () => {
+    const adult = tests.find((t) => t.audience === "adult")!;
+    expect(adult.blocks.map((b) => b.id)).toEqual(["A", "B", "V", "G"]);
+    expect(adult.blocks.map((b) => b.statements.length)).toEqual([8, 6, 8, 10]);
+    expect(
+      adult.blocks.reduce((sum, b) => sum + b.statements.length, 0),
+    ).toBe(32);
+  });
+
+  it("все утверждения имеют уникальные id", () => {
+    for (const test of tests) {
+      const ids = test.blocks.flatMap((b) => b.statements.map((s) => s.id));
+      expect(uniqueIds(ids), test.id).toBe(true);
+    }
+  });
+
+  it("диапазоны итоговых баллов покрывают всю шкалу теста без дыр", () => {
+    for (const test of tests) {
+      const sorted = [...test.resultBands].sort((a, b) => a.min - b.min);
+      const totalMin = test.blocks.reduce(
+        (sum, b) => sum + b.statements.length,
+        0,
+      );
+      const totalMax = totalMin * 5;
+      expect(sorted[0].min, test.id).toBe(totalMin);
+      expect(sorted[sorted.length - 1].max, test.id).toBe(totalMax);
+      for (let i = 1; i < sorted.length; i++) {
+        expect(sorted[i].min, `${test.id}: ${sorted[i].id}`).toBe(
+          sorted[i - 1].max + 1,
+        );
       }
     }
   });
 
-  it("every profession is reachable through question weights", () => {
-    for (const pid of professionIds) {
-      const touched = questions.some((q) => (q.weights[pid] ?? 0) !== 0);
-      expect(touched, pid).toBe(true);
+  it("условия профилей ссылаются на существующие блоки", () => {
+    for (const test of tests) {
+      const blockIds = new Set(test.blocks.map((b) => b.id));
+      for (const profile of test.blockProfiles) {
+        for (const condition of profile.condition.all) {
+          expect(blockIds.has(condition.block), `${test.id}: ${condition.block}`).toBe(
+            true,
+          );
+        }
+      }
     }
   });
 
-  it("keeps weights within [-3; 3] and uses signed values", () => {
-    const all = questions.flatMap((q) => Object.values(q.weights));
-    expect(all.some((w) => w < 0)).toBe(true);
-    expect(all.some((w) => w > 0)).toBe(true);
-    for (const w of all) {
-      expect(w).toBeGreaterThanOrEqual(-3);
-      expect(w).toBeLessThanOrEqual(3);
+  it("экраны окончания ведут на существующие программы", () => {
+    for (const test of tests) {
+      for (const band of test.resultBands) {
+        expect(band.ending.actions.length, `${test.id}: ${band.id}`).toBeGreaterThan(
+          0,
+        );
+        for (const action of band.ending.actions) {
+          if (action.target.kind === "program") {
+            expect(
+              programIds.has(action.target.programId),
+              `${test.id}: ${action.target.programId}`,
+            ).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it("у каждой задачи четыре варианта и верный ответ в их пределах", () => {
+    for (const test of tests) {
+      for (const item of test.tasks.items) {
+        expect(item.options, item.id).toHaveLength(4);
+        expect(item.answerIndex, item.id).toBeGreaterThanOrEqual(0);
+        expect(item.answerIndex, item.id).toBeLessThan(4);
+      }
     }
   });
 });

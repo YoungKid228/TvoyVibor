@@ -1,16 +1,20 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
-  STORAGE_KEY,
-  clearProgress,
-  loadProgress,
-  saveProgress,
-  type TestProgress,
-} from "../src/lib/storage";
+  ORIENTATION_STORAGE_KEY,
+  clearOrientationProgress,
+  loadOrientationProgress,
+  saveOrientationProgress,
+  type OrientationProgress,
+} from "../src/lib/orientationStorage";
 
-const progress: TestProgress = {
-  testId: "t1",
-  answers: { q1: 4, q2: null },
-  currentIndex: 1,
+const progress: OrientationProgress = {
+  testId: "school-test",
+  answers: { "s1-1": 4, "s1-2": null },
+  taskAnswers: { "t1-1": 2 },
+  blockIndex: 0,
+  statementIndex: 1,
+  taskIndex: 0,
+  tasksDone: false,
   updatedAt: "2026-10-15T12:00:00.000Z",
 };
 
@@ -18,44 +22,39 @@ beforeEach(() => {
   localStorage.clear();
 });
 
-describe("saveProgress/loadProgress", () => {
+describe("saveOrientationProgress/loadOrientationProgress", () => {
   it("round-trips saved progress", () => {
-    saveProgress(progress);
-    expect(loadProgress("t1")).toEqual(progress);
+    saveOrientationProgress(progress);
+    expect(loadOrientationProgress("school-test")).toEqual(progress);
   });
 
   it("returns null when nothing saved", () => {
-    expect(loadProgress("t1")).toBeNull();
+    expect(loadOrientationProgress("school-test")).toBeNull();
   });
 
   it("returns null for corrupted JSON without throwing", () => {
-    localStorage.setItem(STORAGE_KEY, "{not valid json");
-    expect(loadProgress("t1")).toBeNull();
+    localStorage.setItem(ORIENTATION_STORAGE_KEY, "{not valid json");
+    expect(loadOrientationProgress("school-test")).toBeNull();
   });
 
   it("returns null when answers contain out-of-scale values", () => {
     localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        testId: "t1",
-        answers: { q1: 8 },
-        currentIndex: 0,
-        updatedAt: "2026-10-15T12:00:00.000Z",
-      }),
+      ORIENTATION_STORAGE_KEY,
+      JSON.stringify({ ...progress, answers: { "s1-1": 8 } }),
     );
-    expect(loadProgress("t1")).toBeNull();
+    expect(loadOrientationProgress("school-test")).toBeNull();
   });
 
   it("returns null when saved record belongs to another test", () => {
-    saveProgress(progress);
-    expect(loadProgress("other-test")).toBeNull();
+    saveOrientationProgress(progress);
+    expect(loadOrientationProgress("adult-test")).toBeNull();
   });
 });
 
-describe("clearProgress", () => {
+describe("clearOrientationProgress", () => {
   it("removes saved progress", () => {
-    saveProgress(progress);
-    clearProgress("t1");
-    expect(loadProgress("t1")).toBeNull();
+    saveOrientationProgress(progress);
+    clearOrientationProgress("school-test");
+    expect(loadOrientationProgress("school-test")).toBeNull();
   });
 });

@@ -1,13 +1,18 @@
-import type { CareerTest } from "../types/test";
+import type { OrientationTest } from "../types/orientation";
 import PixelCard from "./PixelCard";
 
 type Props = {
-  test: CareerTest;
+  test: OrientationTest;
   hasProgress: boolean;
   onStart: () => void;
 };
 
 export default function TestCard({ test, hasProgress, onStart }: Props) {
+  const statementCount = test.blocks.reduce(
+    (sum, block) => sum + block.statements.length,
+    0,
+  );
+
   return (
     <button
       type="button"
@@ -19,8 +24,12 @@ export default function TestCard({ test, hasProgress, onStart }: Props) {
         <span className="block text-lg font-semibold leading-snug">
           {test.title}
         </span>
+        <span className="mt-1 block text-sm text-stone-500">
+          {test.subtitle}
+        </span>
         <span className="mt-2 block text-sm text-stone-500">
-          20 вопросов · 10 профессий · 5 минут
+          {statementCount} утверждений в {test.blocks.length} блоках ·{" "}
+          {test.tasks.items.length} задач · {test.duration}
           {hasProgress && (
             <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
               есть прогресс — продолжить

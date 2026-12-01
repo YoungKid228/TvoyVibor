@@ -3,20 +3,19 @@ import AppShell from "./components/AppShell";
 import InstallGate from "./components/InstallGate";
 import PixelButton from "./components/PixelButton";
 import professionsData from "./data/professions.json";
-import testsData from "./data/tests.json";
+import orientationTestsData from "./data/orientation-tests.json";
 import directionsData from "./data/directions.json";
 import programsData from "./data/programs.json";
 import professionDetailsData from "./data/professionDetails.json";
 import type {
-  CareerTest,
   Direction,
   Profession,
   ProfessionDetail,
   Program,
-  Question,
 } from "./types/test";
+import type { EndingTarget, OrientationTest } from "./types/orientation";
 import HomePage from "./pages/HomePage";
-import TestPage from "./pages/TestPage";
+import OrientationTestPage from "./pages/OrientationTestPage";
 import ClubPage from "./pages/ClubPage";
 import GalleryPage from "./pages/GalleryPage";
 import ProfessionPage from "./pages/ProfessionPage";
@@ -30,7 +29,9 @@ const professions = professionsData as Profession[];
 const directions = directionsData as Direction[];
 const programs = programsData as Program[];
 const professionDetails = professionDetailsData as Record<string, ProfessionDetail>;
-const { tests } = testsData as unknown as { tests: CareerTest[] };
+const { tests } = orientationTestsData as unknown as {
+  tests: OrientationTest[];
+};
 
 type View =
   | { name: "home" }
@@ -123,15 +124,30 @@ export default function App() {
           );
         }
         return (
-          <TestPage
+          <OrientationTestPage
             key={test.id}
             test={test}
-            questions={testsData.questions as unknown as Question[]}
-            professions={professions}
             onExit={() => setView({ name: "home" })}
-            onOpenProfession={(professionId) =>
-              setView({ name: "profession", professionId })
-            }
+            onNavigate={(target: EndingTarget) => {
+              switch (target.kind) {
+                case "directions":
+                  setView({ name: "directions" });
+                  break;
+                case "gallery":
+                  setView({ name: "gallery" });
+                  break;
+                case "game":
+                  setView({ name: "game" });
+                  break;
+                case "program":
+                  setView({
+                    name: "program",
+                    programId: target.programId,
+                    profileName: target.profileName,
+                  });
+                  break;
+              }
+            }}
           />
         );
       })()}

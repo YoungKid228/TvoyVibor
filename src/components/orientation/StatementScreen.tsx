@@ -1,12 +1,17 @@
-import { SCALE_LABELS, SCALE_VALUES } from "../types/test";
-import PixelButton from "./PixelButton";
+import { SCALE_LABELS, SCALE_VALUES, type ScaleValue } from "../../types/orientation";
+import PixelButton from "../PixelButton";
 
 type Props = {
-  questionText: string;
+  statementText: string;
+  note?: string;
+  /** Номер утверждения внутри всего теста */
   index: number;
   total: number;
-  selected: number | null;
-  onAnswer: (value: number) => void;
+  /** Номер утверждения внутри блока */
+  blockIndex: number;
+  blockTotal: number;
+  selected: ScaleValue | null;
+  onAnswer: (value: ScaleValue) => void;
   onNext: () => void;
   onBack: () => void;
   canGoBack: boolean;
@@ -15,10 +20,13 @@ type Props = {
 const optionStyles =
   "flex min-h-11 w-full items-center rounded-xl border-2 p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 motion-safe:transition-colors";
 
-export default function QuestionScreen({
-  questionText,
+export default function StatementScreen({
+  statementText,
+  note,
   index,
   total,
+  blockIndex,
+  blockTotal,
   selected,
   onAnswer,
   onNext,
@@ -26,14 +34,22 @@ export default function QuestionScreen({
   canGoBack,
 }: Props) {
   return (
-    <section aria-label={`Вопрос ${index + 1} из ${total}`}>
+    <section aria-label={`Утверждение ${index + 1} из ${total}`}>
       <p className="mb-2 text-sm text-stone-500">
-        Вопрос {index + 1} из {total}
+        Утверждение {index + 1} из {total} · в блоке {blockIndex + 1} из{" "}
+        {blockTotal}
       </p>
-      <h2 className="mb-4 text-lg font-medium leading-snug">{questionText}</h2>
+      <h2 className="mb-4 text-lg font-medium leading-snug">
+        {statementText}
+        {note && (
+          <span className="ml-2 rounded bg-stone-100 px-1.5 py-0.5 text-xs font-normal text-stone-600">
+            {note}
+          </span>
+        )}
+      </h2>
 
       <p className="mb-2 text-xs text-stone-500">
-        Оцени по шкале от 1 («совсем не моё») до 5 («абсолютно моё»)
+        Оцени по шкале от 1 («совсем не про меня») до 5 («точно про меня»)
       </p>
       <div className="flex flex-col gap-2">
         {SCALE_VALUES.map((value) => {
@@ -85,7 +101,7 @@ export default function QuestionScreen({
           disabled={selected == null}
           className="min-h-11 px-6 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {index + 1 === total ? "Завершить" : "Далее"}
+          {index + 1 === total ? "К задачам" : "Далее"}
         </PixelButton>
       </div>
     </section>

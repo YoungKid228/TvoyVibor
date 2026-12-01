@@ -1,36 +1,3 @@
-export type Audience = "school" | "college_or_bachelor";
-
-/**
- * Ответ пользователя по 5-балльной шкале:
- * 1 — «Совсем не моё», 2 — «Скорее не моё», 3 — «Нейтрально»,
- * 4 — «Скорее моё», 5 — «Абсолютно моё».
- */
-export const SCALE_VALUES = [1, 2, 3, 4, 5] as const;
-export type ScaleValue = (typeof SCALE_VALUES)[number];
-
-export const SCALE_LABELS: Record<ScaleValue, string> = {
-  1: "Совсем не моё",
-  2: "Скорее не моё",
-  3: "Нейтрально",
-  4: "Скорее моё",
-  5: "Абсолютно моё",
-};
-
-/** Знаковое влияние вопроса на профессию. 0 — влияния нет. */
-export type Question = {
-  id: string;
-  text: string;
-  weights: Record<string, number>;
-};
-
-export type CareerTest = {
-  id: string;
-  directionId: string;
-  audience: Audience;
-  title: string;
-  questionIds: string[];
-};
-
 export type Profession = {
   id: string;
   directionId: string;
