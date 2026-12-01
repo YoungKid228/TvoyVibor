@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   buy,
-  createInitialState,
   spendBlockReason,
 } from "../../src/budget/core/reducer";
 import { freeTimeState } from "./helpers";
