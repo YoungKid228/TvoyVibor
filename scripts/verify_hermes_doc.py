@@ -207,8 +207,7 @@ def check_short_table(doc: str) -> None:
         check_cell(name, "кошелёк", num(row[2]), s["кошелёк"])
         check_cell(name, "подушка", num(row[3]), s["подушка"])
         check_cell(name, "ср. настроение", num(row[4]), s["среднее_настроение"], 0.05)
-        check_cell(name, "ср. чистота", num(row[5]), s["средняя_чистота"], 0.05)
-        check_fragment(name, "вердикт", row[6], s["итог"], VERDICT_FRAGMENTS)
+        check_fragment(name, "вердикт", row[5], s["итог"], VERDICT_FRAGMENTS)
 
     audit = table_by_header(doc, "доля необязательных", "вердикт проверки",
                             after="Неделя (7 дней)")
@@ -227,15 +226,13 @@ def check_week_table(doc: str) -> None:
                             after="Ход недели")
     game = b.Game(b.SHORT, 11).run(b.policy_balanced)
     for entry in game.log:
-        day, cash, savings, mood, energy, cleanliness = entry[:6]
+        day, cash, savings, mood, energy, hunger = entry[:6]
         row = row_by_label(table, str(day))
         check_cell(f"день {day}", "кошелёк", num(row[1]), cash)
         check_cell(f"день {day}", "подушка", num(row[2]), savings)
         check_cell(f"день {day}", "настроение", num(row[3]), mood)
         check_cell(f"день {day}", "энергия", num(row[4]), energy)
-        check_cell(f"день {day}", "чистота", num(row[5]), cleanliness, 0.05)
-        # Сытость: сколько игрок поел.
-        check_cell(f"день {day}", "сытость", num(row[6]), entry[6])
+        check_cell(f"день {day}", "сытость", num(row[5]), hunger)
 
 
 # ---------------------------------------------------------------------------
@@ -251,13 +248,13 @@ def check_json(data: dict) -> None:
         if spend["id"] not in b.SPEND:
             fail.append(f"в JSON есть трата {spend['id']}, которой нет в модели")
             continue
-        (cost, minutes, mood, energy_d, energy_g, food_d, clean_d, rep_d,
+        (cost, minutes, mood, energy_d, energy_g, food_d, rep_d,
          category, prepares, req) = b.SPEND[spend["id"]]
         got = (spend["cost"], spend["minutes"], spend["moodGain"], spend["energyCost"],
-               spend["energyGain"], spend["hungerGain"], spend["cleanlinessGain"],
+               spend["energyGain"], spend["hungerGain"],
                spend["repGain"], spend["category"],
                spend["preparesMeal"], spend["requires"])
-        want = (cost, minutes, mood, energy_d, energy_g, food_d, clean_d, rep_d,
+        want = (cost, minutes, mood, energy_d, energy_g, food_d, rep_d,
                 category, prepares, req)
         if got != want:
             fail.append(f"трата {spend['id']}: JSON {got} != модель {want}")
@@ -293,13 +290,11 @@ def check_json(data: dict) -> None:
                            ("internetTrialDays", scenario.internet_trial_days),
                            ("internetDays", scenario.internet_days),
                            ("transitDays", scenario.transit_days),
-                           ("laundryEveryDays", scenario.laundry_every_days),
                            ("phoneDay", scenario.phone_day),
                            ("giftDay", scenario.gift_day),
                            ("snowDays", list(scenario.snow_days)),
                            ("days", scenario.days),
-                           ("hungerDecay", scenario.hunger_decay),
-                           ("cleanlinessDecay", scenario.cleanliness_decay)):
+                           ("hungerDecay", scenario.hunger_decay)):
             if sc[field] != val:
                 fail.append(f"сценарий {key}.{field}: JSON {sc[field]} != модель {val}")
 
@@ -326,24 +321,17 @@ def check_json(data: dict) -> None:
                        ("sleepHunger", b.SLEEP_HUNGER),
                        ("sleepPerDay", b.SLEEP_PER_DAY),
                        ("petPerDay", b.PET_PER_DAY),
-                       ("washPerDay", b.WASH_PER_DAY),
-                       ("laundryPerDay", b.LAUNDRY_PER_DAY),
                        ("mealServings", b.MEAL_SERVINGS),
                        ("mealKeepsDays", b.MEAL_KEEPS_DAYS),
                        ("funPerDay", b.FUN_PER_DAY),
                        ("noFunMoodPenalty", b.NO_FUN_MOOD_PENALTY),
-                       ("cleanAt", b.CLEAN_AT),
-                       ("dirtyAt", b.DIRTY_AT),
-                       ("cleanlinessDecay", b.SHORT.cleanliness_decay),
                        ("repCap", b.REP_CAP),
                        ("saveBonusAt", 4000),
                        ("saveBonus", b.SAVE_BONUS),
                        ("hungerPenalty", b.HUNGER_PENALTY),
-                       ("hygienePenalty", b.HYGIENE_PENALTY),
                        ("classesEnergyCost", b.CLASSES_ENERGY_COST),
                        ("classesMoodCost", b.CLASSES_MOOD_COST),
                        ("classesHungerCost", b.CLASSES_HUNGER_COST),
-                       ("classesCleanlinessCost", b.CLASSES_CLEANLINESS_COST),
                        ("classesMinutes", b.CLASSES_MINUTES),
                        ("missedLessonMood", b.MISSED_LESSON_MOOD),
                        ("lessonProblemsAfter", b.LESSON_PROBLEMS_AFTER),
@@ -353,9 +341,6 @@ def check_json(data: dict) -> None:
                        ("treatmentCost", b.TREATMENT_COST),
                        ("sickMoodCost", b.SICK_MOOD_COST),
                        ("sickEnergyCost", b.SICK_ENERGY_COST),
-                       ("cleanFactorGood", b.CLEAN_FACTOR_GOOD),
-                       ("cleanFactorWeak", b.CLEAN_FACTOR_WEAK),
-                       ("cleanFactorBad", b.CLEAN_FACTOR_BAD),
                        ("mealsPerDay", b.MEALS_PER_DAY),
                        ("petNeglectMood", b.PET_NEGLECT_MOOD)):
         if rules[field] != val:
@@ -390,7 +375,7 @@ def check_content(doc: str) -> None:
             fail.append(f"уровень еды {spend} ({label}) не описан в документе")
 
     bill_labels = {"housing": "Жильё", "internet": "Интернет",
-                   "transit-pass": "Проездной", "laundry": "Стирка"}
+                   "transit-pass": "Проездной"}
     for spend, label in bill_labels.items():
         if spend not in b.SPEND:
             fail.append(f"нет обязательного платежа {spend}")
@@ -420,30 +405,18 @@ def check_content(doc: str) -> None:
     if snow.transport_cost("taxi") != b.TRANSPORT["taxi"][0] + 100:
         fail.append("в снегопад такси должно стоить на 100 ₽ дороже")
 
-    # Сон: восстанавливает энергию (зависит от чистоты) и опускает сытость.
+    # Сон: восстанавливает энергию полностью и опускает сытость.
     sleeper = b.Game(b.SHORT, 11)
     sleeper.start_day()
     sleeper.buy("food-cheap")
     sleeper.choose_transport("bus")
     sleeper.hunger = 100
-    sleeper.cleanliness = 100
     sleeper.energy = 0
     sleeper.sleep()
     if sleeper.energy != b.SLEEP_ENERGY:
         fail.append(f"сон должен вернуть {b.SLEEP_ENERGY} энергии (стало {sleeper.energy})")
     if sleeper.hunger != 100 - b.SLEEP_HUNGER:
         fail.append(f"сон должен опустить сытость на {b.SLEEP_HUNGER} (стало {sleeper.hunger})")
-    dirty = b.Game(b.SHORT, 11)
-    dirty.start_day()
-    dirty.buy("food-cheap")
-    dirty.choose_transport("bus")
-    dirty.hunger = 100
-    dirty.cleanliness = 10
-    dirty.energy = 0
-    dirty.sleep()
-    want = round(b.SLEEP_ENERGY * b.CLEAN_FACTOR_BAD)
-    if dirty.energy != want:
-        fail.append(f"сон с сильно грязным Соломоном должен вернуть {want} (стало {dirty.energy})")
 
     # Еда: не больше двух приёмов в день, сытый Соломон не ест.
     feeder = b.Game(b.SHORT, 11)
@@ -529,15 +502,6 @@ def check_content(doc: str) -> None:
     if not any("Соломон скучает" in note for note in notes):
         fail.append("в причинах должно быть сказано, что Соломон скучает без ухода")
 
-    # Грязный Соломон отнимает настроение ещё сильнее.
-    dirty = b.Game(b.SHORT)
-    dirty.mood = 60
-    dirty.cleanliness = 0
-    dirty_before = dirty.mood
-    dirty.decay()
-    if dirty.mood >= g.mood:
-        fail.append("грязный Соломон должен отнимать настроение сильнее")
-
     # Проверка расходов: все вердикты достижимы.
     verdicts = set()
     for policy in b.POLICIES.values():
@@ -559,17 +523,18 @@ def check_content(doc: str) -> None:
 
     # Спрайты персонажа: подготовленный набор и исходный арт.
     sprites = sorted(glob.glob(os.path.join("src", "assets", "squirrel", "sprites", "pose-*.png")))
-    if len(sprites) != 31:
-        fail.append(f"ожидалось 31 подготовленных спрайтов, найдено {len(sprites)}")
+    if len(sprites) != 10:
+        fail.append(f"ожидалось 10 подготовленных спрайтов, найдено {len(sprites)}")
     raw = sorted(glob.glob(os.path.join("src", "assets", "squirrel", "pose-*_*.png")))
-    if len(raw) != 30:
-        fail.append(f"ожидалось 30 исходных поз с загрязнением, найдено {len(raw)}")
+    if len(raw) != 9:
+        fail.append(f"ожидалось 9 исходных поз, найдено {len(raw)}")
     if not os.path.exists(os.path.join("src", "assets", "squirrel", "пояснялка по поводу имён.md")):
         fail.append("нет пояснения к названиям спрайтов")
     if "src/assets/squirrel/sprites" not in doc:
         fail.append("в документе нет ссылки на каталог подготовленных спрайтов")
-    # Таблица поз: 9 поз, у каждой — число вариантов загрязнения.
-    for row in ("| 1 | 3 |", "| 3 | 1 |", "| 6 | 3 |", "| 7 | 3 |", "| 10 | 3 |"):
+    # Таблица поз: у каждой позы один вид, колонки вариантов нет.
+    for row in ("| 1 | широкая улыбка", "| 6 | машет рукой",
+                "| 10 | дружелюбная широкая улыбка"):
         if row not in doc:
             fail.append(f"в документе нет строки описания позы: {row}")
 
