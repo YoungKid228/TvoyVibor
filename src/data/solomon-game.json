@@ -512,9 +512,9 @@
       "background": "backgrounds/loc-city",
       "icon": "ui/loc-city",
       "character": {
-        "height": 26,
-        "x": 40,
-        "y": 95
+        "height": 44,
+        "x": 21,
+        "y": 89
       }
     },
     "arbat": {
@@ -523,9 +523,9 @@
       "background": "backgrounds/loc-arbat",
       "icon": "ui/loc-arbat",
       "character": {
-        "height": 32,
-        "x": 40,
-        "y": 93
+        "height": 48,
+        "x": 65,
+        "y": 92
       }
     },
     "dorm": {
@@ -534,9 +534,9 @@
       "background": "backgrounds/loc-dorm",
       "icon": "ui/loc-dorm",
       "character": {
-        "height": 28,
-        "x": 32,
-        "y": 95
+        "height": 54,
+        "x": 31,
+        "y": 86
       }
     },
     "university": {
@@ -545,9 +545,9 @@
       "background": "backgrounds/loc-university",
       "icon": "ui/loc-university",
       "character": {
-        "height": 30,
-        "x": 27,
-        "y": 95
+        "height": 37,
+        "x": 26,
+        "y": 94
       }
     },
     "embankment": {
@@ -556,9 +556,9 @@
       "background": "backgrounds/loc-embankment",
       "icon": "ui/loc-embankment",
       "character": {
-        "height": 26,
-        "x": 36,
-        "y": 96
+        "height": 44,
+        "x": 33,
+        "y": 88
       }
     }
   },
