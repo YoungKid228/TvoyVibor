@@ -26,6 +26,8 @@ import { Fragment, useEffect, useRef } from "react";
 export interface StickyCardItem {
   image: string;
   title?: string;
+  /** Подпись под фотографией (описание кадра). */
+  description?: string;
 }
 
 interface StickyCardStackProps {
@@ -229,7 +231,7 @@ export default function StickyCardStack({
               cardRefs.current[i] = el;
               activeRefs.current[i] = false;
             }}
-            className="sticky mb-[6vh] overflow-hidden rounded-2xl border-2 border-[#9a3412] bg-[#fff7ed] shadow-[0_12px_32px_rgba(120,53,15,0.25)] last:mb-0"
+            className="sticky relative mb-[6vh] overflow-hidden rounded-2xl border-2 border-[#9a3412] bg-[#fff7ed] shadow-[0_12px_32px_rgba(120,53,15,0.25)] last:mb-0"
             style={{ top: `${VERT_MARGIN_VH}vh` }}
           >
             <img
@@ -249,6 +251,11 @@ export default function StickyCardStack({
                 }
               }}
             />
+            {item.description && (
+              <p className="border-t-2 border-[#9a3412]/30 bg-[#fff7ed] px-4 py-3 text-sm leading-relaxed text-stone-800">
+                {item.description}
+              </p>
+            )}
             {item.title && (
               <span className="absolute bottom-3 left-3 rounded-md border border-[#9a3412]/60 bg-[#fff7ed]/90 px-2 py-1 text-xs font-semibold text-stone-800">
                 {item.title}
