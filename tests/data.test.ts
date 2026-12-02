@@ -14,7 +14,18 @@ const professions = professionsData as Profession[];
 const programs = programsData as Program[];
 const professionDetails = professionDetailsData as Record<
   string,
-  { tasksAndSkills: string | null; salary: string | null; career: string | null }
+  {
+    tasks: string[] | null;
+    hardSkills: string[] | null;
+    softSkills: string[] | null;
+    salary: string | null;
+    career: {
+      start: string[];
+      growth: string[];
+      alternatives: string[];
+    } | null;
+    relatedPrograms?: string[] | null;
+  }
 >;
 const { tests } = testsData as unknown as {
   tests: OrientationTest[];
@@ -179,7 +190,9 @@ describe("profession details (gallery)", () => {
   it("has a detail entry for every profession", () => {
     for (const p of professions) {
       expect(professionDetails[p.id], p.id).toBeDefined();
-      expect(professionDetails[p.id]).toHaveProperty("tasksAndSkills");
+      expect(professionDetails[p.id]).toHaveProperty("tasks");
+      expect(professionDetails[p.id]).toHaveProperty("hardSkills");
+      expect(professionDetails[p.id]).toHaveProperty("softSkills");
       expect(professionDetails[p.id]).toHaveProperty("salary");
       expect(professionDetails[p.id]).toHaveProperty("career");
     }
@@ -187,7 +200,7 @@ describe("profession details (gallery)", () => {
 
   it("keeps detail sections either null or nonempty strings", () => {
     for (const [id, detail] of Object.entries(professionDetails)) {
-      for (const key of ["tasksAndSkills", "salary", "career"] as const) {
+      for (const key of ["salary"] as const) {
         const value = detail[key];
         if (value !== null) {
           expect(typeof value === "string" && value.length > 0, `${id}.${key}`).toBe(
@@ -200,9 +213,46 @@ describe("profession details (gallery)", () => {
 
   it("fills all profession detail sections from the gallery source", () => {
     for (const p of professions) {
-      for (const key of ["tasksAndSkills", "salary", "career"] as const) {
-        expect(professionDetails[p.id][key], `${p.id}.${key}`).toBeTruthy();
+      const detail = professionDetails[p.id];
+      expect(detail.tasks?.length, `${p.id}.tasks`).toBeGreaterThan(0);
+      expect(detail.hardSkills?.length, `${p.id}.hardSkills`).toBeGreaterThan(0);
+      expect(detail.softSkills?.length, `${p.id}.softSkills`).toBeGreaterThan(0);
+      expect(detail.salary, `${p.id}.salary`).toBeTruthy();
+      expect(detail.career?.start.length, `${p.id}.career.start`).toBeGreaterThan(0);
+      expect(detail.career?.growth.length, `${p.id}.career.growth`).toBeGreaterThan(0);
+      expect(
+        detail.career?.alternatives.length,
+        `${p.id}.career.alternatives`,
+      ).toBeGreaterThan(0);
+    }
+  });
+
+  it("keeps every list item nonempty", () => {
+    for (const [id, detail] of Object.entries(professionDetails)) {
+      const lists = [
+        detail.tasks,
+        detail.hardSkills,
+        detail.softSkills,
+        detail.career?.start,
+        detail.career?.growth,
+        detail.career?.alternatives,
+      ];
+      for (const list of lists) {
+        for (const item of list ?? []) {
+          expect(item.trim().length, id).toBeGreaterThan(0);
+        }
       }
+    }
+  });
+
+  it("links every profession to existing programs", () => {
+    for (const p of professions) {
+      const related = professionDetails[p.id].relatedPrograms ?? [];
+      expect(related.length, `${p.id}.relatedPrograms`).toBeGreaterThan(0);
+      for (const programId of related) {
+        expect(programIds.has(programId), `${p.id}: ${programId}`).toBe(true);
+      }
+      expect(related, `${p.id}.relatedPrograms`).toContain(p.programId);
     }
   });
 });

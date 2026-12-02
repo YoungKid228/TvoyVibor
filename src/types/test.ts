@@ -6,15 +6,35 @@ export type Profession = {
   description: string;
 };
 
+/** Карьерная траектория профессии: старт, рост и альтернативные пути. */
+export type ProfessionCareer = {
+  /** Стартовые позиции */
+  start: string[];
+  /** Карьерный рост по ступеням */
+  growth: string[];
+  /** Альтернативные пути (горизонтальный рост, смежные сферы) */
+  alternatives: string[];
+};
+
 /**
  * Содержимое карточки галереи профессий.
  * null означает «информация готовится» — раздел будет заполнен
  * из файлов-образцов галереи профессий.
  */
 export type ProfessionDetail = {
-  tasksAndSkills: string | null;
+  /** Задачи специалиста — каждый пункт с новой строки */
+  tasks: string[] | null;
+  /** Hard skills (профессиональные компетенции) */
+  hardSkills: string[] | null;
+  /** Soft skills (гибкие навыки) */
+  softSkills: string[] | null;
   salary: string | null;
-  career: string | null;
+  career: ProfessionCareer | null;
+  /**
+   * Программы ПГУ, по которым готовится профессия (id из programs.json).
+   * null — раздел не заполнен.
+   */
+  relatedPrograms?: string[] | null;
 };
 
 export type ProgramCareer = {

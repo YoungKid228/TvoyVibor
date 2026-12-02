@@ -179,6 +179,10 @@ export default function App() {
               pr.id ===
               professions.find((p) => p.id === view.professionId)?.programId,
           )}
+          relatedPrograms={(professionDetails[view.professionId]
+            ?.relatedPrograms ?? [])
+            .map((id) => programs.find((pr) => pr.id === id))
+            .filter((pr): pr is Program => Boolean(pr))}
           onBack={() => setView({ name: "gallery" })}
           onOpenProgram={(programId) => setView({ name: "program", programId })}
         />

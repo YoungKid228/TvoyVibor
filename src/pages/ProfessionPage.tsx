@@ -7,6 +7,8 @@ type Props = {
   profession: Profession | undefined;
   detail: ProfessionDetail | undefined;
   program: Program | undefined;
+  /** Программы подготовки, связанные с профессией (из блока «Связь с программами»). */
+  relatedPrograms?: Program[];
   onBack: () => void;
   onOpenProgram: (programId: string) => void;
 };
@@ -19,22 +21,64 @@ function PendingNote({ text }: { text: string }) {
   );
 }
 
-function DetailSection({
+/** Блок со списком: каждый пункт — с новой строки. */
+function ListSection({
   title,
-  text,
+  items,
   pendingText,
 }: {
   title: string;
-  text: string | null;
+  items: string[] | null | undefined;
   pendingText: string;
 }) {
   return (
     <PixelCard>
       <h3 className="mb-2 text-base font-medium text-stone-700">{title}</h3>
-      {text ? (
-        <p className="text-sm text-stone-600">{text}</p>
+      {items && items.length > 0 ? (
+        <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-stone-600 marker:text-orange-500">
+          {items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
       ) : (
         <PendingNote text={pendingText} />
+      )}
+    </PixelCard>
+  );
+}
+
+/** Блок «Карьера»: старт, рост и альтернативные пути — отдельными списками. */
+function CareerSection({
+  career,
+}: {
+  career: ProfessionDetail["career"];
+}) {
+  const blocks: { title: string; items: string[] | undefined }[] = [
+    { title: "Стартовые позиции", items: career?.start },
+    { title: "Карьерный рост", items: career?.growth },
+    { title: "Альтернативные пути", items: career?.alternatives },
+  ];
+  const filled = blocks.filter((b) => b.items && b.items.length > 0);
+  return (
+    <PixelCard>
+      <h3 className="mb-2 text-base font-medium text-stone-700">Карьера</h3>
+      {filled.length > 0 ? (
+        <div className="flex flex-col gap-4">
+          {filled.map((block) => (
+            <div key={block.title}>
+              <p className="mb-1 text-sm font-medium text-stone-700">
+                {block.title}
+              </p>
+              <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-stone-600 marker:text-orange-500">
+                {block.items!.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <PendingNote text="Информация готовится — карьерные перспективы будут заполнены позже." />
       )}
     </PixelCard>
   );
@@ -44,6 +88,7 @@ export default function ProfessionPage({
   profession,
   detail,
   program,
+  relatedPrograms = [],
   onBack,
   onOpenProgram,
 }: Props) {
@@ -63,6 +108,14 @@ export default function ProfessionPage({
   }
 
   const photo = professionPhoto(profession.id);
+
+  // Программы из блока «Связь с программами»; если его нет — основная программа профессии.
+  const linkedPrograms =
+    relatedPrograms.length > 0
+      ? relatedPrograms
+      : program
+        ? [program]
+        : [];
 
   return (
     <section aria-label={profession.title}>
@@ -100,10 +153,22 @@ export default function ProfessionPage({
           <p className="text-sm text-stone-600">{profession.description}</p>
         </PixelCard>
 
-        <DetailSection
-          title="Задачи и навыки"
-          text={detail?.tasksAndSkills ?? null}
-          pendingText="Информация готовится — задачи и навыки будут заполнены на основе материалов галереи профессий."
+        <ListSection
+          title="Задачи"
+          items={detail?.tasks}
+          pendingText="Информация готовится — задачи будут заполнены на основе материалов галереи профессий."
+        />
+
+        <ListSection
+          title="Hard skills (профессиональные компетенции)"
+          items={detail?.hardSkills}
+          pendingText="Информация готовится — профессиональные компетенции будут заполнены позже."
+        />
+
+        <ListSection
+          title="Soft skills (гибкие навыки)"
+          items={detail?.softSkills}
+          pendingText="Информация готовится — гибкие навыки будут заполнены позже."
         />
 
         <PixelCard>
@@ -117,41 +182,39 @@ export default function ProfessionPage({
           )}
         </PixelCard>
 
-        <DetailSection
-          title="Карьера"
-          text={detail?.career ?? null}
-          pendingText="Информация готовится — карьерные перспективы будут заполнены позже."
-        />
+        <CareerSection career={detail?.career ?? null} />
 
         <PixelCard>
           <h3 className="mb-2 text-base font-medium text-stone-700">
             Связь с программами в ПГУ им. Шолом-Алейхема
           </h3>
-          {program ? (
+          {linkedPrograms.length > 0 ? (
             <div className="flex flex-col gap-3">
               <p className="text-sm text-stone-600">
-                Профессия осваивается в рамках программы подготовки:
+                Профессия осваивается в рамках программ подготовки:
               </p>
-              <div className="rounded-lg border border-stone-200 p-3">
-                <p className="text-sm font-medium">
-                  {program.code} · {program.title} · {program.level}
-                </p>
-                {program.profiles.length > 0 && (
-                  <p className="mt-1 text-sm text-stone-500">
-                    {program.profiles.join(", ")}
+              {linkedPrograms.map((linked) => (
+                <div key={linked.id} className="rounded-lg border border-stone-200 p-3">
+                  <p className="text-sm font-medium">
+                    {linked.code} · {linked.title} · {linked.level}
                   </p>
-                )}
-                <PixelButton
-                  type="button"
-                  variant="primary"
-                  data-testid="open-program-link"
-                  onClick={() => onOpenProgram(program.id)}
-                  className="min-h-11 px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
-                  style={{ marginTop: 20 }}
-                >
-                  Перейти к программе →
-                </PixelButton>
-              </div>
+                  {linked.profiles.length > 0 && (
+                    <p className="mt-1 text-sm text-stone-500">
+                      {linked.profiles.join(", ")}
+                    </p>
+                  )}
+                  <PixelButton
+                    type="button"
+                    variant="primary"
+                    data-testid="open-program-link"
+                    onClick={() => onOpenProgram(linked.id)}
+                    className="min-h-11 px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+                    style={{ marginTop: 20 }}
+                  >
+                    Перейти к программе →
+                  </PixelButton>
+                </div>
+              ))}
             </div>
           ) : (
             <PendingNote text="Связанная программа подготовки не указана." />
