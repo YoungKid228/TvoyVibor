@@ -5,7 +5,7 @@ import {
   promptInstall,
   subscribeToInstallPrompt,
 } from "../lib/pwa";
-import installHintGif from "../assets/install-hint.gif";
+import solomonGif from "../assets/squirrel_Solomon.gif";
 import PixelButton from "./PixelButton";
 import PixelCard from "./PixelCard";
 
@@ -37,8 +37,8 @@ export default function InstallGate({ children }: { children: React.ReactNode })
       </p>
 
       <img
-        src={installHintGif}
-        alt="Анимация: как установить приложение на устройство"
+        src={solomonGif}
+        alt="Соломон приветствует"
         width={128}
         height={128}
         className="mx-auto rounded-lg"
