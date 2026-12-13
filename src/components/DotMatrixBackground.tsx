@@ -972,14 +972,14 @@ function OriginkitDottedBackground({
 }
 
 const originkitPresetProps = {
-  frequency: 2,
+  frequency: 3,
   speed: 1,
-  bgColor: "#FFFFFF",
-  cellSize: 36,
+  bgColor: "#2f232b",
+  cellSize: 16,
   gamma: 9,
-  paletteBias: 4,
+  paletteBias: 1,
   useGlyphAtlas: true,
-  characters: "0123456789$%^&*#",
+  characters: "0123456789",
 };
 
 export default function DotMatrixBackground(

@@ -163,7 +163,7 @@ html,
 body {
   font-family: "Medeo Mono", ui-monospace, "Courier New", monospace;
   color: #2f232b;
-  background-color: #f0f0f0;
+  background-color: #2f232b;
 }
 
 /* Весь текст — Medeo Mono. pixel-retroui задаёт Minecraft для своих
@@ -377,13 +377,12 @@ h3,
   filter: brightness(0.99);
 }
 
-/* ==== Фуллскрин-фон (AppShell, FULLSCREEN_BACKGROUND) ====
-   Фон светлый (палитра app-bg), поэтому весь текст внутри .bg-fs-root
-   остаётся тёмным; на белых поверхностях цвет не переопределяем.
-   Откат: FULLSCREEN_BACKGROUND = false (правила становятся инертными). */
+/* ==== Тёмный фон страницы (.bg-fs-root в AppShell) ====
+   Фон тёмный, поэтому текст вне карточек/кнопок/белых поверхностей
+   светлый; внутри карточек остаётся тёмным по наследованию. */
 
 .bg-fs-root {
-  color: #2f232b;
+  color: #ffead6;
 }
 
 /* На белых поверхностях — тёмный текст (по наследованию для безклассовых
@@ -400,28 +399,28 @@ h3,
   ):not(.pixel-card *):not(.pixel-btn):not(.pixel-btn *):not(.bg-white):not(
     .bg-white *
   ) {
-  color: #2f232b;
+  color: #ffffff;
 }
 
 .bg-fs-root
   :is(.text-stone-600, .text-stone-500):not(.pixel-card):not(
     .pixel-card *
   ):not(.pixel-btn):not(.pixel-btn *):not(.bg-white):not(.bg-white *) {
-  color: #2f232b;
+  color: #f0f0f0;
 }
 
 .bg-fs-root
   .text-stone-400:not(.pixel-card):not(.pixel-card *):not(.pixel-btn):not(
     .pixel-btn *
   ):not(.bg-white):not(.bg-white *) {
-  color: #586979;
+  color: #dbdee3;
 }
 
 .bg-fs-root
   .text-orange-700:not(.pixel-card):not(.pixel-card *):not(.pixel-btn):not(
     .pixel-btn *
   ):not(.bg-white):not(.bg-white *) {
-  color: #e35f00;
+  color: #ff9e40;
 }
 
 /* Вылет карточки из колоды фотографий (клуб).

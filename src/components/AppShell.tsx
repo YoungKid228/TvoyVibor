@@ -103,7 +103,7 @@ export default function AppShell({ children, immersive = false }: ShellProps) {
       className={
         immersive
           ? "relative min-h-dvh bg-[#f0f0f0] text-stone-900"
-          : "relative min-h-dvh text-stone-900"
+          : "bg-fs-root relative min-h-dvh bg-[#2f232b] text-stone-50"
       }
     >
       {/* Dot Matrix — фон всей страницы вместо белого (WebGL, ogl).
@@ -114,10 +114,10 @@ export default function AppShell({ children, immersive = false }: ShellProps) {
       <div className={immersive ? "hidden" : "fixed inset-0 z-0"}>
         <DotMatrixBackground
           className="absolute inset-0"
-          colors={["#FFFFFF", "#ff9e40", "#ff8c1c"]}
+          colors={["#FFFFFF", "#ffead6", "#ff9e40"]}
           play={!immersive}
         />
-        <div className="pointer-events-none absolute inset-0 bg-[#f0f0f0]/50" />
+        <div className="pointer-events-none absolute inset-0 bg-[#2f232b]/25" />
       </div>
       <div className="relative z-10">
       <header

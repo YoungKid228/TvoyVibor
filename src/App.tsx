@@ -79,7 +79,7 @@ export default function App() {
           className={
             immersive
               ? "hidden"
-              : "mb-6 flex flex-wrap gap-2 rounded-xl border border-stone-200 bg-white p-1"
+              : "mb-6 flex flex-wrap gap-3 rounded-xl border border-stone-200 bg-white p-1"
           }
         >
           {navItems.map((item) => {

@@ -1,19 +1,50 @@
 import { expect, test } from "@playwright/test";
 
-test("основной текст тёмный и набран Medeo Mono", async ({ page }) => {
-  await page.goto("/");
-  const sample = page.locator("p.text-stone-600").first();
-  await expect(sample).toBeVisible();
+function parseRgb(value: string): number[] {
+  return (value.match(/\d+/g) ?? []).slice(0, 3).map(Number);
+}
 
-  const style = await sample.evaluate((el) => {
-    const s = getComputedStyle(el);
-    return { font: s.fontFamily, color: s.color };
+function luminance([r, g, b]: number[]): number {
+  const channel = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+function contrast(fg: string, bg: string): number {
+  const a = luminance(parseRgb(fg));
+  const b = luminance(parseRgb(bg));
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+async function textStyle(locator: import("@playwright/test").Locator) {
+  return locator.evaluate((el) => {
+    let node: Element | null = el;
+    let bg = "rgba(0, 0, 0, 0)";
+    while (node && (bg === "rgba(0, 0, 0, 0)" || bg === "transparent")) {
+      bg = getComputedStyle(node).backgroundColor;
+      node = node.parentElement;
+    }
+    return {
+      font: getComputedStyle(el).fontFamily,
+      color: getComputedStyle(el).color,
+      bg,
+    };
   });
+}
 
-  expect(style.font).toContain("Medeo Mono");
-  const channels = style.color.match(/\d+/g)?.map(Number) ?? [];
-  expect(channels.length).toBe(3);
-  expect(Math.max(...channels)).toBeLessThanOrEqual(90);
+test("текст контрастен на фоне страницы и в карточках", async ({ page }) => {
+  await page.goto("/");
+
+  for (const selector of ["p.text-stone-600", ".pixel-card p"]) {
+    const sample = page.locator(selector).first();
+    await expect(sample).toBeVisible();
+    const style = await textStyle(sample);
+
+    expect(style.font).toContain("Medeo Mono");
+    expect(contrast(style.color, style.bg)).toBeGreaterThanOrEqual(4.5);
+  }
 });
 
 test("весь текст, включая карточки и заголовки, использует Medeo Mono", async ({
