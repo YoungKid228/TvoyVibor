@@ -103,42 +103,39 @@ export default function AppShell({ children, immersive = false }: ShellProps) {
       className={
         immersive
           ? "relative min-h-dvh bg-[#f0f0f0] text-stone-900"
-          : "bg-fs-root relative min-h-dvh bg-[#2f232b] text-stone-50"
+          : "bg-fs-root relative min-h-dvh bg-[#000000] text-stone-50"
       }
     >
-      {/* Dot Matrix — фон всей страницы вместо белого (WebGL, ogl).
-          Палитра нюдовая (ближе к белому), сверху светлая вуаль —
-          иначе паттерн сливается с текстом. Вуаль без backdrop-blur:
-          блюр поверх анимированного канваса на весь экран непосилен
-          для слабых устройств и вешает авто-тесты */}
+      {/* Dot Matrix — фон всей страницы (WebGL, ogl). Чёрный фон и
+          оранжевые цифры дают тот самый «переливающийся» эффект.
+          Лёгкая вуаль только для читаемости текста, без backdrop-blur. */}
       <div className={immersive ? "hidden" : "fixed inset-0 z-0"}>
         <DotMatrixBackground
           className="absolute inset-0"
-          colors={["#FFFFFF", "#ffead6", "#ff9e40"]}
+          colors={["#ffffff", "#ff8c1c", "#ff9e40"]}
           play={!immersive}
         />
-        <div className="pointer-events-none absolute inset-0 bg-[#2f232b]/25" />
+        <div className="pointer-events-none absolute inset-0 bg-[#000000]/10" />
       </div>
       <div className="relative z-10">
       <header
         className={
           immersive
             ? "hidden"
-            : "relative overflow-hidden bg-stone-950 text-white"
+            : "relative overflow-hidden bg-[#000000] text-white"
         }
       >
         {/* Слой 1: процедурный фон крупными ячейками (без герба).
             Яркость/контраст подняты: чистый процедурный градиент темнее фото,
             без этого воксели после нормализации почти исчезают */}
-        {/* Процедурный фон шапки + оранжевая вуаль: градиент сверху даёт
-            тёплое свечение, снизу затемняет — текст читается увереннее,
-            а переход к светлому контенту выглядит мягче */}
+        {/* Процедурный фон шапки: тёмный низ и оранжевое свечение сверху. */}
         <AsciiBackground
           className="absolute inset-0"
           cellSize={8}
           brightness={55}
           contrast={140}
           animIntensity={60}
+          backgroundColor="#000000"
         />
         {/* Знак рубля — часть общего воксельного полотна (та же ячейка 3.6),
             но ярче и контрастнее фона — выделяется из шума; размер подобран
@@ -157,7 +154,7 @@ export default function AppShell({ children, immersive = false }: ShellProps) {
           proceduralBg={false}
           tintOpacity={0}
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-orange-500/15 via-transparent to-stone-950/70" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#ff8c1c]/15 via-transparent to-[#000000]/70" />
         <div className="relative mx-auto flex max-w-xl items-start justify-between gap-4 px-4 py-10 sm:py-12">
           <div className="flex flex-col gap-2">
             <GlitchText

@@ -35,6 +35,8 @@ export default defineConfig({
       injectRegister: "auto",
       /* Шрифт и gif должны кэшироваться для офлайн-запуска */
       workbox: {
+        cacheId: "tvoyvibor-v2",
+        cleanupOutdatedCaches: true,
         globPatterns: ["**/*.{js,css,html,svg,ttf,woff,woff2,gif,webp,png}"],
         /**
          * Фоны локаций — готовые PNG по 2…2.5 МБ, они не помещаются в
@@ -63,8 +65,8 @@ export default defineConfig({
         scope: process.env.BASE_PATH ?? "/",
         display: "standalone",
         lang: "ru",
-        background_color: "#fff7ed",
-        theme_color: "#c2410c",
+        background_color: "#000000",
+        theme_color: "#ff8c1c",
         icons: [
           {
             src: `${process.env.BASE_PATH ?? "/"}icons/icon-192.png`,

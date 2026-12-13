@@ -374,7 +374,7 @@ export interface DottedBackgroundProps {
 function OriginkitDottedBackground({
     frequency = 1,
     speed = 6,
-    bgColor = "#2f232b",
+    bgColor = "#000000",
     colors,
     cellSize = 20,
     gamma = 4,
@@ -976,7 +976,7 @@ function OriginkitDottedBackground({
 const originkitPresetProps = {
   frequency: 3,
   speed: 1,
-  bgColor: "#2f232b",
+  bgColor: "#000000",
   cellSize: 16,
   gamma: 9,
   paletteBias: 1,
