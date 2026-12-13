@@ -171,8 +171,8 @@ export default function AsciiBackground({
   edgeEmphasis = 86,
   animSpeed = 32,
   animIntensity = 36,
-  backgroundColor = "#160a04",
-  tint = "#f97316",
+  backgroundColor = "#2f232b",
+  tint = "#ff8c1c",
   tintOpacity = 0.25,
   src,
   fit = "cover",
@@ -278,21 +278,21 @@ export default function AsciiBackground({
     function buildProceduralSource(w: number, h: number) {
       const g: CanvasRenderingContext2D = sourceCtx;
       const grad = g.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, "#5b2f16");
-      grad.addColorStop(1, "#3a1c0c");
+      grad.addColorStop(0, "#414b67");
+      grad.addColorStop(1, "#2f232b");
       g.fillStyle = grad;
       g.fillRect(0, 0, w, h);
 
       const blobs: Array<[number, number, number, string]> = [
-        [0.22, 0.35, 0.55, "rgba(251, 146, 60, 0.65)"],
-        [0.72, 0.75, 0.65, "rgba(234, 88, 12, 0.70)"],
-        [0.55, 0.15, 0.35, "rgba(253, 186, 116, 0.50)"],
+        [0.22, 0.35, 0.55, "rgba(255,140,28, 0.65)"],
+        [0.72, 0.75, 0.65, "rgba(227,95,0, 0.70)"],
+        [0.55, 0.15, 0.35, "rgba(255,158,64, 0.50)"],
       ];
       for (const [bx, by, br, color] of blobs) {
         const radius = br * Math.max(w, h);
         const rg = g.createRadialGradient(bx * w, by * h, 0, bx * w, by * h, radius);
         rg.addColorStop(0, color);
-        rg.addColorStop(1, "rgba(0, 0, 0, 0)");
+        rg.addColorStop(1, "rgba(47,35,43, 0)");
         g.fillStyle = rg;
         g.fillRect(0, 0, w, h);
       }
@@ -448,10 +448,10 @@ export default function AsciiBackground({
         cssH / 2,
         Math.max(cssW, cssH) * 0.75,
       );
-      vignetteGrad.addColorStop(0, "rgba(0, 0, 0, 0)");
+      vignetteGrad.addColorStop(0, "rgba(47,35,43, 0)");
       vignetteGrad.addColorStop(
         1,
-        `rgba(0, 0, 0, ${(pfx.vignette.intensity / 100) * 0.6})`,
+        `rgba(47,35,43, ${(pfx.vignette.intensity / 100) * 0.6})`,
       );
 
       const scanTile = document.createElement("canvas");
@@ -459,7 +459,7 @@ export default function AsciiBackground({
       scanTile.height = 3;
       const stc = scanTile.getContext("2d");
       if (stc) {
-        stc.fillStyle = "rgba(0, 0, 0, 1)";
+        stc.fillStyle = "rgba(47,35,43, 1)";
         stc.fillRect(0, 0, 1, 1);
         scanPattern = ctx.createPattern(scanTile, "repeat");
       }

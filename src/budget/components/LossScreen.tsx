@@ -18,7 +18,7 @@ export default function LossScreen({ reason, onMenu }: Props) {
   return (
     <section
       aria-label="Проигрыш"
-      className="flex flex-col items-start gap-4 rounded-xl border-2 border-rose-400 bg-rose-50 p-6 shadow-[4px_4px_0_#fda4af]"
+      className="flex flex-col items-start gap-4 rounded-xl border-2 border-rose-400 bg-rose-50 p-6 shadow-[4px_4px_0_#ffead6]"
     >
       <h2 className="flex items-center gap-2 text-2xl font-bold text-rose-900">
         <Icon name="ui/ui-warning" alt="" size={26} />

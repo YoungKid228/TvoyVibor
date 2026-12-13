@@ -95,7 +95,7 @@ export default function OrientationResultScreen({
             </PixelButton>
           </PixelCard>
         ) : (
-          <PixelCard bg="#fef3c7">
+          <PixelCard bg="#ffead6">
             <p
               data-testid="result-undetermined"
               className="text-base font-bold text-amber-900"
@@ -217,7 +217,7 @@ export default function OrientationResultScreen({
       {/* Профиль по блокам */}
       {result.profile && (
         <div className="mb-6">
-          <PixelCard bg="#fef3c7">
+          <PixelCard bg="#ffead6">
             <p className="text-sm font-medium text-amber-900">
               {result.profile.meaning}
             </p>

@@ -18,7 +18,7 @@ export default function RulesScreen() {
 
   return (
     <section className="flex flex-col gap-4">
-      <header className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#d6d3d1]">
+      <header className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#e0e3e5]">
         <h2 className="text-xl font-bold text-stone-900">Правила</h2>
         <p className="mt-1 text-sm text-stone-700">
           Каждое действие что-то тратит: время, деньги или настроение.
@@ -26,7 +26,7 @@ export default function RulesScreen() {
         </p>
       </header>
 
-      <div className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#d6d3d1]">
+      <div className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#e0e3e5]">
         <h3 className="text-sm font-bold text-stone-700">День и время</h3>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-700">
           <li>
@@ -55,7 +55,7 @@ export default function RulesScreen() {
         </ul>
       </div>
 
-      <div className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#d6d3d1]">
+      <div className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#e0e3e5]">
         <h3 className="text-sm font-bold text-stone-700">
           Обязательные расходы и необязательные
         </h3>
@@ -90,7 +90,7 @@ export default function RulesScreen() {
         </ul>
       </div>
 
-      <div className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#d6d3d1]">
+      <div className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#e0e3e5]">
         <h3 className="text-sm font-bold text-stone-700">Деньги</h3>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-700">
           <li>
@@ -108,7 +108,7 @@ export default function RulesScreen() {
         </ul>
       </div>
 
-      <div className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#d6d3d1]">
+      <div className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#e0e3e5]">
         <h3 className="text-sm font-bold text-stone-700">Соломон</h3>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-700">
           <li>
@@ -144,7 +144,7 @@ export default function RulesScreen() {
         </ul>
       </div>
 
-      <div className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#d6d3d1]">
+      <div className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#e0e3e5]">
         <h3 className="text-sm font-bold text-stone-700">Шкалы</h3>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-700">
           <li>Все шкалы ограничены диапазоном 0…100 — и в расчётах тоже.</li>

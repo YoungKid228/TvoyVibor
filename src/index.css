@@ -7,27 +7,174 @@
 @import "tailwindcss";
 @import "pixel-retroui/dist/index.css" layer(pixel);
 
-/* Пиксельный шрифт для заголовков и главных надписей.
-   Тело текста остаётся системным — читаемость длинных абзацев. */
+/* Medeo Mono — основной текст (как в RedlineForge), Minecraft — кнопки
+   и главные надписи. Оба шрифта локальные, без запросов к сети. */
+@font-face {
+  font-family: "Medeo Mono";
+  src: url("./assets/fonts/medeo-mono.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Medeo Mono";
+  src: url("./assets/fonts/medeo-mono-italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
 @font-face {
   font-family: "Minecraft";
   src: url("./assets/fonts/minecraft.ttf") format("truetype");
   font-display: swap;
 }
 
-@layer base {
-  h1,
-  h2,
-  h3 {
-    font-family: "Minecraft", "Courier New", monospace;
-    letter-spacing: 0.02em;
-  }
+/* Единая палитра из color.html. Все цвета приложения — только отсюда.
+   Переопределяем шкалы Tailwind, поэтому 기존 классы (stone/orange/…)
+   автоматически получают новые значения без правки разметки. */
+@theme {
+  --default-font-family: "Medeo Mono", ui-monospace, "Courier New", monospace;
 
-  /* Главные надписи шапки (GlitchText) — тоже фирменный шрифт */
-  .glitch {
-    font-family: "Minecraft", "Courier New", monospace;
-    letter-spacing: 0.02em;
-  }
+  --color-app-bg: #f0f0f0;
+  --color-element: #ffffff;
+  --color-element-2: #edeef3;
+  --color-element-3: #e0e3e5;
+  --color-element-4: #586979;
+  --color-element-bind: #dbdee3;
+  --color-primary-bind: #ffead6;
+  --color-primary-light: #ff9e40;
+  --color-primary: #ff8c1c;
+  --color-primary-dark: #e35f00;
+  --color-text: #2f232b;
+  --color-text-2: #757f92;
+  --color-text-bind: #9ea6b0;
+  --color-divider: #ced2d9;
+  --color-divider-contrast: #414b67;
+  --color-error: #e7350e;
+
+  --color-stone-50: #f0f0f0;
+  --color-stone-100: #edeef3;
+  --color-stone-200: #e0e3e5;
+  --color-stone-300: #dbdee3;
+  --color-stone-400: #9ea6b0;
+  --color-stone-500: #757f92;
+  --color-stone-600: #757f92;
+  --color-stone-700: #2f232b;
+  --color-stone-800: #2f232b;
+  --color-stone-900: #2f232b;
+  --color-stone-950: #414b67;
+
+  --color-orange-50: #ffead6;
+  --color-orange-100: #ffead6;
+  --color-orange-200: #ffead6;
+  --color-orange-300: #ff9e40;
+  --color-orange-400: #ff9e40;
+  --color-orange-500: #ff8c1c;
+  --color-orange-600: #e35f00;
+  --color-orange-700: #e35f00;
+  --color-orange-800: #e35f00;
+  --color-orange-900: #e35f00;
+
+  --color-amber-50: #ffead6;
+  --color-amber-100: #ffead6;
+  --color-amber-200: #ff9e40;
+  --color-amber-300: #ff9e40;
+  --color-amber-500: #ff8c1c;
+  --color-amber-600: #e35f00;
+  --color-amber-700: #e35f00;
+  --color-amber-800: #e35f00;
+  --color-amber-900: #e35f00;
+
+  --color-rose-50: #ffead6;
+  --color-rose-100: #ffead6;
+  --color-rose-200: #e7350e;
+  --color-rose-300: #e7350e;
+  --color-rose-400: #e7350e;
+  --color-rose-700: #e7350e;
+  --color-rose-800: #e7350e;
+  --color-rose-900: #e7350e;
+
+  --color-red-50: #ffead6;
+  --color-red-300: #e7350e;
+  --color-red-600: #e7350e;
+  --color-red-700: #e7350e;
+  --color-red-800: #e7350e;
+
+  --color-emerald-50: #edeef3;
+  --color-emerald-600: #586979;
+  --color-emerald-700: #414b67;
+  --color-emerald-800: #414b67;
+  --color-emerald-900: #414b67;
+
+  --color-sky-50: #edeef3;
+  --color-sky-300: #586979;
+  --color-sky-900: #414b67;
+
+  --color-indigo-50: #edeef3;
+  --color-indigo-300: #586979;
+
+  --color-white: #ffffff;
+  --color-black: #2f232b;
+}
+
+/* pixel-retroui задаёт свои CSS-переменные — переводим их на ту же палитру. */
+:root {
+  --primary-bg-color: #ff8c1c;
+  --primary-text-color: #ffffff;
+  --primary-box-shadow: #e35f00;
+  --secondary-bg-color: #ffead6;
+  --secondary-text-color: #2f232b;
+  --secondary-box-shadow: #ff9e40;
+  --outline-text-color: #2f232b;
+  --bg-button: #ff8c1c;
+  --text-button: #ffffff;
+  --border-button: #2f232b;
+  --shadow-button: #e35f00;
+  --bg-card: #ffffff;
+  --text-card: #2f232b;
+  --border-card: #2f232b;
+  --shadow-card: #dbdee3;
+  --bg-dropdown: #ffffff;
+  --text-dropdown: #2f232b;
+  --border-dropdown: #2f232b;
+  --bg-dropdown-hover: #edeef3;
+  --bg-popup-base: #ffffff;
+  --bg-popup: #f0f0f0;
+  --text-popup: #2f232b;
+  --popup-overlay-bg: rgb(47 35 43 / 0.5);
+  --bg-input: #ffffff;
+  --text-input: #2f232b;
+  --border-input: #2f232b;
+  --bg-textarea: #f0f0f0;
+  --text-textarea: #2f232b;
+  --border-textarea-rgb: 47, 35, 43;
+  --color-progressbar: #ff8c1c;
+  --border-progressbar: #2f232b;
+  --bubble-bg-color: #ffffff;
+  --bubble-text-color: #2f232b;
+  --bubble-border-color: #2f232b;
+}
+
+/* Неслойные правила: pixel-retroui подключён в layer(pixel), поэтому
+   layered-правила не перебили бы его `body { font-family: Minecraft }`. */
+html,
+body {
+  font-family: "Medeo Mono", ui-monospace, "Courier New", monospace;
+  color: #2f232b;
+  background-color: #f0f0f0;
+}
+
+/* Кнопки и главные надписи остаются пиксельными. */
+button,
+.pixel-btn,
+h1,
+h2,
+h3,
+.glitch {
+  font-family: "Minecraft", "Courier New", monospace;
+  letter-spacing: 0.02em;
 }
 
 /* GlitchText — по образцу Kokonut UI glitch-text.
@@ -152,14 +299,14 @@
 .glitch--on .glitch__layer--a,
 .glitch--hover:hover .glitch__layer--a {
   opacity: 0.85;
-  color: #fdba74;
+  color: #ff9e40;
   animation: glitch-anim-a var(--glitch-speed, 2200ms) steps(1, end) infinite;
 }
 
 .glitch--on .glitch__layer--b,
 .glitch--hover:hover .glitch__layer--b {
   opacity: 0.85;
-  color: #fbbf24;
+  color: #ff8c1c;
   animation: glitch-anim-b calc(var(--glitch-speed, 2200ms) * 1.35) steps(1, end)
     infinite;
 }
@@ -235,13 +382,13 @@
    Откат: FULLSCREEN_BACKGROUND = false (правила становятся инертными). */
 
 .bg-fs-root {
-  color: #ffedd5;
+  color: #ffead6;
 }
 
 /* На белых поверхностях — тёмный текст (по наследованию для безклассовых
    элементов; явные утилиты ниже внутри .bg-white не перекрашиваются) */
 .bg-fs-root .bg-white {
-  color: #431407;
+  color: #2f232b;
 }
 
 /* Смена цвета — только вне карточек, кнопок и белых поверхностей.
@@ -252,28 +399,28 @@
   ):not(.pixel-card *):not(.pixel-btn):not(.pixel-btn *):not(.bg-white):not(
     .bg-white *
   ) {
-  color: #fff7ed;
+  color: #f0f0f0;
 }
 
 .bg-fs-root
   :is(.text-stone-600, .text-stone-500):not(.pixel-card):not(
     .pixel-card *
   ):not(.pixel-btn):not(.pixel-btn *):not(.bg-white):not(.bg-white *) {
-  color: #fed7aa;
+  color: #ffead6;
 }
 
 .bg-fs-root
   .text-stone-400:not(.pixel-card):not(.pixel-card *):not(.pixel-btn):not(
     .pixel-btn *
   ):not(.bg-white):not(.bg-white *) {
-  color: #fdba74;
+  color: #ff9e40;
 }
 
 .bg-fs-root
   .text-orange-700:not(.pixel-card):not(.pixel-card *):not(.pixel-btn):not(
     .pixel-btn *
   ):not(.bg-white):not(.bg-white *) {
-  color: #fb923c;
+  color: #ff8c1c;
 }
 
 /* Вылет карточки из колоды фотографий (клуб).

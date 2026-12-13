@@ -104,7 +104,7 @@ function MenuScreen() {
 
   return (
     <section className="flex flex-col gap-4">
-      <header className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#d6d3d1]">
+      <header className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#e0e3e5]">
         <h2 className="text-xl font-bold text-stone-900">Белка Соломон</h2>
         <p className="mt-1 text-sm text-stone-700">
           Вы — Соломон: белка, которая переехала в Биробиджан и поступила в
@@ -160,7 +160,7 @@ function BriefingScreen() {
 
   return (
     <section className="flex flex-col gap-4">
-      <header className="rounded-xl border-2 border-amber-300 bg-amber-50 p-4 shadow-[3px_3px_0_#fcd34d]">
+      <header className="rounded-xl border-2 border-amber-300 bg-amber-50 p-4 shadow-[3px_3px_0_#ff9e40]">
         <h2 className="text-xl font-bold text-stone-900">Вы — Соломон</h2>
         <p className="mt-2 text-sm text-stone-800">
           Соломон — белка-студент: его настроение общее с вами. Когда его не
@@ -170,7 +170,7 @@ function BriefingScreen() {
         </p>
       </header>
 
-      <section className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#d6d3d1]">
+      <section className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#e0e3e5]">
         <h3 className="text-sm font-bold text-stone-900">
           Обязательные расходы и необязательные
         </h3>
@@ -656,7 +656,7 @@ function DayScreen() {
           сознание. Окно объясняет, что произошло и куда ушли деньги. */}
       {showBill && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/55 p-4">
-          <div className="w-full max-w-sm rounded-xl border-2 border-rose-400 bg-rose-50 p-4 shadow-[4px_4px_0_#fda4af]">
+          <div className="w-full max-w-sm rounded-xl border-2 border-rose-400 bg-rose-50 p-4 shadow-[4px_4px_0_#ffead6]">
             <h3 className="flex items-center gap-2 text-lg font-bold text-rose-900">
               <Icon name="ui/ui-warning" alt="" size={22} />
               Соломон потерял сознание

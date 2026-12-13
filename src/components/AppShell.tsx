@@ -27,7 +27,7 @@ function useRubleGlyphImage(): string | null {
       c.height = size;
       const g = c.getContext("2d");
       if (!g) return;
-      g.fillStyle = "#f97316";
+      g.fillStyle = "#ff8c1c";
       g.font = "bold 200px 'Arial', sans-serif";
       g.textAlign = "center";
       g.textBaseline = "middle";
@@ -102,7 +102,7 @@ export default function AppShell({ children, immersive = false }: ShellProps) {
     <div
       className={
         immersive
-          ? "relative min-h-dvh bg-[#fff7ed] text-stone-900"
+          ? "relative min-h-dvh bg-[#f0f0f0] text-stone-900"
           : "relative min-h-dvh text-stone-900"
       }
     >
@@ -114,10 +114,10 @@ export default function AppShell({ children, immersive = false }: ShellProps) {
       <div className={immersive ? "hidden" : "fixed inset-0 z-0"}>
         <DotMatrixBackground
           className="absolute inset-0"
-          colors={["#FFFFFF", "#F0C9A0", "#D9A268"]}
+          colors={["#FFFFFF", "#ff9e40", "#ff8c1c"]}
           play={!immersive}
         />
-        <div className="pointer-events-none absolute inset-0 bg-[#fff7ed]/50" />
+        <div className="pointer-events-none absolute inset-0 bg-[#f0f0f0]/50" />
       </div>
       <div className="relative z-10">
       <header

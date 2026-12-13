@@ -23,7 +23,7 @@ export default function ResultScreen({ state, onRestart, onMenu }: Props) {
 
   return (
     <section aria-label="Финансовый итог" className="flex flex-col gap-4">
-      <header className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#d6d3d1]">
+      <header className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#e0e3e5]">
         <h2 className="text-xl font-bold text-stone-900">
           Итог недели: {s.verdict}
         </h2>
@@ -47,7 +47,7 @@ export default function ResultScreen({ state, onRestart, onMenu }: Props) {
 
       <section
         aria-label="Проверка расходов"
-        className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#d6d3d1]"
+        className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#e0e3e5]"
       >
         <h3 className="text-lg font-bold text-stone-900">Проверка расходов</h3>
         <p className="mt-1 text-sm text-stone-700">{s.audit.verdict}</p>
@@ -114,7 +114,7 @@ export default function ResultScreen({ state, onRestart, onMenu }: Props) {
 
       <section
         aria-label="Рекомендации"
-        className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#d6d3d1]"
+        className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#e0e3e5]"
       >
         <h3 className="flex items-center gap-2 text-lg font-bold text-stone-900">
           <Icon name="ui/ui-recommend" alt="" size={20} />
@@ -208,7 +208,7 @@ function MoodChart({ state }: { state: GameState }) {
   return (
     <section
       aria-label="Настроение по дням"
-      className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#d6d3d1]"
+      className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#e0e3e5]"
     >
       <h3 className="text-lg font-bold text-stone-900">Настроение по дням</h3>
       {points.length > 1 ? (
@@ -223,11 +223,11 @@ function MoodChart({ state }: { state: GameState }) {
           <polyline
             points={points.map((p) => `${p.x},${p.y}`).join(" ")}
             fill="none"
-            stroke="#f97316"
+            stroke="#ff8c1c"
             strokeWidth={2}
           />
           {points.map((p) => (
-            <circle key={p.day} cx={p.x} cy={p.y} r={2.5} fill="#c2410c" />
+            <circle key={p.day} cx={p.x} cy={p.y} r={2.5} fill="#e35f00" />
           ))}
         </svg>
       ) : (

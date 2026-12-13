@@ -35,7 +35,7 @@ const SCALES: ScaleDef[] = [
     label: "Настроение",
     short: "Настр.",
     hint: "Шкала счастья: чем выше, тем больше сил на день.",
-    color: "#f97316",
+    color: "#ff8c1c",
     primary: true,
     icon: "ui/mood",
     // Сердечко теплеет вместе с настроением.
@@ -46,7 +46,7 @@ const SCALES: ScaleDef[] = [
     label: "Энергия",
     short: "Энерг.",
     hint: "Хватит ли сил на смену. Восстанавливается сном.",
-    color: "#0f766e",
+    color: "#586979",
     icon: "ui/energy",
   },
   {
@@ -54,7 +54,7 @@ const SCALES: ScaleDef[] = [
     label: "Сытость",
     short: "Сытость",
     hint: "Падает каждый день. Лечится продуктами и кафе.",
-    color: "#ca8a04",
+    color: "#ff9e40",
     icon: "ui/hunger",
   },
 ];
@@ -81,7 +81,7 @@ function ScaleBar({ def, value }: { def: ScaleDef; value: number }) {
   const clamped = Math.max(0, Math.min(100, value));
   return (
     <div
-      className="rounded-lg border border-stone-300 bg-white p-1.5 shadow-[0_2px_0_rgba(0,0,0,0.18)]"
+      className="rounded-lg border border-stone-300 bg-white p-1.5 shadow-[0_2px_0_rgba(47,35,43,0.18)]"
       title={def.hint}
     >
       {/* Иконка и значение — в одну строку, подпись — под ними: на узком

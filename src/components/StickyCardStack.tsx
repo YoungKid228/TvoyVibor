@@ -231,7 +231,7 @@ export default function StickyCardStack({
               cardRefs.current[i] = el;
               activeRefs.current[i] = false;
             }}
-            className="sticky mb-[6vh] overflow-hidden rounded-2xl border-2 border-[#9a3412] bg-[#fff7ed] shadow-[0_12px_32px_rgba(120,53,15,0.25)] last:mb-0"
+            className="sticky mb-[6vh] overflow-hidden rounded-2xl border-2 border-[#e35f00] bg-[#f0f0f0] shadow-[0_12px_32px_rgba(227,95,0,0.25)] last:mb-0"
             style={{ top: `${VERT_MARGIN_VH}vh` }}
           >
             <img
@@ -252,7 +252,7 @@ export default function StickyCardStack({
               }}
             />
             {(item.description || item.title) && (
-              <div className="border-t-2 border-[#9a3412]/30 bg-[#fff7ed] px-4 py-3">
+              <div className="border-t-2 border-[#e35f00]/30 bg-[#f0f0f0] px-4 py-3">
                 {item.description && (
                   <p className="text-sm leading-relaxed text-stone-800">
                     {item.description}

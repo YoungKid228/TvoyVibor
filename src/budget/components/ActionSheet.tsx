@@ -63,7 +63,7 @@ export default function ActionSheet({
   return (
     <section
       aria-label={label}
-      className="z-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-2xl border-t-2 border-amber-200/70 bg-[#fdf1de] shadow-[0_-4px_16px_rgba(0,0,0,0.35)]"
+      className="z-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-2xl border-t-2 border-amber-200/70 bg-[#f0f0f0] shadow-[0_-4px_16px_rgba(47,35,43,0.35)]"
     >
       {/* Ручка-«перетаскиватель»: как на макете. */}
       <div className="flex justify-center pt-1" aria-hidden="true">
@@ -83,8 +83,8 @@ export default function ActionSheet({
                 onClick={() => onTab?.(tab.id)}
                 className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border-2 px-2 py-1.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 ${
                   active
-                    ? "border-orange-300 bg-gradient-to-b from-orange-400 to-orange-600 text-white shadow-[0_3px_0_rgba(180,83,9,0.6)]"
-                    : "border-stone-300 bg-[#f7e6cf] text-stone-700"
+                    ? "border-orange-300 bg-gradient-to-b from-orange-400 to-orange-600 text-white shadow-[0_3px_0_rgba(227,95,0,0.6)]"
+                    : "border-stone-300 bg-[#edeef3] text-stone-700"
                 }`}
               >
                 <Icon
@@ -135,7 +135,7 @@ export default function ActionSheet({
         {/* Подсказка «ещё ниже есть»: тень у нижнего края прокрутки. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[#fdf1de] to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[#f0f0f0] to-transparent"
         />
       </div>
 
@@ -146,7 +146,7 @@ export default function ActionSheet({
             type="button"
             onClick={cta.onClick}
             disabled={cta.disabled}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-b from-orange-400 to-orange-600 px-3 text-base font-bold text-white shadow-[0_4px_0_rgba(180,83,9,0.75)] transition active:translate-y-0.5 active:shadow-[0_2px_0_rgba(180,83,9,0.75)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 disabled:cursor-not-allowed disabled:from-stone-300 disabled:to-stone-400 disabled:text-stone-600 disabled:shadow-none"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-b from-orange-400 to-orange-600 px-3 text-base font-bold text-white shadow-[0_4px_0_rgba(227,95,0,0.75)] transition active:translate-y-0.5 active:shadow-[0_2px_0_rgba(227,95,0,0.75)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 disabled:cursor-not-allowed disabled:from-stone-300 disabled:to-stone-400 disabled:text-stone-600 disabled:shadow-none"
           >
             {cta.icon && <Icon name={cta.icon} alt="" size={20} />}
             <span>{cta.label}</span>

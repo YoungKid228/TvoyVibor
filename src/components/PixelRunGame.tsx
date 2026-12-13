@@ -269,8 +269,8 @@ export type PixelRunGameProps = {
 
 export default function PixelRunGame(props: PixelRunGameProps) {
   const {
-    background = "#1c1917",
-    ink = "#fdba74",
+    background = "#2f232b",
+    ink = "#ff9e40",
     startSpeed = 420,
     maxSpeed = 980,
     gravity = 4780,
@@ -370,7 +370,7 @@ export default function PixelRunGame(props: PixelRunGameProps) {
       if (knock) {
         const prev = ctx.globalCompositeOperation;
         ctx.globalCompositeOperation = "destination-out";
-        ctx.fillStyle = "#000";
+        ctx.fillStyle = "#2f232b";
         const kx = ox + ((rows[0].length - knock[0].length) / 2) * unit;
         const ky = oy + ((rows.length - knock.length) / 2) * unit;
         stamp(knock, kx, ky, unit);

@@ -38,7 +38,7 @@ export default function StatusHeader({
   onMenu,
 }: Props) {
   return (
-    <header className="z-20 shrink-0 bg-[#4a1f24] px-3 pb-2 pt-2 shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
+    <header className="z-20 shrink-0 bg-[#2f232b] px-3 pb-2 pt-2 shadow-[0_2px_8px_rgba(47,35,43,0.35)]">
       <div className="flex items-center gap-2">
         <Icon name="ui/ui-day" alt="" size={30} className="flex-shrink-0" />
         <div className="min-w-0">
@@ -54,7 +54,7 @@ export default function StatusHeader({
           onClick={onMenu}
           aria-label="В меню"
           title="В меню"
-          className="ml-auto flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg border-2 border-amber-100/40 bg-[#3a171b] text-amber-50 transition hover:bg-[#55242a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+          className="ml-auto flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg border-2 border-amber-100/40 bg-[#2f232b] text-amber-50 transition hover:bg-[#414b67] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
         >
           <HomeIcon />
         </button>
@@ -91,7 +91,7 @@ function HomeIcon() {
         <rect x="1" y="7" width="14" height="2" />
         <rect x="3" y="9" width="10" height="5" />
       </g>
-      <rect x="6" y="10" width="4" height="4" fill="#3a171b" />
+      <rect x="6" y="10" width="4" height="4" fill="#2f232b" />
     </svg>
   );
 }

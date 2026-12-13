@@ -21,8 +21,8 @@ export default function ClubPhoto({
       style={{ transform: `rotate(${tilt}deg)` }}
     >
       <div
-        className="w-full overflow-hidden border-4 border-[#9a3412] bg-[#fffaf2]"
-        style={{ boxShadow: "6px 6px 0 #b45309" }}
+        className="w-full overflow-hidden border-4 border-[#e35f00] bg-[#ffffff]"
+        style={{ boxShadow: "6px 6px 0 #ff8c1c" }}
       >
         <img
           src={src}

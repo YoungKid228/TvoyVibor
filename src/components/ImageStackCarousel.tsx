@@ -209,7 +209,7 @@ export default function ImageStackCarousel({
                 eager={isTop}
               />
               {isTop ? (
-                <span className="absolute right-2 top-2 border-2 border-[#9a3412] bg-[#fffaf2] px-2 py-0.5 text-xs font-semibold text-[#9a3412]">
+                <span className="absolute right-2 top-2 border-2 border-[#e35f00] bg-[#ffffff] px-2 py-0.5 text-xs font-semibold text-[#e35f00]">
                   {topPhotoNo}/{n}
                 </span>
               ) : null}
@@ -237,7 +237,7 @@ export default function ImageStackCarousel({
               src={photos[flying.entry.photoIndex % n].src}
               alt=""
             />
-            <span className="absolute right-2 top-2 border-2 border-[#9a3412] bg-[#fffaf2] px-2 py-0.5 text-xs font-semibold text-[#9a3412]">
+            <span className="absolute right-2 top-2 border-2 border-[#e35f00] bg-[#ffffff] px-2 py-0.5 text-xs font-semibold text-[#e35f00]">
               {(flying.entry.photoIndex % n) + 1}/{n}
             </span>
           </div>
@@ -262,8 +262,8 @@ function PhotoCard({
 }) {
   return (
     <div
-      className="h-full w-full overflow-hidden border-4 border-[#9a3412] bg-[#fffaf2] origin-center"
-      style={{ boxShadow: "6px 6px 0 #b45309" }}
+      className="h-full w-full overflow-hidden border-4 border-[#e35f00] bg-[#ffffff] origin-center"
+      style={{ boxShadow: "6px 6px 0 #ff8c1c" }}
     >
       <img
         src={src}

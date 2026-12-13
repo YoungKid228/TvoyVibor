@@ -26,7 +26,7 @@ export default function EventScreen({ event, onChoose, error }: Props) {
   return (
     <section
       aria-label={event.title}
-      className="rounded-xl border border-orange-300 bg-orange-50 p-4 shadow-[3px_3px_0_#fdba74]"
+      className="rounded-xl border border-orange-300 bg-orange-50 p-4 shadow-[3px_3px_0_#ff9e40]"
     >
       <div className="flex items-center gap-2">
         <Icon

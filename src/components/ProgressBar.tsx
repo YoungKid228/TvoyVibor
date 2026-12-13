@@ -13,8 +13,8 @@ export default function ProgressBar({ current, total }: Props) {
       <PixelProgressBar
         progress={percent}
         size="md"
-        color="#f97316"
-        borderColor="#9a3412"
+        color="#ff8c1c"
+        borderColor="#e35f00"
         className="pixel-progress min-w-0 flex-1"
       />
       <span

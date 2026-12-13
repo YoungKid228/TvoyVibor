@@ -44,7 +44,7 @@ export default function BottomNav({
   return (
       <nav
         aria-label="Навигация по дню"
-        className="z-20 shrink-0 bg-[#4a1f24] px-2 pb-2 pt-2 shadow-[0_-2px_8px_rgba(0,0,0,0.35)]"
+        className="z-20 shrink-0 bg-[#2f232b] px-2 pb-2 pt-2 shadow-[0_-2px_8px_rgba(47,35,43,0.35)]"
       >
       <ul className="grid grid-cols-3 gap-2">
         {TABS.map((item) => {
@@ -61,10 +61,10 @@ export default function BottomNav({
                 onClick={() => onTab(item.id)}
                 className={`flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-1 py-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 disabled:cursor-not-allowed disabled:opacity-60 ${
                   alwaysLit
-                    ? "border-amber-200/60 bg-gradient-to-b from-orange-400 to-orange-600 text-white shadow-[0_3px_0_rgba(0,0,0,0.35)]"
+                    ? "border-amber-200/60 bg-gradient-to-b from-orange-400 to-orange-600 text-white shadow-[0_3px_0_rgba(47,35,43,0.35)]"
                     : active
-                      ? "border-amber-300 bg-[#6b2f36] text-white"
-                      : "border-[#6b2f36] bg-[#3a171b] text-amber-50"
+                      ? "border-amber-300 bg-[#414b67] text-white"
+                      : "border-[#414b67] bg-[#2f232b] text-amber-50"
                 }`}
               >
                 <Icon

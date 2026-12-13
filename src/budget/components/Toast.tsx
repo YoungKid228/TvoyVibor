@@ -45,7 +45,7 @@ export default function Toast({ message, error }: Props) {
       className="pointer-events-none fixed inset-x-0 bottom-[86px] z-50 flex justify-center px-3"
     >
       <div
-        className={`max-w-md rounded-lg border-2 px-3 py-2 text-sm font-medium shadow-[3px_3px_0_rgba(0,0,0,0.25)] ${
+        className={`max-w-md rounded-lg border-2 px-3 py-2 text-sm font-medium shadow-[3px_3px_0_rgba(47,35,43,0.25)] ${
           error
             ? "border-amber-500 bg-amber-50 text-amber-900"
             : "border-emerald-600 bg-emerald-50 text-emerald-900"

@@ -25,7 +25,7 @@ export default function SnowNotice({ taxiCost, onClose }: Props) {
       aria-label="Метель"
       className="fixed inset-0 z-40 flex items-center justify-center bg-black/55 p-4"
     >
-      <div className="w-full max-w-sm rounded-xl border-2 border-sky-300 bg-sky-50 p-4 shadow-[4px_4px_0_#7dd3fc]">
+      <div className="w-full max-w-sm rounded-xl border-2 border-sky-300 bg-sky-50 p-4 shadow-[4px_4px_0_#586979]">
         <div className="flex items-center gap-2">
           <Icon name="ui/event-blizzard-walk" alt="" size={32} className="flex-shrink-0" />
           <h2 className="text-lg font-bold text-sky-900">Метель!</h2>

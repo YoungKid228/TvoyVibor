@@ -60,7 +60,7 @@ export default function WalletPanel({
 
   return (
     <section aria-label="Кошелёк" className="flex flex-col gap-3">
-      <div className="rounded-xl border border-stone-300 bg-white p-2.5 shadow-[3px_3px_0_#d6d3d1]">
+      <div className="rounded-xl border border-stone-300 bg-white p-2.5 shadow-[3px_3px_0_#e0e3e5]">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <div className="text-[11px] text-stone-500">Кошелёк</div>

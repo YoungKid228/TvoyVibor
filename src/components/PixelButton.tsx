@@ -16,14 +16,14 @@ export default function PixelButton({
 }: PixelButtonProps) {
   const colors =
     variant === "primary"
-      ? { bg: "#f97316", textColor: "#fff7ed" }
-      : { bg: "#ffedd5", textColor: "#7c2d12" };
+      ? { bg: "#ff8c1c", textColor: "#f0f0f0" }
+      : { bg: "#ffead6", textColor: "#e35f00" };
   return (
     <Button
       {...rest}
       className={`pixel-btn ${className ?? ""}`}
-      borderColor="#9a3412"
-      shadow="#7c2d12"
+      borderColor="#e35f00"
+      shadow="#e35f00"
       {...colors}
       style={{ margin: 4, ...(style as CSSProperties | undefined) }}
     />

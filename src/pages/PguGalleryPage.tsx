@@ -80,7 +80,7 @@ function BackToTopButton() {
       type="button"
       aria-label="Вернуться в начало галереи"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className="fixed bottom-5 right-4 z-20 flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#9a3412] bg-[#fff7ed] text-lg text-[#9a3412] shadow-[3px_3px_0_#b45309] transition-transform active:translate-y-0.5"
+      className="fixed bottom-5 right-4 z-20 flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#e35f00] bg-[#f0f0f0] text-lg text-[#e35f00] shadow-[3px_3px_0_#ff8c1c] transition-transform active:translate-y-0.5"
     >
       ↑
     </button>

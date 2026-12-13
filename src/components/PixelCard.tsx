@@ -18,16 +18,16 @@ type PixelCardProps = {
 export default function PixelCard({
   children,
   className,
-  bg = "#fffaf2",
+  bg = "#ffffff",
   style,
 }: PixelCardProps) {
   return (
     <Card
       className={`pixel-card ${className ?? ""}`}
       bg={bg}
-      textColor="#431407"
-      borderColor="#9a3412"
-      shadowColor="#b45309"
+      textColor="#2f232b"
+      borderColor="#e35f00"
+      shadowColor="#ff8c1c"
       style={{ margin: 4, padding: 16, ...style }}
     >
       {children}

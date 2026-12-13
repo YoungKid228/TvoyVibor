@@ -29,7 +29,7 @@ export default function SleepConfirm({ minutesLeft, onConfirm, onCancel }: Props
     <section
       role="dialog"
       aria-label="Подтверждение сна"
-      className="rounded-xl border-2 border-indigo-300 bg-indigo-50 p-4 shadow-[3px_3px_0_#a5b4fc]"
+      className="rounded-xl border-2 border-indigo-300 bg-indigo-50 p-4 shadow-[3px_3px_0_#586979]"
     >
       <h3 className="text-lg font-bold text-stone-900">
         {muchTimeLeft ? "Спать так рано?" : "Закончить день сном?"}

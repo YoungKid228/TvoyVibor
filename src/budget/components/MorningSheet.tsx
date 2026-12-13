@@ -191,8 +191,8 @@ function OptionCard({
         onClick={onSelect}
         className={`relative flex min-h-16 w-full flex-col items-start gap-1 rounded-xl border-2 px-3 py-2 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 ${
           selected
-            ? "border-orange-500 bg-white shadow-[0_3px_0_rgba(249,115,22,0.45)]"
-            : "border-stone-300 bg-[#f4ece0]"
+            ? "border-orange-500 bg-white shadow-[0_3px_0_rgba(255,140,28,0.45)]"
+            : "border-stone-300 bg-[#edeef3]"
         }`}
       >
         {/* Галочка выбора — как на макете. */}

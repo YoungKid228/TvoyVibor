@@ -80,7 +80,7 @@ export default function ScenePanel({
   return (
     <section
       aria-label={`Сцена: ${location.label}`}
-      className="relative z-0 w-full shrink-0 overflow-hidden bg-[#241512]"
+      className="relative z-0 w-full shrink-0 overflow-hidden bg-[#2f232b]"
     >
       {/* Задник: та же картинка, растянутая и приглушённая. Он заполняет
           поля по бокам, когда кадр уменьшается на маленьком экране, — иначе

@@ -46,7 +46,7 @@ export default function TaskScreen({
               onClick={() => onAnswer(optionIndex)}
               className={`${optionStyles} ${
                 isSelected
-                  ? "border-orange-600 bg-orange-100 font-medium shadow-[2px_2px_0_0_#9a3412]"
+                  ? "border-orange-600 bg-orange-100 font-medium shadow-[2px_2px_0_0_#e35f00]"
                   : "border-stone-300 bg-white hover:border-orange-400 hover:bg-orange-50"
               }`}
             >

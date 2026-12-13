@@ -234,7 +234,7 @@ export default function ClubPage() {
           target="_blank"
           rel="noopener noreferrer"
           data-testid="club-community-link"
-          className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-orange-700 bg-orange-500 px-4 text-sm font-medium text-orange-50 shadow-[0_4px_0_0_#7c2d12] transition-colors hover:bg-orange-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+          className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-orange-700 bg-orange-500 px-4 text-sm font-medium text-orange-50 shadow-[0_4px_0_0_#e35f00] transition-colors hover:bg-orange-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
         >
           Перейти в сообщество MAX →
         </a>

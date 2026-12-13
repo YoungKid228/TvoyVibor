@@ -98,19 +98,19 @@ float snoise(vec3 v) {
   return 42.0 * dot( m*m, vec4( dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3) ) );
 }
 
-vec3 hsv2rgb(vec3 c) {
-  vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
-  vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
-  return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
-}
-
 void main() {
   vec2 uv = vUv;
   float aspect = uResolution.x / max(uResolution.y, 1.0);
   uv = (uv - 0.5) * vec2(aspect, 1.0) + 0.5;
   float hue = abs(snoise(vec3(uv * uFrequency, uTime * uSpeed)));
-  vec3 rainbowColor = hsv2rgb(vec3(hue, 1.0, uValue));
-  fragColor = vec4(rainbowColor, 1.0);
+  // Только цвета палитры:primary-dark → primary → primary-light.
+  vec3 paletteDark = vec3(0.8902, 0.3725, 0.0);
+  vec3 paletteBase = vec3(1.0, 0.5490, 0.1098);
+  vec3 paletteLight = vec3(1.0, 0.6196, 0.2510);
+  vec3 paletteColor = hue < 0.5
+    ? mix(paletteDark, paletteBase, hue * 2.0)
+    : mix(paletteBase, paletteLight, (hue - 0.5) * 2.0);
+  fragColor = vec4(paletteColor * uValue, 1.0);
 }`;
 
 const dotVertexShader = `#version 300 es
@@ -302,9 +302,9 @@ function buildGlyphAtlas(
     const ctx = canvas.getContext("2d")!;
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = "#2f232b";
     ctx.fillRect(0, 0, canvas.width / dpr, canvas.height / dpr);
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = `${fontWeight} ${fontSizePx}px ${fontFamily}`;
@@ -326,7 +326,7 @@ function buildGlyphAtlas(
 }
 
 const MAX_COLORS = 10;
-const DEFAULT_COLORS = ["#FFFFFF", "#E07000", "#000000"];
+const DEFAULT_COLORS = ["#FFFFFF", "#ff8c1c", "#2f232b"];
 
 function buildPaletteUniforms(colorList: string[]) {
     const rgb: [number, number, number][] = [];
@@ -372,7 +372,7 @@ export interface DottedBackgroundProps {
 function OriginkitDottedBackground({
     frequency = 1,
     speed = 6,
-    bgColor = "#000000",
+    bgColor = "#2f232b",
     colors,
     cellSize = 20,
     gamma = 4,
@@ -961,7 +961,7 @@ function OriginkitDottedBackground({
                         inset: 0,
                         backgroundColor: bgColor,
                         backgroundImage: `radial-gradient(circle, ${
-                            paletteColors[1] ?? "#F0C9A0"
+                            paletteColors[1] ?? "#ff9e40"
                         } 1px, transparent 1.5px)`,
                         backgroundSize: `${fallbackCellSize}px ${fallbackCellSize}px`,
                     }}
