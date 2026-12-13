@@ -150,8 +150,10 @@ void main() {
 
   float mark = 0.0;
   if (uUseGlyphAtlas == 1 && uCharCount > 0 && uGlyphGrid.x > 0 && uGlyphGrid.y > 0) {
-    float g = clamp(gray + uPaletteBias, 0.0, 1.0);
-    int idx = int(clamp(floor(g * float(uCharCount - 1) + 0.5), 0.0, float(uCharCount - 1)));
+    // Хэш ячейки вместе с шумом: цифры распределяются по 0-9, а не в 8/9.
+    float hash = fract(sin(dot(cellIdx, vec2(12.9898, 78.233))) * 43758.5453);
+    float selector = clamp(mix(gray, hash, 0.7) + uPaletteBias, 0.0, 1.0);
+    int idx = int(clamp(floor(selector * float(uCharCount - 1) + 0.5), 0.0, float(uCharCount - 1)));
     vec2 cellUV = fract(pix / cell);
     vec2 grid = vec2(uGlyphGrid);
     vec2 tileSize = 1.0 / grid;
