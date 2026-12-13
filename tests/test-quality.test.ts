@@ -221,7 +221,29 @@ describe("достоверность результата", () => {
   });
 
   it("две профессии почти равны — близкие варианты (close)", () => {
-    // Половина ответов «4», половина «5»: проценты профессий сближаются
+    // Половина ответов «4», половина «5»: проценты профессий сближаются,
+    // отрыв 1 п. п. — результат определить нельзя
+    const statements = school.blocks.flatMap((b) => b.statements);
+    const answers: Record<string, number> = {};
+    statements.forEach((statement, index) => {
+      answers[statement.id] = index % 2 === 0 ? 4 : 5;
+    });
+    answers[statements[0].id] = 3;
+    answers[statements[2].id] = 5;
+    const scored = scoreProfessions(school, answers);
+    const confidence = getResultConfidence(
+      scored,
+      answers,
+      statementsCount(school),
+    );
+    expect(confidence.margin).toBe(1);
+    expect(confidence.determined).toBe(false);
+    expect(confidence.reason).toBe("close");
+  });
+
+  it("отрыв в 2 п. п. — профессия уже определяется", () => {
+    // Порог отрыва — 2 п. п.: типичный разрыв топ-1 и топ-2 равен 1–3 п. п.,
+    // поэтому при 3 п. п. результат определённый
     const statements = school.blocks.flatMap((b) => b.statements);
     const answers: Record<string, number> = {};
     statements.forEach((statement, index) => {
@@ -233,9 +255,9 @@ describe("достоверность результата", () => {
       answers,
       statementsCount(school),
     );
-    expect(confidence.margin).toBeLessThan(4);
-    expect(confidence.determined).toBe(false);
-    expect(confidence.reason).toBe("close");
+    expect(confidence.margin).toBe(3);
+    expect(confidence.determined).toBe(true);
+    expect(confidence.reason).toBeNull();
   });
 
   it("margin — разница процентов первой и второй профессии", () => {

@@ -57,7 +57,9 @@ export function getResultConfidence(
 2. Все ответы одинаковы ИЛИ доля одного значения ≥ 80% → `determined: false`,
    `reason: "straightline"`.
 3. `best.percent < 55` → `determined: false`, `reason: "neutral"`.
-4. `best.percent − second.percent < 4` → `determined: false`, `reason: "close"`.
+4. `best.percent − second.percent < 2` → `determined: false`, `reason: "close"`.
+   (Порог снижен с 4 после замеров: типичный отрыв топ-1 и топ-2 — 1–3 п. п.,
+   а у профиля-цели отрыв всегда проходит, поэтому 4 п. п. прятали верный результат.)
 5. Иначе `determined: true`, `reason: null`.
 
 `margin` всегда считать как разницу процентов лучшего и второго (при одном участнике 0),
