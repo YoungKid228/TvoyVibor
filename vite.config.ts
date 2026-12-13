@@ -42,10 +42,10 @@ export default defineConfig({
          * без фонов сцена не работает офлайн вообще.
          */
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
-        /* Фото клуба и галереи ПГУ — отдельно от precache, кэшируются при первом просмотре */
+        /* Фото клуба — отдельно от precache, кэшируются при первом просмотре */
         runtimeCaching: [
           {
-            urlPattern: /\/(club|pgu-gallery)\/.+\.jpg$/,
+            urlPattern: /\/club\/.+\.jpg$/,
             handler: "CacheFirst",
             options: {
               cacheName: "app-photos",

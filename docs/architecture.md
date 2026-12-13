@@ -66,7 +66,7 @@ pwaproject/
 
 ## 4. Навигация
 
-Приложение — одностраничное; роутер не используется. Навигация — конечный автомат состояния в `App.tsx` и верхнее меню из 4 разделов (Тесты, Галерея профессий, Направления, Клуб):
+Приложение — одностраничное; роутер не используется. Навигация — конечный автомат состояния в `App.tsx` и верхнее меню из 5 разделов (Тесты, Галерея профессий, Направления, Клуб, Игра):
 
 ```ts
 type View =
@@ -76,7 +76,8 @@ type View =
   | { name: "gallery" }
   | { name: "profession"; professionId: string }
   | { name: "directions" }
-  | { name: "program"; programId: string; profileName?: string };
+  | { name: "program"; programId: string; profileName?: string }
+  | { name: "game" };
 ```
 
 ```mermaid

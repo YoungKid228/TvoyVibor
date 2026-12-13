@@ -21,7 +21,7 @@ import GalleryPage from "./pages/GalleryPage";
 import ProfessionPage from "./pages/ProfessionPage";
 import DirectionsPage from "./pages/DirectionsPage";
 import ProgramPage from "./pages/ProgramPage";
-import PguGalleryPage from "./pages/PguGalleryPage";
+
 import BudgetGamePage from "./budget/pages/BudgetGamePage";
 import { GameProvider } from "./budget/state/BudgetGameContext";
 
@@ -41,14 +41,12 @@ type View =
   | { name: "profession"; professionId: string }
   | { name: "directions" }
   | { name: "program"; programId: string; profileName?: string }
-  | { name: "pgu-gallery" }
   | { name: "game" };
 
 const navItems: { key: View["name"]; label: string; activeFor: string[] }[] = [
   { key: "home", label: "Тесты", activeFor: ["home", "test"] },
   { key: "gallery", label: "Галерея профессий", activeFor: ["gallery", "profession"] },
   { key: "directions", label: "Направления", activeFor: ["directions", "program"] },
-  { key: "pgu-gallery", label: "Галерея ПГУ", activeFor: ["pgu-gallery"] },
   { key: "club", label: "Клуб", activeFor: ["club"] },
   { key: "game", label: "Игра", activeFor: ["game"] },
 ];
@@ -93,7 +91,8 @@ export default function App() {
                 variant={active ? "primary" : "neutral"}
                 aria-current={active ? "page" : undefined}
                 onClick={() => setView({ name: item.key } as View)}
-                className="min-h-11 flex-1 px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+                style={{ margin: 0 }}
+                className="min-h-11 flex-1 basis-[calc(50%_-_0.5rem)] px-3 text-sm font-medium sm:basis-[calc(33.333%_-_0.667rem)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
               >
                 {item.label}
               </PixelButton>
@@ -158,7 +157,6 @@ export default function App() {
         );
       })()}
       {view.name === "club" && <ClubPage />}
-      {view.name === "pgu-gallery" && <PguGalleryPage />}
       {/* Основная игра — «Белка Соломон». Пиксель-раннер (GamePage) оставлен
           в проекте как заглушка и отключён: включается обратно заменой тега
           ниже на <GamePage />. */}

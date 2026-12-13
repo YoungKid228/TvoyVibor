@@ -33,7 +33,7 @@
 | **Тесты** | Два теста (для школьников и для СПО/бакалавриата/магистратуры) по 20 вопросов. Ответ по шкале 1–5, подсчёт соответствия по 10 профессиям. |
 | **Галерея профессий** | 10 профессий: фотография профессии, карточка с обязанностями, навыками, особенностями и привязкой к программе подготовки. |
 | **Направления** | Программы подготовки (38.02.07 «Банковское дело», 38.02.01, 38.03.01, 38.04.01). Магистратура 38.04.01 разделена на три отдельных блока — по одному на профиль («Экономическая безопасность, анализ и управление рисками», «Электронная коммерция», «Аналитическая экономика»). Количество мест, стоимость и проходные баллы в приложении не показываются. |
-| **Галерея ПГУ** | 30 фотографий учебного заведения с просмотром и перелистыванием. |
+
 | **Клуб** | Материалы клуба молодого предпринимателя: колода из 12 фото, описание встреч, записи. |
 | **Игра** | Мини-игра в пиксельном стиле. |
 
@@ -171,7 +171,7 @@ src/
 │   ├── PixelButton.tsx  # PixelCard.tsx  # ProgressBar.tsx
 │   ├── GlitchText.tsx   # SpecialText.tsx
 │   ├── DotMatrixBackground.tsx  # AsciiBackground.tsx
-│   ├── ImageStackCarousel.tsx   # StickyCardStack.tsx
+│   ├── ImageStackCarousel.tsx
 │   ├── ClubPhoto.tsx  # ProfessionCarousel.tsx
 │   ├── QuestionScreen.tsx  # ResultScreen.tsx  # TestCard.tsx
 │   └── PixelRunGame.tsx
@@ -179,7 +179,7 @@ src/
 │   ├── HomePage.tsx  TestPage.tsx
 │   ├── GalleryPage.tsx  ProfessionPage.tsx
 │   ├── DirectionsPage.tsx  ProgramPage.tsx
-│   ├── PguGalleryPage.tsx  ClubPage.tsx  GamePage.tsx
+│   ├── ClubPage.tsx  GamePage.tsx
 ├── lib/
 │   ├── scoring.ts            # формула расчёта процента соответствия
 │   ├── storage.ts            # сохранение прогресса в localStorage
