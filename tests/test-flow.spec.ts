@@ -92,6 +92,74 @@ test("результат содержит блоки, профиль и пере
   ).toBeVisible();
 });
 
+/** Ответы «не знаю / когда как» — третий вариант шкалы */
+async function answerStatementsNeutral(page: import("@playwright/test").Page) {
+  for (let i = 0; i < SCHOOL_STATEMENTS; i++) {
+    const option = page.getByTestId("answer-option");
+    if ((await option.count()) === 0) {
+      await page.getByTestId("next-btn").click();
+    }
+    await page.getByTestId("answer-option").nth(2).click();
+    await page.getByTestId("next-btn").click();
+  }
+}
+
+/**
+ * Профиль бухгалтера (школьный банк, утверждения s1-1…s1-20 по порядку):
+ * точность, правила, порядок и работа с документами — «5»,
+ * общение, продажи и переговоры — «1», остальное — «3».
+ */
+const ACCOUNTANT_PROFILE = [
+  3, 3, 3, 1, 3, 5, 5, 1, 5, 5, 1, 1, 3, 5, 1, 1, 1, 3, 5, 1,
+];
+
+/** Ответы по заданным значениям шкалы (значения 1…5) */
+async function answerStatementsWith(
+  page: import("@playwright/test").Page,
+  values: number[],
+) {
+  for (let i = 0; i < values.length; i++) {
+    const option = page.getByTestId("answer-option");
+    if ((await option.count()) === 0) {
+      await page.getByTestId("next-btn").click();
+    }
+    await page.getByTestId("answer-option").nth(values[i] - 1).click();
+    await page.getByTestId("next-btn").click();
+  }
+}
+
+test("одинаковые ответы не выдают уверенный результат", async ({ page }) => {
+  await startTest(page);
+  await answerStatementsNeutral(page);
+  await page.getByTestId("skip-tasks-btn").click();
+
+  await expect(page.getByTestId("result-screen")).toBeVisible();
+  await expect(page.getByTestId("result-undetermined")).toContainText(
+    "Определить одну профессию пока нельзя",
+  );
+  await expect(page.getByTestId("confidence-hint")).toBeVisible();
+  // топ-3 остаётся доступным даже без определённого результата
+  await expect(page.getByTestId("profession-top3")).toBeVisible();
+  await expect(page.getByTestId("best-profession-link")).toHaveCount(0);
+});
+
+test("осмысленный профиль называет одну профессию и ведёт в её карточку", async ({
+  page,
+}) => {
+  await startTest(page);
+  await answerStatementsWith(page, ACCOUNTANT_PROFILE);
+  await page.getByTestId("skip-tasks-btn").click();
+
+  const link = page.getByTestId("best-profession-link");
+  await expect(link).toBeVisible();
+  await expect(page.getByText("Бухгалтер", { exact: true }).first()).toBeVisible();
+
+  await link.click();
+  await expect(
+    page.getByRole("button", { name: "← В галерею профессий" }),
+  ).toBeVisible();
+});
+
 test("прогресс сохраняется при перезагрузке страницы", async ({ page }) => {
   await startTest(page);
   for (let i = 0; i < 5; i++) {

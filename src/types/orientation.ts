@@ -28,6 +28,12 @@ export type Statement = {
   text: string;
   /** Пометка ситуации, например «[без вуза]» */
   note?: string;
+  /**
+   * Признак утверждения — ключ матрицы весов профессий
+   * (`src/data/testBlueprint.json`). По нему считается вес утверждения
+   * для каждой профессии.
+   */
+  trait?: string;
 };
 
 /** Блок утверждений: идёт в тесте отдельным экраном */
@@ -61,7 +67,8 @@ export type EndingTarget =
   | { kind: "directions" }
   | { kind: "gallery" }
   | { kind: "game" }
-  | { kind: "program"; programId: string; profileName?: string };
+  | { kind: "program"; programId: string; profileName?: string }
+  | { kind: "profession"; professionId: string };
 
 export type EndingAction = {
   label: string;

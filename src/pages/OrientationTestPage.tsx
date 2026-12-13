@@ -6,7 +6,11 @@ import SpecialText from "../components/SpecialText";
 import OrientationResultScreen from "../components/orientation/OrientationResultScreen";
 import StatementScreen from "../components/orientation/StatementScreen";
 import TaskScreen from "../components/orientation/TaskScreen";
-import { scoreOrientationTest } from "../lib/orientationScoring";
+import {
+  getResultConfidence,
+  scoreOrientationTest,
+  scoreProfessions,
+} from "../lib/orientationScoring";
 import {
   clearOrientationProgress,
   loadOrientationProgress,
@@ -75,6 +79,29 @@ export default function OrientationTestPage({
   const block = test.blocks[progress.blockIndex];
   const statement = block?.statements[progress.statementIndex];
   const task = test.tasks.items[progress.taskIndex];
+
+  /* ---------- Результат (считаем всегда, чтобы порядок хуков был стабилен) ---------- */
+  const scored = useMemo(
+    () => scoreProfessions(test, progress.answers),
+    [test, progress.answers],
+  );
+
+  const result = useMemo(
+    () =>
+      scoreOrientationTest(
+        test,
+        progress.answers,
+        progress.tasksDone && Object.keys(progress.taskAnswers).length > 0
+          ? progress.taskAnswers
+          : null,
+      ),
+    [test, progress.answers, progress.taskAnswers, progress.tasksDone],
+  );
+
+  const confidence = useMemo(
+    () => getResultConfidence(scored, progress.answers, totalStatements),
+    [scored, progress.answers, totalStatements],
+  );
 
   const update = (patch: Partial<OrientationProgress>) => {
     setProgress((prev) => {
@@ -363,18 +390,12 @@ export default function OrientationTestPage({
   }
 
   /* ---------- Результат ---------- */
-  const result = scoreOrientationTest(
-    test,
-    progress.answers,
-    progress.tasksDone && Object.keys(progress.taskAnswers).length > 0
-      ? progress.taskAnswers
-      : null,
-  );
-
   return (
     <OrientationResultScreen
       test={test}
       result={result}
+      scored={scored}
+      confidence={confidence}
       onRestart={restart}
       onNavigate={onNavigate}
     />

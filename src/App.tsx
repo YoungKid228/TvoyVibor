@@ -146,6 +146,12 @@ export default function App() {
                     profileName: target.profileName,
                   });
                   break;
+                case "profession":
+                  setView({
+                    name: "profession",
+                    professionId: target.professionId,
+                  });
+                  break;
               }
             }}
           />

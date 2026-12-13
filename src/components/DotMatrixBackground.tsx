@@ -1,5 +1,5 @@
 // Dot Matrix — Originkit (адаптировано: без "use client")
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
     Renderer,
     Camera,
@@ -395,6 +395,8 @@ function OriginkitDottedBackground({
     );
     const palette = buildPaletteUniforms(paletteColors);
     const paletteKey = paletteColors.slice(0, MAX_COLORS).join("|");
+    /** Шаг точек в фолбэке — тот же, что и в шейдере, но не меньше 8px */
+    const fallbackCellSize = Math.max(8, mapCellSizeUiToShader(cellSize));
 
     const effectiveCharacters = (() => {
         const raw = typeof characters === "string" ? characters : "";
@@ -407,6 +409,18 @@ function OriginkitDottedBackground({
     const effectivePlay = play;
 
     const containerRef = useRef<HTMLDivElement>(null);
+    /**
+     * Режим фона: WebGL2 или фолбэк на CSS.
+     * Фолбэк включается, если WebGL2 недоступен (jsdom, старые устройства,
+     * окружения без WebGL2) — иначе ogl компилирует шейдеры GLSL ES 3.00 в
+     * контексте webgl1, падает в рендере и React выкидывает всё дерево
+     * (белый экран).
+     */
+    const [mode, setMode] = useState<"webgl2" | "fallback">("webgl2");
+    /** Ключ переинициализации рендерера (восстановление контекста) */
+    const [rendererKey, setRendererKey] = useState(0);
+    /** Действие «перейти на фолбэк»: снять canvas и остановить цикл */
+    const failToFallbackRef = useRef<(() => void) | null>(null);
     const perlinProgramRef = useRef<any>(null);
     const dotProgramRef = useRef<any>(null);
     const rendererRef = useRef<any>(null);
@@ -440,12 +454,17 @@ function OriginkitDottedBackground({
             !dotProgram
         )
             return;
-        renderer.render({ scene: perlinMesh, camera, target: renderTarget });
-        dotProgram.uniforms.uResolution.value = [
-            gl.canvas.width,
-            gl.canvas.height,
-        ];
-        renderer.render({ scene: dotMesh, camera });
+        try {
+            renderer.render({ scene: perlinMesh, camera, target: renderTarget });
+            dotProgram.uniforms.uResolution.value = [
+                gl.canvas.width,
+                gl.canvas.height,
+            ];
+            renderer.render({ scene: dotMesh, camera });
+        } catch {
+            // Шейдер скомпилировался не так, как ожидали, — не роняем страницу
+            failToFallbackRef.current?.();
+        }
     };
 
     useEffect(() => {
@@ -465,13 +484,51 @@ function OriginkitDottedBackground({
                 premultipliedAlpha: false,
             });
         } catch {
-            // WebGL недоступен (jsdom, старые устройства) — тихо не рисуем
+            // WebGL недоступен (jsdom, старые устройства) — рисуем фолбэк
+            setMode("fallback");
+            return;
+        }
+        // ogl тихо откатывается с webgl2 на webgl, а наши шейдеры написаны
+        // на GLSL ES 3.00. Проверяем возможности уже созданного рендерера:
+        // отдельный canvas может получить контекст, а рабочий — нет.
+        if (!renderer.isWebgl2) {
+            const c = renderer.gl?.canvas;
+            if (c?.parentElement === container) container.removeChild(c);
+            setMode("fallback");
             return;
         }
         const gl = renderer.gl;
         container.appendChild(gl.canvas);
         rendererRef.current = renderer;
         glRef.current = gl;
+
+        // Переход на фолбэк: остановить цикл, убрать canvas, показать CSS-фон
+        const failToFallback = () => {
+            if (rafIdRef.current) {
+                cancelAnimationFrame(rafIdRef.current);
+                rafIdRef.current = null;
+            }
+            const c = glRef.current?.canvas;
+            if (c && c.parentElement === container) container.removeChild(c);
+            setMode("fallback");
+        };
+        failToFallbackRef.current = failToFallback;
+
+        // Потеря и восстановление WebGL-контекста
+        const onContextLost = (event: Event) => {
+            event.preventDefault();
+            if (rafIdRef.current) {
+                cancelAnimationFrame(rafIdRef.current);
+                rafIdRef.current = null;
+            }
+            setMode("fallback");
+        };
+        const onContextRestored = () => {
+            setRendererKey((k) => k + 1);
+            setMode("webgl2");
+        };
+        gl.canvas.addEventListener("webglcontextlost", onContextLost);
+        gl.canvas.addEventListener("webglcontextrestored", onContextRestored);
 
         const camera = new Camera(gl, { near: 0.1, far: 100 });
         camera.position.set(0, 0, 3);
@@ -585,24 +642,31 @@ function OriginkitDottedBackground({
                 }
             } catch {}
             const f = deriveFontSettings(fontFamily, fontWeight, fontSizePx);
-            const atlas = buildGlyphAtlas(
-                gl,
-                effectiveCharacters,
-                f.family,
-                f.weight,
-                f.sizePx,
-                DEFAULT_GLYPH_PADDING_PX
-            );
-            glyphTextureRef.current = atlas.texture;
-            glyphGridRef.current = {
-                cols: atlas.cols,
-                rows: atlas.rows,
-                count: atlas.count,
-            };
-            dotProgram.uniforms.uGlyphAtlas.value = atlas.texture;
-            dotProgram.uniforms.uGlyphGrid.value = [atlas.cols, atlas.rows];
-            dotProgram.uniforms.uCharCount.value = atlas.count;
-            dotProgram.uniforms.uUseGlyphAtlas.value = 1;
+            try {
+                const atlas = buildGlyphAtlas(
+                    gl,
+                    effectiveCharacters,
+                    f.family,
+                    f.weight,
+                    f.sizePx,
+                    DEFAULT_GLYPH_PADDING_PX
+                );
+                glyphTextureRef.current = atlas.texture;
+                glyphGridRef.current = {
+                    cols: atlas.cols,
+                    rows: atlas.rows,
+                    count: atlas.count,
+                };
+                dotProgram.uniforms.uGlyphAtlas.value = atlas.texture;
+                dotProgram.uniforms.uGlyphGrid.value = [atlas.cols, atlas.rows];
+                dotProgram.uniforms.uCharCount.value = atlas.count;
+                dotProgram.uniforms.uUseGlyphAtlas.value = 1;
+            } catch {
+                // Атлас не собрался — работаем режимом точек
+                dotProgram.uniforms.uUseGlyphAtlas.value = 0;
+                dotProgram.uniforms.uCharCount.value = 0;
+                dotProgram.uniforms.uGlyphAtlas.value = dummyGlyphTexture;
+            }
         }
 
         const frameInterval = 1e3 / 24;
@@ -617,21 +681,26 @@ function OriginkitDottedBackground({
                 return;
             }
             lastTimeRef.current = time;
-            perlinProgram.uniforms.uTime.value = time * 0.001;
-            renderer.render({
-                scene: perlinMesh,
-                camera,
-                target: renderTarget,
-            });
-            dotProgram.uniforms.uResolution.value = [
-                gl.canvas.width,
-                gl.canvas.height,
-            ];
-            perlinProgram.uniforms.uResolution.value = [
-                gl.canvas.width,
-                gl.canvas.height,
-            ];
-            renderer.render({ scene: dotMesh, camera });
+            try {
+                perlinProgram.uniforms.uTime.value = time * 0.001;
+                renderer.render({
+                    scene: perlinMesh,
+                    camera,
+                    target: renderTarget,
+                });
+                dotProgram.uniforms.uResolution.value = [
+                    gl.canvas.width,
+                    gl.canvas.height,
+                ];
+                perlinProgram.uniforms.uResolution.value = [
+                    gl.canvas.width,
+                    gl.canvas.height,
+                ];
+                renderer.render({ scene: dotMesh, camera });
+            } catch {
+                failToFallback();
+                return;
+            }
             rafIdRef.current = requestAnimationFrame(update);
         };
 
@@ -644,6 +713,17 @@ function OriginkitDottedBackground({
 
         return () => {
             if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
+            if (gl?.canvas) {
+                gl.canvas.removeEventListener(
+                    "webglcontextlost",
+                    onContextLost
+                );
+                gl.canvas.removeEventListener(
+                    "webglcontextrestored",
+                    onContextRestored
+                );
+            }
+            failToFallbackRef.current = null;
             if (resizeHandler)
                 window.removeEventListener("resize", resizeHandler);
             if (resizeObserver) {
@@ -683,7 +763,7 @@ function OriginkitDottedBackground({
             rafIdRef.current = null;
         };
 
-    }, []);
+    }, [rendererKey]);
 
     useEffect(() => {
         const perlin = perlinProgramRef.current;
@@ -820,17 +900,23 @@ function OriginkitDottedBackground({
                         return;
                     }
                     lastTimeRef.current = time;
-                    perlin.uniforms.uTime.value = time * 0.001;
-                    renderer.render({
-                        scene: perlinMesh,
-                        camera,
-                        target: renderTarget,
-                    });
-                    dot.uniforms.uResolution.value = [
-                        gl.canvas.width,
-                        gl.canvas.height,
-                    ];
-                    renderer.render({ scene: dotMesh, camera });
+                    try {
+                        perlin.uniforms.uTime.value = time * 0.001;
+                        renderer.render({
+                            scene: perlinMesh,
+                            camera,
+                            target: renderTarget,
+                        });
+                        dot.uniforms.uResolution.value = [
+                            gl.canvas.width,
+                            gl.canvas.height,
+                        ];
+                        renderer.render({ scene: dotMesh, camera });
+                    } catch {
+                        failToFallbackRef.current?.();
+                        rafIdRef.current = null;
+                        return;
+                    }
                     rafIdRef.current = requestAnimationFrame(update);
                 });
             }
@@ -860,8 +946,27 @@ function OriginkitDottedBackground({
         >
             <div
                 ref={containerRef}
-                style={{ position: "absolute", inset: 0 }}
+                style={{
+                    position: "absolute",
+                    inset: 0,
+                    display: mode === "fallback" ? "none" : undefined,
+                }}
             />
+            {mode === "fallback" && (
+                <div
+                    data-testid="dot-matrix-fallback"
+                    aria-hidden="true"
+                    style={{
+                        position: "absolute",
+                        inset: 0,
+                        backgroundColor: bgColor,
+                        backgroundImage: `radial-gradient(circle, ${
+                            paletteColors[1] ?? "#F0C9A0"
+                        } 1px, transparent 1.5px)`,
+                        backgroundSize: `${fallbackCellSize}px ${fallbackCellSize}px`,
+                    }}
+                />
+            )}
         </div>
     );
 }
@@ -874,7 +979,7 @@ const originkitPresetProps = {
   gamma: 9,
   paletteBias: 4,
   useGlyphAtlas: true,
-  characters: "1234567890$%^$£€*8",
+  characters: "0123456789$%^&*#",
 };
 
 export default function DotMatrixBackground(

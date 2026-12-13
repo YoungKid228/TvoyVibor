@@ -1,4 +1,9 @@
-import type { OrientationResult } from "../../lib/orientationScoring";
+import {
+  CONFIDENCE_HINTS,
+  type OrientationResult,
+  type ResultConfidence,
+  type ScoredProfession,
+} from "../../lib/orientationScoring";
 import type {
   EndingTarget,
   EndingTone,
@@ -11,6 +16,10 @@ import SpecialText from "../SpecialText";
 type Props = {
   test: OrientationTest;
   result: OrientationResult;
+  /** Профессии, отсортированные по проценту совпадения */
+  scored: ScoredProfession[];
+  /** Определён ли результат: определяет формулировки на экране */
+  confidence: ResultConfidence;
   onRestart: () => void;
   /** Переход по кнопке экрана окончания */
   onNavigate: (target: EndingTarget) => void;
@@ -38,11 +47,18 @@ const toneStyles: Record<EndingTone, { card: string; badge: string }> = {
 export default function OrientationResultScreen({
   test,
   result,
+  scored,
+  confidence,
   onRestart,
   onNavigate,
 }: Props) {
   const { band } = result;
   const tone = toneStyles[band.tone];
+  const determined = confidence.determined;
+  const hint = confidence.reason ? CONFIDENCE_HINTS[confidence.reason] : null;
+  const best = scored[0];
+  const top = scored.slice(0, 3);
+  const worst = scored[scored.length - 1];
 
   return (
     <section data-testid="result-screen" aria-label="Результат теста">
@@ -51,9 +67,95 @@ export default function OrientationResultScreen({
       </SpecialText>
       <p className="mb-6 text-sm text-stone-500">
         Это ориентировочный профориентационный инструмент, а не диагноз и не
-        гарантия успеха. Ниже — и общий итог, и результат по блокам: именно
-        он показывает, что делать дальше.
+        гарантия успеха. Ниже — и подходящая профессия, и результат по блокам:
+        именно он показывает, что делать дальше.
       </p>
+
+      {/* Профессия: одна наиболее подходящая — или честное «определить нельзя» */}
+      <div className="mb-6">
+        {determined && best ? (
+          <PixelCard>
+            <p className="text-sm font-medium text-stone-700">
+              Наиболее подходит
+            </p>
+            <p className="mt-1 text-2xl font-bold">{best.title}</p>
+            <p className="mt-1 text-sm text-stone-600">
+              Совпадение с ответами: {best.percent}%
+            </p>
+            <PixelButton
+              type="button"
+              variant="primary"
+              data-testid="best-profession-link"
+              onClick={() =>
+                onNavigate({ kind: "profession", professionId: best.id })
+              }
+              className="mt-3 min-h-11 px-4 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+            >
+              Открыть карточку профессии
+            </PixelButton>
+          </PixelCard>
+        ) : (
+          <PixelCard bg="#fef3c7">
+            <p
+              data-testid="result-undetermined"
+              className="text-base font-bold text-amber-900"
+            >
+              Определить одну профессию пока нельзя
+            </p>
+            {hint && (
+              <p
+                data-testid="confidence-hint"
+                className="mt-1 text-sm text-amber-900/80"
+              >
+                {hint}
+              </p>
+            )}
+          </PixelCard>
+        )}
+      </div>
+
+      {/* Топ-3 профессий — виден в обоих режимах */}
+      {top.length > 0 && (
+        <div className="mb-6">
+          <h3 className="mb-2 text-base font-medium text-stone-700">
+            Топ-3 профессий по ответам
+          </h3>
+          <ul data-testid="profession-top3" className="flex flex-col gap-2">
+            {top.map((profession, index) => (
+              <li
+                key={profession.id}
+                className="flex items-baseline justify-between gap-3 rounded-lg border border-stone-200 bg-white p-3"
+              >
+                <span className="text-sm font-medium">
+                  {index + 1}. {profession.title}
+                </span>
+                <span className="text-sm tabular-nums text-stone-600">
+                  {profession.percent}%
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Наименее подходящая профессия */}
+      {worst && (
+        <div className="mb-6">
+          <PixelCard>
+            <p className="text-sm font-medium text-stone-700">
+              {determined
+                ? "Наименее подходит сейчас"
+                : "Менее всего совпадает с ответами"}
+            </p>
+            <p
+              data-testid="profession-worst"
+              className="mt-1 text-sm text-stone-600"
+            >
+              {worst.title} · {worst.percent}%
+            </p>
+          </PixelCard>
+        </div>
+      )}
 
       {/* Экран окончания — свой для каждого диапазона балла */}
       <div

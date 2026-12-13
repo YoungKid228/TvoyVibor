@@ -3,7 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import OrientationTestPage from "../src/pages/OrientationTestPage";
 import OrientationResultScreen from "../src/components/orientation/OrientationResultScreen";
 import orientationTestsData from "../src/data/orientation-tests.json";
-import { scoreOrientationTest } from "../src/lib/orientationScoring";
+import {
+  getResultConfidence,
+  scoreOrientationTest,
+  scoreProfessions,
+} from "../src/lib/orientationScoring";
+import { answersForProfession } from "../scripts/validate_tests";
 import type { OrientationTest } from "../src/types/orientation";
 
 const { tests } = orientationTestsData as unknown as {
@@ -12,12 +17,11 @@ const { tests } = orientationTestsData as unknown as {
 const school = tests.find((t) => t.audience === "school")!;
 const adult = tests.find((t) => t.audience === "adult")!;
 
-afterEach(() => {
-  cleanup();
-  localStorage.clear();
-});
-
-function answersOf(test: OrientationTest, value: number): Record<string, number> {
+/** Ответы по всем утверждениям с заданным значением */
+function answersOf(
+  test: OrientationTest,
+  value: number,
+): Record<string, number> {
   const answers: Record<string, number> = {};
   for (const block of test.blocks) {
     for (const statement of block.statements) answers[statement.id] = value;
@@ -41,22 +45,39 @@ function answersForTotal(
   return answers;
 }
 
+/** Профессии и достоверность по готовым ответам */
+function scoredFor(test: OrientationTest, answers: Record<string, number>) {
+  const scored = scoreProfessions(test, answers);
+  const total = test.blocks.reduce(
+    (sum, b) => sum + b.statements.length,
+    0,
+  );
+  return {
+    scored,
+    confidence: getResultConfidence(scored, answers, total),
+  };
+}
+
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
+
 describe("OrientationResultScreen", () => {
   it("показывает свой экран окончания для каждого диапазона балла", () => {
     const headlines = new Set<string>();
     for (const band of school.resultBands) {
       // по одному ответу в каждую полосу: берём середину диапазона
       const target = Math.floor((band.min + band.max) / 2);
-      const result = scoreOrientationTest(
-        school,
-        answersForTotal(school, target),
-        null,
-      );
+      const answers = answersForTotal(school, target);
+      const result = scoreOrientationTest(school, answers, null);
       expect(result.band.id).toBe(band.id);
       const { getByTestId, getByText } = render(
         <OrientationResultScreen
           test={school}
           result={result}
+          scored={scoredFor(school, answers).scored}
+          confidence={scoredFor(school, answers).confidence}
           onRestart={() => {}}
           onNavigate={() => {}}
         />,
@@ -70,11 +91,14 @@ describe("OrientationResultScreen", () => {
   });
 
   it("показывает суммы по блокам и профиль по результатам блоков", () => {
-    const result = scoreOrientationTest(school, answersOf(school, 5), null);
+    const answers = answersOf(school, 5);
+    const result = scoreOrientationTest(school, answers, null);
     const { getByText } = render(
       <OrientationResultScreen
         test={school}
         result={result}
+        scored={scoredFor(school, answers).scored}
+        confidence={scoredFor(school, answers).confidence}
         onRestart={() => {}}
         onNavigate={() => {}}
       />,
@@ -85,12 +109,15 @@ describe("OrientationResultScreen", () => {
   });
 
   it("вызывает переход по кнопке экрана окончания", () => {
-    const result = scoreOrientationTest(school, answersOf(school, 5), null);
+    const answers = answersOf(school, 5);
+    const result = scoreOrientationTest(school, answers, null);
     const onNavigate = vi.fn();
     const { getAllByTestId } = render(
       <OrientationResultScreen
         test={school}
         result={result}
+        scored={scoredFor(school, answers).scored}
+        confidence={scoredFor(school, answers).confidence}
         onRestart={() => {}}
         onNavigate={onNavigate}
       />,
@@ -107,11 +134,14 @@ describe("OrientationResultScreen", () => {
   });
 
   it("у низкого результата есть переход в игру, а не только в направления", () => {
-    const result = scoreOrientationTest(school, answersOf(school, 1), null);
+    const answers = answersOf(school, 1);
+    const result = scoreOrientationTest(school, answers, null);
     const { getAllByTestId } = render(
       <OrientationResultScreen
         test={school}
         result={result}
+        scored={scoredFor(school, answers).scored}
+        confidence={scoredFor(school, answers).confidence}
         onRestart={() => {}}
         onNavigate={() => {}}
       />,
@@ -122,15 +152,14 @@ describe("OrientationResultScreen", () => {
 
   it("кнопки нарастают вместе с баллом: от игры к конкретным программам", () => {
     const labelsOf = (total: number) => {
-      const result = scoreOrientationTest(
-        school,
-        answersForTotal(school, total),
-        null,
-      );
+      const answers = answersForTotal(school, total);
+      const result = scoreOrientationTest(school, answers, null);
       const { getAllByTestId } = render(
         <OrientationResultScreen
           test={school}
           result={result}
+          scored={scoredFor(school, answers).scored}
+          confidence={scoredFor(school, answers).confidence}
           onRestart={() => {}}
           onNavigate={() => {}}
         />,
@@ -154,6 +183,66 @@ describe("OrientationResultScreen", () => {
     // 80–100: СПО, банковское дело, бакалавриат и галерея
     expect(labelsOf(90)).toContain("Финансы и кредит");
     expect(labelsOf(90)).toContain("галерее");
+  });
+});
+
+describe("профессия в результате", () => {
+  it("при определённом результате называет одну профессию и ведёт в её карточку", () => {
+    // Профиль бухгалтера: точность, правила и порядок — в «5», общение — в «1»
+    const answers = answersForProfession(school, "accountant", "strong");
+    const { scored, confidence } = scoredFor(school, answers);
+    expect(scored[0].id).toBe("accountant");
+    expect(confidence.determined).toBe(true);
+
+    const result = scoreOrientationTest(school, answers, null);
+    const onNavigate = vi.fn();
+    const { getByTestId, queryByTestId } = render(
+      <OrientationResultScreen
+        test={school}
+        result={result}
+        scored={scored}
+        confidence={confidence}
+        onRestart={() => {}}
+        onNavigate={onNavigate}
+      />,
+    );
+    expect(getByTestId("best-profession-link").textContent).toContain(
+      "Открыть карточку профессии",
+    );
+    expect(queryByTestId("result-undetermined")).toBeNull();
+    expect(getByTestId("profession-top3")).toBeTruthy();
+
+    fireEvent.click(getByTestId("best-profession-link"));
+    expect(onNavigate).toHaveBeenCalledWith({
+      kind: "profession",
+      professionId: "accountant",
+    });
+  });
+
+  it("при неопределённом результате не называет профессию, но оставляет топ-3", () => {
+    const answers = answersOf(school, 3);
+    const { scored, confidence } = scoredFor(school, answers);
+    expect(confidence.determined).toBe(false);
+
+    const result = scoreOrientationTest(school, answers, null);
+    const { getByTestId, getByText, queryByTestId } = render(
+      <OrientationResultScreen
+        test={school}
+        result={result}
+        scored={scored}
+        confidence={confidence}
+        onRestart={() => {}}
+        onNavigate={() => {}}
+      />,
+    );
+    expect(queryByTestId("best-profession-link")).toBeNull();
+    expect(getByTestId("result-undetermined").textContent).toContain(
+      "Определить одну профессию пока нельзя",
+    );
+    expect(getByTestId("confidence-hint")).toBeTruthy();
+    expect(getByTestId("profession-top3")).toBeTruthy();
+    expect(getByTestId("profession-worst")).toBeTruthy();
+    expect(getByText("Менее всего совпадает с ответами")).toBeTruthy();
   });
 });
 
@@ -188,6 +277,7 @@ describe("OrientationTestPage", () => {
     expect(getByTestId("skip-tasks-btn")).toBeTruthy();
     fireEvent.click(getByTestId("skip-tasks-btn"));
     expect(getByTestId("result-screen")).toBeTruthy();
+    expect(getByTestId("profession-top3")).toBeTruthy();
   });
 
   it("взрослый тест содержит четыре блока", () => {
