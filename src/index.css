@@ -58,9 +58,9 @@
   --color-stone-100: #edeef3;
   --color-stone-200: #e0e3e5;
   --color-stone-300: #dbdee3;
-  --color-stone-400: #9ea6b0;
-  --color-stone-500: #757f92;
-  --color-stone-600: #757f92;
+  --color-stone-400: #586979;
+  --color-stone-500: #414b67;
+  --color-stone-600: #2f232b;
   --color-stone-700: #2f232b;
   --color-stone-800: #2f232b;
   --color-stone-900: #2f232b;
@@ -166,15 +166,17 @@ body {
   background-color: #f0f0f0;
 }
 
-/* Кнопки и главные надписи остаются пиксельными. */
+/* Весь текст — Medeo Mono. pixel-retroui задаёт Minecraft для своих
+   карточек/кнопок, поэтому перебиваем его и для потомков карточек. */
 button,
 .pixel-btn,
+.pixel-card,
+.pixel-card *,
 h1,
 h2,
 h3,
 .glitch {
-  font-family: "Minecraft", "Courier New", monospace;
-  letter-spacing: 0.02em;
+  font-family: "Medeo Mono", ui-monospace, "Courier New", monospace;
 }
 
 /* GlitchText — по образцу Kokonut UI glitch-text.
@@ -376,13 +378,12 @@ h3,
 }
 
 /* ==== Фуллскрин-фон (AppShell, FULLSCREEN_BACKGROUND) ====
-   Контент лежит прямо на тёмном ASCII-фоне. Правила действуют только
-   внутри корня .bg-fs-root: текст вне карточек/кнопок/белых поверхностей
-   становится светлым, а на белом фоне и в карточках остаётся тёмным.
+   Фон светлый (палитра app-bg), поэтому весь текст внутри .bg-fs-root
+   остаётся тёмным; на белых поверхностях цвет не переопределяем.
    Откат: FULLSCREEN_BACKGROUND = false (правила становятся инертными). */
 
 .bg-fs-root {
-  color: #ffead6;
+  color: #2f232b;
 }
 
 /* На белых поверхностях — тёмный текст (по наследованию для безклассовых
@@ -399,28 +400,28 @@ h3,
   ):not(.pixel-card *):not(.pixel-btn):not(.pixel-btn *):not(.bg-white):not(
     .bg-white *
   ) {
-  color: #f0f0f0;
+  color: #2f232b;
 }
 
 .bg-fs-root
   :is(.text-stone-600, .text-stone-500):not(.pixel-card):not(
     .pixel-card *
   ):not(.pixel-btn):not(.pixel-btn *):not(.bg-white):not(.bg-white *) {
-  color: #ffead6;
+  color: #2f232b;
 }
 
 .bg-fs-root
   .text-stone-400:not(.pixel-card):not(.pixel-card *):not(.pixel-btn):not(
     .pixel-btn *
   ):not(.bg-white):not(.bg-white *) {
-  color: #ff9e40;
+  color: #586979;
 }
 
 .bg-fs-root
   .text-orange-700:not(.pixel-card):not(.pixel-card *):not(.pixel-btn):not(
     .pixel-btn *
   ):not(.bg-white):not(.bg-white *) {
-  color: #ff8c1c;
+  color: #e35f00;
 }
 
 /* Вылет карточки из колоды фотографий (клуб).
