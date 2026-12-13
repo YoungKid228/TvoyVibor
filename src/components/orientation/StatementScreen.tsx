@@ -7,9 +7,8 @@ type Props = {
   /** Номер утверждения внутри всего теста */
   index: number;
   total: number;
-  /** Номер утверждения внутри блока */
-  blockIndex: number;
-  blockTotal: number;
+  /** Подпись группы вопросов (название блока) — только на первом вопросе */
+  caption?: string;
   selected: ScaleValue | null;
   onAnswer: (value: ScaleValue) => void;
   onNext: () => void;
@@ -25,8 +24,7 @@ export default function StatementScreen({
   note,
   index,
   total,
-  blockIndex,
-  blockTotal,
+  caption,
   selected,
   onAnswer,
   onNext,
@@ -34,10 +32,10 @@ export default function StatementScreen({
   canGoBack,
 }: Props) {
   return (
-    <section aria-label={`Утверждение ${index + 1} из ${total}`}>
+    <section aria-label={`Вопрос ${index + 1} из ${total}`}>
       <p className="mb-2 text-sm text-stone-500">
-        Утверждение {index + 1} из {total} · в блоке {blockIndex + 1} из{" "}
-        {blockTotal}
+        Вопрос {index + 1} из {total}
+        {caption && <span className="text-stone-400"> · {caption}</span>}
       </p>
       <h2 className="mb-4 text-lg font-medium leading-snug">
         {statementText}

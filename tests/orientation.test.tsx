@@ -225,7 +225,7 @@ describe("профессия в результате", () => {
     expect(confidence.determined).toBe(false);
 
     const result = scoreOrientationTest(school, answers, null);
-    const { getByTestId, getByText, queryByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <OrientationResultScreen
         test={school}
         result={result}
@@ -242,13 +242,15 @@ describe("профессия в результате", () => {
     expect(getByTestId("confidence-hint")).toBeTruthy();
     expect(getByTestId("profession-top3")).toBeTruthy();
     expect(getByTestId("profession-worst")).toBeTruthy();
-    expect(getByText("Менее всего совпадает с ответами")).toBeTruthy();
+    expect(getByTestId("profession-worst").textContent).toContain(
+      "Менее всего совпадает с ответами",
+    );
   });
 });
 
 describe("OrientationTestPage", () => {
-  it("проводит по блокам по очереди и показывает результат", () => {
-    const { getByTestId, getAllByTestId, queryAllByTestId } = render(
+  it("проводит по вопросам подряд и показывает результат", () => {
+    const { getByTestId, getAllByTestId } = render(
       <OrientationTestPage test={school} onExit={() => {}} onNavigate={() => {}} />,
     );
 
@@ -256,19 +258,11 @@ describe("OrientationTestPage", () => {
     expect(getByTestId("next-btn").textContent).toContain("Начать тест");
     fireEvent.click(getByTestId("next-btn"));
 
-    // экран блока: видно, что измеряет блок
-    expect(queryAllByTestId("answer-option")).toHaveLength(0);
-    expect(getByTestId("next-btn").textContent).toContain("Начать блок");
-    fireEvent.click(getByTestId("next-btn"));
-
-    // утверждения первого блока
+    // сразу первый вопрос — отдельного экрана блока нет
     expect(getAllByTestId("answer-option")).toHaveLength(5);
 
     // отвечаем на всё и доходим до результата
     for (let i = 0; i < 20; i++) {
-      if (queryAllByTestId("answer-option").length === 0) {
-        fireEvent.click(getByTestId("next-btn")); // «Начать блок»
-      }
       fireEvent.click(getAllByTestId("answer-option")[0]);
       fireEvent.click(getByTestId("next-btn"));
     }
@@ -278,6 +272,17 @@ describe("OrientationTestPage", () => {
     fireEvent.click(getByTestId("skip-tasks-btn"));
     expect(getByTestId("result-screen")).toBeTruthy();
     expect(getByTestId("profession-top3")).toBeTruthy();
+  });
+
+  it("на первом вопросе есть тихая подпись блока, дальше её нет", () => {
+    const { getAllByTestId, getByTestId, queryByText } = render(
+      <OrientationTestPage test={school} onExit={() => {}} onNavigate={() => {}} />,
+    );
+    fireEvent.click(getByTestId("next-btn"));
+    expect(queryByText(/Блок А/)).toBeTruthy();
+    fireEvent.click(getAllByTestId("answer-option")[0]);
+    fireEvent.click(getByTestId("next-btn"));
+    expect(queryByText(/Блок А/)).toBeNull();
   });
 
   it("взрослый тест содержит четыре блока", () => {

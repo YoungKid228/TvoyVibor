@@ -26,7 +26,7 @@ type Props = {
   onNavigate: (target: EndingTarget) => void;
 };
 
-type Stage = "intro" | "block" | "statements" | "tasksIntro" | "task" | "result";
+type Stage = "intro" | "statements" | "tasksIntro" | "task" | "result";
 
 function emptyProgress(testId: string): OrientationProgress {
   return {
@@ -45,7 +45,7 @@ function stageFromProgress(p: OrientationProgress): Stage {
   if (p.tasksDone) return "result";
   if (Object.keys(p.taskAnswers).length > 0) return "task";
   if (p.statementIndex > 0) return "statements";
-  return "block";
+  return "intro";
 }
 
 export default function OrientationTestPage({
@@ -131,7 +131,7 @@ export default function OrientationTestPage({
           {test.title}
         </SpecialText>
         <p className="mb-2 text-sm text-stone-500">{test.subtitle}</p>
-        <p className="mb-6 text-sm text-stone-500">Время: {test.duration}</p>
+        <p className="mb-4 text-sm text-stone-500">Время: {test.duration}</p>
 
         <div className="mb-6 flex flex-col gap-3">
           {test.intro.map((paragraph) => (
@@ -154,17 +154,6 @@ export default function OrientationTestPage({
           </PixelCard>
         </div>
 
-        <div className="mb-6">
-          <PixelCard bg="#ffedd5">
-            <p className="text-sm text-orange-900">
-              Тест состоит из {test.blocks.length} блоков:{" "}
-              {test.blocks.map((b) => b.title.split(". ")[0]).join(", ")}, а
-              затем — дополнительной проверки по математике (её можно
-              пропустить).
-            </p>
-          </PixelCard>
-        </div>
-
         <div className="flex items-center justify-between">
           <PixelButton
             type="button"
@@ -178,66 +167,10 @@ export default function OrientationTestPage({
             type="button"
             variant="primary"
             data-testid="next-btn"
-            onClick={() => setStage("block")}
-            className="min-h-11 px-6 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
-          >
-            Начать тест
-          </PixelButton>
-        </div>
-      </section>
-    );
-  }
-
-  /* ---------- Экран блока ---------- */
-  if (stage === "block" && block) {
-    const min = block.statements.length;
-    const max = block.statements.length * 5;
-    return (
-      <section aria-label={block.title}>
-        <div className="mb-6">
-          <ProgressBar
-            current={progress.blockIndex + 1}
-            total={test.blocks.length}
-          />
-        </div>
-        <SpecialText className="mb-1 text-2xl font-bold sm:text-3xl">
-          {block.title}
-        </SpecialText>
-        <div className="mb-6">
-          <PixelCard>
-            <p className="text-sm leading-relaxed text-stone-700">
-              {block.measures}
-            </p>
-            <p className="mt-2 text-xs text-stone-500">
-              {block.statements.length} утверждений · сумма блока от {min} до{" "}
-              {max} баллов
-            </p>
-          </PixelCard>
-        </div>
-
-        <div className="flex items-center justify-between">
-          <PixelButton
-            type="button"
-            data-testid="back-btn"
-            onClick={() => {
-              if (progress.blockIndex === 0) {
-                setStage("intro");
-                return;
-              }
-              update({ blockIndex: progress.blockIndex - 1, statementIndex: 0 });
-            }}
-            className="min-h-11 px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
-          >
-            Назад
-          </PixelButton>
-          <PixelButton
-            type="button"
-            variant="primary"
-            data-testid="next-btn"
             onClick={() => setStage("statements")}
             className="min-h-11 px-6 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
           >
-            Начать блок
+            Начать тест
           </PixelButton>
         </div>
       </section>
@@ -260,8 +193,9 @@ export default function OrientationTestPage({
           note={statement.note}
           index={statementNumber}
           total={totalStatements}
-          blockIndex={progress.blockIndex}
-          blockTotal={block.statements.length}
+          caption={
+            progress.statementIndex === 0 ? block.title.split(". ")[0] : undefined
+          }
           selected={
             (progress.answers[statement.id] as ScaleValue | undefined) ?? null
           }
@@ -276,18 +210,26 @@ export default function OrientationTestPage({
                 setStage("tasksIntro");
                 return;
               }
+              // Следующий блок начинается сразу — без отдельного экрана
               update({ blockIndex: progress.blockIndex + 1, statementIndex: 0 });
-              setStage("block");
               return;
             }
             update({ statementIndex: progress.statementIndex + 1 });
           }}
           onBack={() => {
-            if (progress.statementIndex === 0) {
-              setStage("block");
+            if (progress.statementIndex > 0) {
+              update({ statementIndex: progress.statementIndex - 1 });
               return;
             }
-            update({ statementIndex: progress.statementIndex - 1 });
+            if (progress.blockIndex > 0) {
+              const previousBlock = test.blocks[progress.blockIndex - 1];
+              update({
+                blockIndex: progress.blockIndex - 1,
+                statementIndex: previousBlock.statements.length - 1,
+              });
+              return;
+            }
+            setStage("intro");
           }}
           canGoBack
         />

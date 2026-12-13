@@ -241,8 +241,15 @@ export type ResultConfidence = {
 const ANSWERED_THRESHOLD = 0.6;
 /** Порог процента лучшей профессии: ниже — ответы ничего не различают */
 const NEUTRAL_PERCENT = 55;
-/** Минимальный отрыв лучшей профессии от второй */
-const MIN_MARGIN = 4;
+/**
+ * Минимальный отрыв лучшей профессии от второй.
+ *
+ * Чем больше утверждений в банке, тем ближе проценты разных профессий:
+ * разница сжимается примерно как 20/n. Порог масштабируется так же, иначе
+ * в большом банке осмысленный профиль всё время читался бы как «close».
+ */
+const MIN_MARGIN_BASE = 4;
+const MIN_MARGIN_REFERENCE_QUESTIONS = 20;
 /** Доля одного значения ответа, выше которой ответы считаются «прямой линией» */
 const STRAIGHTLINE_SHARE = 0.8;
 
@@ -292,7 +299,17 @@ export function getResultConfidence(
     return { determined: false, reason: "neutral", margin };
   }
 
-  if (margin < MIN_MARGIN) {
+  const minMargin =
+    totalQuestions > 0
+      ? Math.max(
+          2,
+          Math.round(
+            (MIN_MARGIN_BASE * MIN_MARGIN_REFERENCE_QUESTIONS) / totalQuestions,
+          ),
+        )
+      : MIN_MARGIN_BASE;
+
+  if (margin < minMargin) {
     return { determined: false, reason: "close", margin };
   }
 

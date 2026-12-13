@@ -7,16 +7,10 @@ async function startTest(page: import("@playwright/test").Page) {
   await page.getByTestId("continue-in-browser").click();
   await page.getByTestId("test-card").first().click();
   await page.getByTestId("next-btn").click(); // «Начать тест» на экране введения
-  await page.getByTestId("next-btn").click(); // «Начать блок»
 }
 
-/** Ответ на текущее утверждение; если открыт экран блока — сначала запускаем блок */
+/** Ответ на текущее утверждение */
 async function answerCurrentStatement(page: import("@playwright/test").Page) {
-  const option = page.getByTestId("answer-option").first();
-  if ((await option.count()) === 0) {
-    // межблочный экран: «Начать блок»
-    await page.getByTestId("next-btn").click();
-  }
   await page.getByTestId("answer-option").first().click();
   await page.getByTestId("next-btn").click();
 }
@@ -24,16 +18,12 @@ async function answerCurrentStatement(page: import("@playwright/test").Page) {
 /** Ответы «5» — высший балл, у которого есть переход на направления */
 async function answerStatementsMax(page: import("@playwright/test").Page) {
   for (let i = 0; i < SCHOOL_STATEMENTS; i++) {
-    const option = page.getByTestId("answer-option").first();
-    if ((await option.count()) === 0) {
-      await page.getByTestId("next-btn").click();
-    }
     await page.getByTestId("answer-option").last().click();
     await page.getByTestId("next-btn").click();
   }
 }
 
-test("полный проход: блоки по очереди, задачи и экран результата", async ({
+test("полный проход: вопросы подряд, задачи и экран результата", async ({
   page,
 }) => {
   await startTest(page);
@@ -95,10 +85,6 @@ test("результат содержит блоки, профиль и пере
 /** Ответы «не знаю / когда как» — третий вариант шкалы */
 async function answerStatementsNeutral(page: import("@playwright/test").Page) {
   for (let i = 0; i < SCHOOL_STATEMENTS; i++) {
-    const option = page.getByTestId("answer-option");
-    if ((await option.count()) === 0) {
-      await page.getByTestId("next-btn").click();
-    }
     await page.getByTestId("answer-option").nth(2).click();
     await page.getByTestId("next-btn").click();
   }
@@ -119,10 +105,6 @@ async function answerStatementsWith(
   values: number[],
 ) {
   for (let i = 0; i < values.length; i++) {
-    const option = page.getByTestId("answer-option");
-    if ((await option.count()) === 0) {
-      await page.getByTestId("next-btn").click();
-    }
     await page.getByTestId("answer-option").nth(values[i] - 1).click();
     await page.getByTestId("next-btn").click();
   }

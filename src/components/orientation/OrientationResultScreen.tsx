@@ -6,7 +6,6 @@ import {
 } from "../../lib/orientationScoring";
 import type {
   EndingTarget,
-  EndingTone,
   OrientationTest,
 } from "../../types/orientation";
 import PixelButton from "../PixelButton";
@@ -25,25 +24,6 @@ type Props = {
   onNavigate: (target: EndingTarget) => void;
 };
 
-const toneStyles: Record<EndingTone, { card: string; badge: string }> = {
-  success: {
-    card: "border-emerald-300 bg-emerald-50",
-    badge: "bg-emerald-600 text-white",
-  },
-  info: {
-    card: "border-sky-300 bg-sky-50",
-    badge: "bg-sky-700 text-white",
-  },
-  warning: {
-    card: "border-amber-300 bg-amber-50",
-    badge: "bg-amber-600 text-white",
-  },
-  neutral: {
-    card: "border-stone-300 bg-stone-50",
-    badge: "bg-stone-600 text-white",
-  },
-};
-
 export default function OrientationResultScreen({
   test,
   result,
@@ -53,7 +33,6 @@ export default function OrientationResultScreen({
   onNavigate,
 }: Props) {
   const { band } = result;
-  const tone = toneStyles[band.tone];
   const determined = confidence.determined;
   const hint = confidence.reason ? CONFIDENCE_HINTS[confidence.reason] : null;
   const best = scored[0];
@@ -66,13 +45,11 @@ export default function OrientationResultScreen({
         Твой результат
       </SpecialText>
       <p className="mb-6 text-sm text-stone-500">
-        Это ориентировочный профориентационный инструмент, а не диагноз и не
-        гарантия успеха. Ниже — и подходящая профессия, и результат по блокам:
-        именно он показывает, что делать дальше.
+        Ориентировочный инструмент, а не диагноз и не гарантия успеха.
       </p>
 
       {/* Профессия: одна наиболее подходящая — или честное «определить нельзя» */}
-      <div className="mb-6">
+      <div className="mb-4">
         {determined && best ? (
           <PixelCard>
             <p className="text-sm font-medium text-stone-700">
@@ -135,73 +112,49 @@ export default function OrientationResultScreen({
               </li>
             ))}
           </ul>
-        </div>
-      )}
-
-      {/* Наименее подходящая профессия */}
-      {worst && (
-        <div className="mb-6">
-          <PixelCard>
-            <p className="text-sm font-medium text-stone-700">
-              {determined
-                ? "Наименее подходит сейчас"
-                : "Менее всего совпадает с ответами"}
-            </p>
+          {worst && (
             <p
               data-testid="profession-worst"
-              className="mt-1 text-sm text-stone-600"
+              className="mt-2 text-xs text-stone-500"
             >
-              {worst.title} · {worst.percent}%
+              {determined
+                ? `Наименее подходит сейчас: ${worst.title} · ${worst.percent}%`
+                : `Менее всего совпадает с ответами: ${worst.title} · ${worst.percent}%`}
             </p>
-          </PixelCard>
+          )}
         </div>
       )}
 
-      {/* Экран окончания — свой для каждого диапазона балла */}
-      <div
-        data-testid="result-ending"
-        className={`mb-6 rounded-xl border-2 p-4 ${tone.card}`}
-      >
-        <span
-          className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${tone.badge}`}
-        >
-          {band.range}
-        </span>
-        <h2 className="mt-2 text-xl font-bold leading-snug">
-          {band.ending.headline}
-        </h2>
-        <p className="mt-2 text-sm text-stone-700">{band.ending.text}</p>
-
-        <div className="mt-4 flex flex-col gap-2">
-          {band.ending.actions.map((action, index) => (
-            <PixelButton
-              key={action.label}
-              type="button"
-              variant={index === 0 ? "primary" : "neutral"}
-              data-testid="result-action"
-              onClick={() => onNavigate(action.target)}
-              className="min-h-11 px-4 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
-            >
-              {action.label}
-            </PixelButton>
-          ))}
-        </div>
-      </div>
-
-      {/* Общий балл */}
-      <div className="mb-6">
+      {/* Итог и переходы */}
+      <div className="mb-6" data-testid="result-ending">
         <PixelCard>
-          <p className="text-sm font-medium text-stone-700">
-            {band.title}: {band.meaning}
-          </p>
-          <p className="mt-2 text-3xl font-bold tabular-nums">
+          <h2 className="text-lg font-bold leading-snug">
+            {band.ending.headline}
+          </h2>
+          <p className="mt-2 text-2xl font-bold tabular-nums">
             {result.total}
             <span className="ml-1 text-base font-normal text-stone-500">
               из {result.totalMax}
-              {test.showPercent && ` · ${result.percent}%`}
+              {test.showPercent && ` · ${result.percent}%`} · {band.range}
             </span>
           </p>
-          <p className="mt-2 text-sm text-stone-600">{band.action}</p>
+          <p className="mt-2 text-sm text-stone-600">{band.meaning}</p>
+          <p className="mt-1 text-sm text-stone-600">{band.action}</p>
+
+          <div className="mt-4 flex flex-col gap-2">
+            {band.ending.actions.map((action, index) => (
+              <PixelButton
+                key={action.label}
+                type="button"
+                variant={index === 0 ? "primary" : "neutral"}
+                data-testid="result-action"
+                onClick={() => onNavigate(action.target)}
+                className="min-h-11 px-4 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+              >
+                {action.label}
+              </PixelButton>
+            ))}
+          </div>
         </PixelCard>
       </div>
 
@@ -262,16 +215,6 @@ export default function OrientationResultScreen({
           </PixelCard>
         </div>
       )}
-
-      {/* Что делать после теста */}
-      <div className="mb-6">
-        <PixelCard bg="#ffedd5">
-          <p className="text-sm font-medium text-orange-800">
-            {test.afterTest.title}
-          </p>
-          <p className="mt-1 text-sm text-orange-900/80">{test.afterTest.text}</p>
-        </PixelCard>
-      </div>
 
       <PixelButton
         type="button"
