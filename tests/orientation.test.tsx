@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import OrientationTestPage from "../src/pages/OrientationTestPage";
 import OrientationResultScreen from "../src/components/orientation/OrientationResultScreen";
 import orientationTestsData from "../src/data/orientation-tests.json";
+import professionsData from "../src/data/professions.json";
 import {
   getResultConfidence,
   scoreOrientationTest,
@@ -16,6 +17,7 @@ const { tests } = orientationTestsData as unknown as {
 };
 const school = tests.find((t) => t.audience === "school")!;
 const adult = tests.find((t) => t.audience === "adult")!;
+const professions = professionsData as { id: string; programId: string }[];
 
 /** Ответы по всем утверждениям с заданным значением */
 function answersOf(
@@ -64,15 +66,14 @@ afterEach(() => {
 });
 
 describe("OrientationResultScreen", () => {
-  it("показывает свой экран окончания для каждого диапазона балла", () => {
-    const headlines = new Set<string>();
+  it("не показывает блок итоговой сводки", () => {
     for (const band of school.resultBands) {
       // по одному ответу в каждую полосу: берём середину диапазона
       const target = Math.floor((band.min + band.max) / 2);
       const answers = answersForTotal(school, target);
       const result = scoreOrientationTest(school, answers, null);
       expect(result.band.id).toBe(band.id);
-      const { getByTestId, getByText } = render(
+      const { queryByTestId, queryByText } = render(
         <OrientationResultScreen
           test={school}
           result={result}
@@ -82,12 +83,10 @@ describe("OrientationResultScreen", () => {
           onNavigate={() => {}}
         />,
       );
-      expect(getByTestId("result-ending")).toBeTruthy();
-      headlines.add(getByText(result.band.ending.headline).textContent!);
+      expect(queryByTestId("result-ending")).toBeNull();
+      expect(queryByText(result.band.ending.headline)).toBeNull();
       cleanup();
     }
-    // пять диапазонов — пять разных экранов окончания
-    expect(headlines.size).toBe(5);
   });
 
   it("показывает суммы по блокам и профиль по результатам блоков", () => {
@@ -108,11 +107,61 @@ describe("OrientationResultScreen", () => {
     expect(getByText("Дело нравится, умения есть.")).toBeTruthy();
   });
 
-  it("вызывает переход по кнопке экрана окончания", () => {
+  it("кнопки переходов соответствуют топ-3 профессиям результата", () => {
+    const answers = answersOf(school, 5);
+    const result = scoreOrientationTest(school, answers, null);
+    const scored = scoredFor(school, answers).scored;
+    const top = scored.slice(0, 3);
+    const { getAllByTestId } = render(
+      <OrientationResultScreen
+        test={school}
+        result={result}
+        scored={scored}
+        confidence={scoredFor(school, answers).confidence}
+        onRestart={() => {}}
+        onNavigate={() => {}}
+      />,
+    );
+    const labels = getAllByTestId("result-action").map((el) => el.textContent);
+    // по одной кнопке на каждую профессию топ-3
+    // (плюс кнопка игры, если результат неопределённый)
+    const { confidence } = scoredFor(school, answers);
+    expect(labels).toHaveLength(confidence.determined ? top.length : top.length + 1);
+    for (const profession of top) {
+      expect(labels.join(" | ")).toContain(profession.title);
+    }
+  });
+
+  it("переход по кнопке профессии ведёт на её программу", () => {
+    const answers = answersOf(school, 5);
+    const result = scoreOrientationTest(school, answers, null);
+    const scored = scoredFor(school, answers).scored;
+    const top = scored.slice(0, 3);
+    const programId = professions.find((p) => p.id === top[0].id)?.programId;
+    const onNavigate = vi.fn();
+    const { getAllByTestId } = render(
+      <OrientationResultScreen
+        test={school}
+        result={result}
+        scored={scored}
+        confidence={scoredFor(school, answers).confidence}
+        onRestart={() => {}}
+        onNavigate={onNavigate}
+      />,
+    );
+    fireEvent.click(
+      getAllByTestId("result-action").find((el) =>
+        el.textContent?.includes(top[0].title),
+      )!,
+    );
+    expect(onNavigate).toHaveBeenCalledWith({ kind: "program", programId });
+  });
+
+  it("направления подготовки — отдельная кнопка рядом с «Пройти заново»", () => {
     const answers = answersOf(school, 5);
     const result = scoreOrientationTest(school, answers, null);
     const onNavigate = vi.fn();
-    const { getAllByTestId } = render(
+    const { getByTestId } = render(
       <OrientationResultScreen
         test={school}
         result={result}
@@ -122,15 +171,10 @@ describe("OrientationResultScreen", () => {
         onNavigate={onNavigate}
       />,
     );
-    fireEvent.click(
-      getAllByTestId("result-action").find((el) =>
-        el.textContent?.includes("Банковское дело"),
-      )!,
-    );
-    expect(onNavigate).toHaveBeenCalledWith({
-      kind: "program",
-      programId: "banking",
-    });
+    expect(getByTestId("directions-btn")).toBeTruthy();
+    expect(getByTestId("restart-btn")).toBeTruthy();
+    fireEvent.click(getByTestId("directions-btn"));
+    expect(onNavigate).toHaveBeenCalledWith({ kind: "directions" });
   });
 
   it("у низкого результата есть переход в игру, а не только в направления", () => {
@@ -150,7 +194,7 @@ describe("OrientationResultScreen", () => {
     expect(labels.join(" ")).toContain("экономическую игру");
   });
 
-  it("кнопки нарастают вместе с баллом: от игры к конкретным программам", () => {
+  it("кнопки переходов не зависят от диапазона балла: это топ-3 профессий", () => {
     const labelsOf = (total: number) => {
       const answers = answersForTotal(school, total);
       const result = scoreOrientationTest(school, answers, null);
@@ -169,20 +213,14 @@ describe("OrientationResultScreen", () => {
       return labels.join(" | ");
     };
 
-    // 20–24: только игра
-    expect(labelsOf(22)).toBe("Попробовать экономическую игру");
-    // 25–44: галерея и игра
-    expect(labelsOf(34)).toContain("галерее");
-    expect(labelsOf(34)).toContain("экономическую игру");
-    // 45–59: СПО и направления
-    expect(labelsOf(52)).toContain("Экономика и бухгалтерский учёт");
-    expect(labelsOf(52)).toContain("Направления подготовки");
-    // 60–79: СПО, банковское дело и галерея
-    expect(labelsOf(70)).toContain("Банковское дело");
-    expect(labelsOf(70)).toContain("галерее");
-    // 80–100: СПО, банковское дело, бакалавриат и галерея
-    expect(labelsOf(90)).toContain("Финансы и кредит");
-    expect(labelsOf(90)).toContain("галерее");
+    // на любом балле видны профессии результата, а не кнопки диапазона
+    for (const total of [22, 34, 52, 70, 90]) {
+      const labels = labelsOf(total);
+      expect(labels).not.toContain("галерее");
+      expect(labels).not.toContain("Направления подготовки");
+    }
+    // игра появляется там, где результат неопределённый
+    expect(labelsOf(22)).toContain("экономическую игру");
   });
 });
 
@@ -274,15 +312,16 @@ describe("OrientationTestPage", () => {
     expect(getByTestId("profession-top3")).toBeTruthy();
   });
 
-  it("на первом вопросе есть тихая подпись блока, дальше её нет", () => {
+  it("на первом вопросе есть тихая подпись блока без слова «Блок», дальше её нет", () => {
     const { getAllByTestId, getByTestId, queryByText } = render(
       <OrientationTestPage test={school} onExit={() => {}} onNavigate={() => {}} />,
     );
     fireEvent.click(getByTestId("next-btn"));
-    expect(queryByText(/Блок А/)).toBeTruthy();
+    expect(queryByText(/Блок/)).toBeNull();
+    expect(queryByText(/Интерес к делу/)).toBeTruthy();
     fireEvent.click(getAllByTestId("answer-option")[0]);
     fireEvent.click(getByTestId("next-btn"));
-    expect(queryByText(/Блок А/)).toBeNull();
+    expect(queryByText(/Интерес к делу/)).toBeNull();
   });
 
   it("взрослый тест содержит четыре блока", () => {

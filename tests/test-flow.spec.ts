@@ -60,7 +60,7 @@ test("полный проход: вопросы подряд, задачи и э
   await expect(page.getByTestId("result-screen")).toBeVisible();
 });
 
-test("результат содержит блоки, профиль и переходы на направления", async ({
+test("результат содержит блоки, профиль и переходы по топ-3 профессиям", async ({
   page,
 }) => {
   await startTest(page);
@@ -70,15 +70,33 @@ test("результат содержит блоки, профиль и пере
   await expect(page.getByTestId("result-screen")).toContainText(
     "Результат по блокам",
   );
-  await expect(page.getByTestId("result-ending")).toBeVisible();
+  // блок итоговой сводки убран
+  await expect(page.getByTestId("result-ending")).toHaveCount(0);
+  await expect(page.getByTestId("result-actions")).toBeVisible();
 
-  // переход на конкретную программу с экрана окончания
-  await page
-    .getByTestId("result-action")
-    .filter({ hasText: "Экономика и бухгалтерский учёт" })
-    .click();
+  // переходы соответствуют профессиям результата: кнопка ведёт на программу
+  const action = page.getByTestId("result-action").first();
+  await expect(action).toContainText("Программа:");
+  await action.click();
   await expect(
-    page.getByRole("heading", { name: /Экономика и бухгалтерский учёт/ }),
+    page.getByRole("button", { name: "← К направлениям подготовки" }),
+  ).toBeVisible();
+});
+
+test("направления подготовки — отдельная кнопка рядом с «Пройти заново»", async ({
+  page,
+}) => {
+  await startTest(page);
+  await answerStatementsMax(page);
+  await page.getByTestId("skip-tasks-btn").click();
+
+  const directions = page.getByTestId("directions-btn");
+  const restart = page.getByTestId("restart-btn");
+  await expect(directions).toBeVisible();
+  await expect(restart).toBeVisible();
+  await directions.click();
+  await expect(
+    page.getByRole("heading", { name: /Направления подготовки/i }),
   ).toBeVisible();
 });
 

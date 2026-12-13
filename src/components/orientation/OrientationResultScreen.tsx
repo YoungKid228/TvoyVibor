@@ -4,6 +4,8 @@ import {
   type ResultConfidence,
   type ScoredProfession,
 } from "../../lib/orientationScoring";
+import professionsData from "../../data/professions.json";
+import programsData from "../../data/programs.json";
 import type {
   EndingTarget,
   OrientationTest,
@@ -11,6 +13,22 @@ import type {
 import PixelButton from "../PixelButton";
 import PixelCard from "../PixelCard";
 import SpecialText from "../SpecialText";
+
+/** Профессия → программа, по которой её готовят */
+const PROFESSION_PROGRAM = new Map(
+  (professionsData as { id: string; programId: string }[]).map((p) => [
+    p.id,
+    p.programId,
+  ]),
+);
+
+/** id программы → её название и уровень */
+const PROGRAM_TITLE = new Map(
+  (programsData as { id: string; title: string; level: string }[]).map((p) => [
+    p.id,
+    `${p.title} · ${p.level}`,
+  ]),
+);
 
 type Props = {
   test: OrientationTest;
@@ -32,12 +50,17 @@ export default function OrientationResultScreen({
   onRestart,
   onNavigate,
 }: Props) {
-  const { band } = result;
   const determined = confidence.determined;
   const hint = confidence.reason ? CONFIDENCE_HINTS[confidence.reason] : null;
   const best = scored[0];
   const top = scored.slice(0, 3);
   const worst = scored[scored.length - 1];
+  /**
+   * Игру предлагаем, когда ответы ничего не различают: она помогает
+   * почувствовать профессию на практике. Решение — по результату
+   * теста, а не по одному диапазону баллов.
+   */
+  const showGame = !determined;
 
   return (
     <section data-testid="result-screen" aria-label="Результат теста">
@@ -91,26 +114,51 @@ export default function OrientationResultScreen({
         )}
       </div>
 
-      {/* Топ-3 профессий — виден в обоих режимах */}
+      {/* Топ-3 профессий по ответам — сразу переходы по каждой из них */}
       {top.length > 0 && (
-        <div className="mb-6">
+        <div className="mb-6" data-testid="result-actions">
           <h3 className="mb-2 text-base font-medium text-stone-700">
             Топ-3 профессий по ответам
           </h3>
           <ul data-testid="profession-top3" className="flex flex-col gap-2">
-            {top.map((profession, index) => (
-              <li
-                key={profession.id}
-                className="flex items-baseline justify-between gap-3 rounded-lg border border-stone-200 bg-white p-3"
-              >
-                <span className="text-sm font-medium">
-                  {index + 1}. {profession.title}
-                </span>
-                <span className="text-sm tabular-nums text-stone-600">
-                  {profession.percent}%
-                </span>
-              </li>
-            ))}
+            {top.map((profession, index) => {
+              const programId = PROFESSION_PROGRAM.get(profession.id);
+              const programTitle = programId
+                ? PROGRAM_TITLE.get(programId)
+                : undefined;
+              return (
+                <li key={profession.id}>
+                  <PixelButton
+                    type="button"
+                    variant={index === 0 ? "primary" : "neutral"}
+                    data-testid="result-action"
+                    onClick={() =>
+                      programId
+                        ? onNavigate({ kind: "program", programId })
+                        : onNavigate({
+                            kind: "profession",
+                            professionId: profession.id,
+                          })
+                    }
+                    className="w-full min-h-11 px-4 text-left font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+                  >
+                    <span className="flex w-full items-baseline justify-between gap-3">
+                      <span>
+                        {index + 1}. {profession.title}
+                      </span>
+                      <span className="text-sm tabular-nums opacity-80">
+                        {profession.percent}%
+                      </span>
+                    </span>
+                    {programTitle && (
+                      <span className="mt-0.5 block text-xs font-normal opacity-80">
+                        Программа: {programTitle}
+                      </span>
+                    )}
+                  </PixelButton>
+                </li>
+              );
+            })}
           </ul>
           {worst && (
             <p
@@ -122,41 +170,20 @@ export default function OrientationResultScreen({
                 : `Менее всего совпадает с ответами: ${worst.title} · ${worst.percent}%`}
             </p>
           )}
+          {/* Игра — запасной шаг, когда ответы ничего не различают */}
+          {showGame && (
+            <PixelButton
+              type="button"
+              variant="neutral"
+              data-testid="result-action"
+              onClick={() => onNavigate({ kind: "game" })}
+              className="mt-2 w-full min-h-11 px-4 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+            >
+              Попробовать экономическую игру
+            </PixelButton>
+          )}
         </div>
       )}
-
-      {/* Итог и переходы */}
-      <div className="mb-6" data-testid="result-ending">
-        <PixelCard>
-          <h2 className="text-lg font-bold leading-snug">
-            {band.ending.headline}
-          </h2>
-          <p className="mt-2 text-2xl font-bold tabular-nums">
-            {result.total}
-            <span className="ml-1 text-base font-normal text-stone-500">
-              из {result.totalMax}
-              {test.showPercent && ` · ${result.percent}%`} · {band.range}
-            </span>
-          </p>
-          <p className="mt-2 text-sm text-stone-600">{band.meaning}</p>
-          <p className="mt-1 text-sm text-stone-600">{band.action}</p>
-
-          <div className="mt-4 flex flex-col gap-2">
-            {band.ending.actions.map((action, index) => (
-              <PixelButton
-                key={action.label}
-                type="button"
-                variant={index === 0 ? "primary" : "neutral"}
-                data-testid="result-action"
-                onClick={() => onNavigate(action.target)}
-                className="min-h-11 px-4 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
-              >
-                {action.label}
-              </PixelButton>
-            ))}
-          </div>
-        </PixelCard>
-      </div>
 
       {/* Результат по блокам */}
       <h3 className="mb-2 text-base font-medium text-stone-700">
@@ -216,15 +243,26 @@ export default function OrientationResultScreen({
         </div>
       )}
 
-      <PixelButton
-        type="button"
-        variant="primary"
-        data-testid="restart-btn"
-        onClick={onRestart}
-        className="block min-h-11 px-6 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
-      >
-        Пройти заново
-      </PixelButton>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <PixelButton
+          type="button"
+          variant="neutral"
+          data-testid="directions-btn"
+          onClick={() => onNavigate({ kind: "directions" })}
+          className="min-h-11 px-6 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+        >
+          Направления подготовки
+        </PixelButton>
+        <PixelButton
+          type="button"
+          variant="primary"
+          data-testid="restart-btn"
+          onClick={onRestart}
+          className="min-h-11 px-6 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+        >
+          Пройти заново
+        </PixelButton>
+      </div>
     </section>
   );
 }

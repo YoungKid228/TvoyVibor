@@ -194,7 +194,9 @@ export default function OrientationTestPage({
           index={statementNumber}
           total={totalStatements}
           caption={
-            progress.statementIndex === 0 ? block.title.split(". ")[0] : undefined
+            progress.statementIndex === 0
+              ? block.title.replace(/^Блок\s+[^.]+\.\s*/, "")
+              : undefined
           }
           selected={
             (progress.answers[statement.id] as ScaleValue | undefined) ?? null
