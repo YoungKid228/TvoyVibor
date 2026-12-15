@@ -65,8 +65,8 @@ export default defineConfig({
         scope: process.env.BASE_PATH ?? "/",
         display: "standalone",
         lang: "ru",
-        background_color: "#000000",
-        theme_color: "#ff8c1c",
+        background_color: "#fff7ed",
+        theme_color: "#c2410c",
         icons: [
           {
             src: `${process.env.BASE_PATH ?? "/"}icons/icon-192.png`,
