@@ -12,6 +12,26 @@ type Props = {
   onOpenProfession: (professionId: string) => void;
 };
 
+/**
+ * Порядок показа: сначала профессии программ, не связанных со СПО
+ * («Экономика» — бакалавриат, магистратура), и только потом — СПО.
+ * Внутри группы порядок программ и профессий сохраняется исходным.
+ */
+function orderProfessions(professions: Profession[], programs: Program[]) {
+  const isSpo = new Set(
+    programs.filter((p) => p.level === "СПО").map((p) => p.id),
+  );
+  const programOrder: string[] = [];
+  for (const profession of professions) {
+    if (!programOrder.includes(profession.programId)) {
+      programOrder.push(profession.programId);
+    }
+  }
+  const rank = (programId: string) =>
+    (isSpo.has(programId) ? 1 : 0) * 1000 + programOrder.indexOf(programId);
+  return [...professions].sort((a, b) => rank(a.programId) - rank(b.programId));
+}
+
 export default function GalleryPage({
   professions,
   programs,
@@ -25,9 +45,14 @@ export default function GalleryPage({
     [programs],
   );
 
+  const ordered = useMemo(
+    () => orderProfessions(professions, programs),
+    [professions, programs],
+  );
+
   const filtered = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
-    return professions.filter((p) => {
+    return ordered.filter((p) => {
       if (programId !== "all" && p.programId !== programId) return false;
       if (
         normalizedQuery &&
@@ -37,7 +62,7 @@ export default function GalleryPage({
       }
       return true;
     });
-  }, [professions, query, programId]);
+  }, [ordered, query, programId]);
 
   return (
     <section aria-label="Галерея профессий">
@@ -50,7 +75,7 @@ export default function GalleryPage({
       </p>
 
       <ProfessionCarousel
-        professions={professions}
+        professions={ordered}
         programs={programs}
         onOpenProfession={onOpenProfession}
       />
