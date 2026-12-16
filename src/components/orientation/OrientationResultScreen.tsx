@@ -251,7 +251,7 @@ export default function OrientationResultScreen({
           onClick={() => onNavigate({ kind: "directions" })}
           className="min-h-11 px-6 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
         >
-          Направления подготовки
+          Направления подготовки/ специальности
         </PixelButton>
         <PixelButton
           type="button"

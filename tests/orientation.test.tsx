@@ -217,7 +217,7 @@ describe("OrientationResultScreen", () => {
     for (const total of [22, 34, 52, 70, 90]) {
       const labels = labelsOf(total);
       expect(labels).not.toContain("галерее");
-      expect(labels).not.toContain("Направления подготовки");
+      expect(labels).not.toContain("Направления подготовки/ специальности");
     }
     // игра появляется там, где результат неопределённый
     expect(labelsOf(22)).toContain("экономическую игру");

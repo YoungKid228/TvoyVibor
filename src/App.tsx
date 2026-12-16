@@ -46,7 +46,7 @@ type View =
 const navItems: { key: View["name"]; label: string; activeFor: string[] }[] = [
   { key: "home", label: "Тесты", activeFor: ["home", "test"] },
   { key: "gallery", label: "Галерея профессий", activeFor: ["gallery", "profession"] },
-  { key: "directions", label: "Направления", activeFor: ["directions", "program"] },
+  { key: "directions", label: "Направления подготовки/ специальности", activeFor: ["directions", "program"] },
   { key: "club", label: "Клуб", activeFor: ["club"] },
   { key: "game", label: "Игра", activeFor: ["game"] },
 ];

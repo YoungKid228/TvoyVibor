@@ -54,7 +54,7 @@ test("directions: programs, master profiles and related professions", async ({
 
   await page
     .getByRole("navigation")
-    .getByRole("button", { name: "Направления" })
+    .getByRole("button", { name: "Направления подготовки/ специальности" })
     .click();
   const programCards = page.getByTestId("program-card");
   // 3 программы с одним профилем + 1 блок магистратуры с переключением
@@ -85,7 +85,7 @@ test("directions: programs, master profiles and related professions", async ({
   ).toBeVisible();
   await page
     .getByRole("navigation")
-    .getByRole("button", { name: "Направления" })
+    .getByRole("button", { name: "Направления подготовки/ специальности" })
     .click();
 
   // магистратура: один блок с переключением профилей

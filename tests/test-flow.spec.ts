@@ -79,7 +79,7 @@ test("результат содержит блоки, профиль и пере
   await expect(action).toContainText("Программа:");
   await action.click();
   await expect(
-    page.getByRole("button", { name: "← К направлениям подготовки" }),
+    page.getByRole("button", { name: "← К направлениям подготовки/ специальности" }),
   ).toBeVisible();
 });
 
@@ -96,7 +96,7 @@ test("направления подготовки — отдельная кно�
   await expect(restart).toBeVisible();
   await directions.click();
   await expect(
-    page.getByRole("heading", { name: /Направления подготовки/i }),
+    page.getByRole("heading", { name: /Направления подготовки\/ специальности/i }),
   ).toBeVisible();
 });
 

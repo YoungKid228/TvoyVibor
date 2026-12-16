@@ -66,9 +66,9 @@ export default function DirectionsPage({
   }, [professions]);
 
   return (
-    <section aria-label="Направления подготовки">
+    <section aria-label="Направления подготовки/ специальности">
       <SpecialText className="mb-1 text-2xl font-bold sm:text-3xl">
-        Направления подготовки
+        Направления подготовки/ специальности
       </SpecialText>
       <p className="mb-6 text-sm text-stone-500">
         Программы направления «Экономика» в ПГУ им. Шолом-Алейхема.

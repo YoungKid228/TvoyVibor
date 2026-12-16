@@ -356,7 +356,7 @@ export default function ProgramPage({
         className="min-h-11 px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
         style={{ marginBottom: 24 }}
       >
-        ← К направлениям подготовки
+        ← К направлениям подготовки/ специальности
       </PixelButton>
 
       <h2 className="mb-1 text-xl font-semibold">
