@@ -18,11 +18,7 @@ type Props = {
 
 import PixelButton from "../components/PixelButton";
 import PixelCard from "../components/PixelCard";
-import {
-  profileDuration,
-  profileForm,
-  profileSummary,
-} from "../lib/profileCards";
+import { profileSummary } from "../lib/profileCards";
 
 const pendingNote =
   "Раздел готовится — информация будет добавлена с официальной страницы программы.";
@@ -121,37 +117,48 @@ function stripScores(text: string): string {
 function AdmissionOptions({
   program,
   options,
+  notes,
 }: {
   program: Program;
   options: ProgramOption[];
+  notes: string[] | null;
 }) {
   return (
-    <ul className="flex flex-col gap-3" data-testid="admission-options">
-      {options.map((option, i) => {
-        return (
-          <li
-            key={`${option.form}-${option.base ?? i}`}
-            className="border-2 border-stone-200 bg-stone-50/60 p-2"
-          >
-            <p className="text-sm font-medium text-stone-800">
-              {option.form}
-              {option.base ? ` · ${option.base.toLowerCase()}` : ""}
-            </p>
-            <ul className="mt-1 flex flex-col gap-0.5 text-sm text-stone-600">
-              {option.duration && <li>Срок обучения: {option.duration}</li>}
-              {option.profiles && option.profiles.length > 0 && (
-                <li>
-                  Направления:{" "}
-                  {option.profiles
-                    .filter((p) => !isProfileRedundant(program, p))
-                    .join(", ") || option.profiles.join(", ")}
-                </li>
-              )}
-            </ul>
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      <ul className="flex flex-col gap-3" data-testid="admission-options">
+        {options.map((option, i) => {
+          return (
+            <li
+              key={`${option.form}-${option.base ?? i}`}
+              className="border-2 border-stone-200 bg-stone-50/60 p-2"
+            >
+              <p className="text-sm font-medium text-stone-800">
+                {option.form}
+                {option.base ? ` · ${option.base.toLowerCase()}` : ""}
+              </p>
+              <ul className="mt-1 flex flex-col gap-0.5 text-sm text-stone-600">
+                {option.duration && <li>Срок обучения: {option.duration}</li>}
+                {option.profiles && option.profiles.length > 0 && (
+                  <li>
+                    Направления:{" "}
+                    {option.profiles
+                      .filter((p) => !isProfileRedundant(program, p))
+                      .join(", ") || option.profiles.join(", ")}
+                  </li>
+                )}
+              </ul>
+            </li>
+          );
+        })}
+      </ul>
+      {notes && notes.length > 0 && (
+        <ul className="mt-3 flex flex-col gap-1 text-sm text-stone-600">
+          {notes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 
@@ -162,51 +169,20 @@ function isProfileRedundant(program: Program, profile: string): boolean {
   return normalize(program.title) === normalize(profile);
 }
 
-function ProgramFacts({
-  program,
-  profile,
-}: {
-  program: Program;
-  profile?: ProgramProfile;
-}) {
-  /* Если выбрана направленность, показываем только её форму обучения */
-  const forms =
-    profile?.forms && profile.forms.length > 0 ? profile.forms : program.forms;
-  const rows = forms.map((form) => ({
-    form,
-    duration:
-      program.durationByForm?.[form] ??
-      (program.forms.length === 1 ? program.duration : null),
-  }));
+/**
+ * Язык обучения — единственная строка фактов о программе:
+ * формы и сроки уже перечислены в блоке «Варианты поступления».
+ */
+function ProgramFacts({ program }: { program: Program }) {
+  if (!program.language) return null;
   return (
     <ul className="mb-4 mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-stone-600">
-      {rows.length > 1 || profile ? (
-        rows.map((r) => (
-          <li key={r.form}>
-            {r.form}: {r.duration ?? "срок уточняется"}
-          </li>
-        ))
-      ) : (
-        <>
-          {rows[0]?.duration && <li>Срок обучения: {rows[0].duration}</li>}
-          {rows[0]?.form && <li>Форма: {rows[0].form}</li>}
-        </>
-      )}
-      {program.language && <li>Язык обучения: {program.language}</li>}
-      {program.baseEducation && <li>{program.baseEducation}</li>}
+      <li>Язык обучения: {program.language}</li>
     </ul>
   );
 }
 
-function ProfileSection({
-  program,
-  profile,
-}: {
-  program: Program;
-  profile: ProgramProfile;
-}) {
-  const form = profileForm(profile);
-  const duration = profileDuration(program, profile);
+function ProfileSection({ profile }: { profile: ProgramProfile }) {
   const hasContent =
     profile.description ||
     profile.highlights ||
@@ -222,30 +198,12 @@ function ProfileSection({
       <h3 className="text-base font-semibold text-stone-800" data-testid="profile-name">
         {profile.name}
       </h3>
-      {profile.exams && (
-        <ul className="mt-2 list-inside list-disc text-sm text-stone-600">
-          {profile.exams.map((exam) => (
-            <li key={exam}>Вступительное испытание: {stripScores(exam)}</li>
-          ))}
-        </ul>
-      )}
-      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-stone-500">
-        {form && <span>Форма обучения: {form.toLowerCase()}</span>}
-        {duration && <span>Срок обучения: {duration}</span>}
-      </div>
-
       {!hasContent && (
         <p className="mt-2 text-sm italic text-stone-400" data-testid="pending-section">
           {pendingNote}
         </p>
       )}
 
-      {profile.description && (
-        <div className="mt-3">
-          <h4 className="mb-1 text-sm font-medium text-stone-700">О программе</h4>
-          <Paragraphs items={profile.description} />
-        </div>
-      )}
       {profile.highlights && (
         <ul className="mt-3 flex flex-col gap-1 text-sm text-stone-600">
           {profile.highlights.map((h) => (
@@ -343,6 +301,14 @@ export default function ProgramPage({
     .map((group) => ({
       group: group.group,
       items: group.items
+        /* Фраза о пороге без самого балла бессмысленна — убираем целиком */
+        .filter(
+          (item) =>
+            !(
+              /не менее|порог|минимальн|максимальн/i.test(item) &&
+              /балл/i.test(item)
+            ),
+        )
         .map(stripScores)
         .filter((item) => item.length > 0 && !/балл/i.test(item)),
     }))
@@ -377,8 +343,6 @@ export default function ProgramPage({
             <ul className="flex flex-col gap-2">
               {program.profileDetails.map((p) => {
                 const active = p.name === selectedProfile?.name;
-                const form = profileForm(p);
-                const duration = profileDuration(program, p);
                 const summary = profileSummary(p);
                 return (
                   <li key={p.name}>
@@ -400,13 +364,6 @@ export default function ProgramPage({
                       >
                         {p.name}
                       </span>
-                      <span className="mt-0.5 block text-xs text-stone-500">
-                        {form && (
-                          <span>Форма обучения: {form.toLowerCase()}</span>
-                        )}
-                        {form && duration && <span> · </span>}
-                        {duration && <span>Срок обучения: {duration}</span>}
-                      </span>
                       {summary && (
                         <span className="mt-1 line-clamp-2 block text-xs text-stone-600">
                           {summary}
@@ -419,7 +376,8 @@ export default function ProgramPage({
             </ul>
             <p className="mt-3 text-xs text-stone-500">
               Выберите направленность — ниже появится её описание, дисциплины и
-              компетенции.
+              компетенции. Формы и сроки обучения указаны в блоке с вариантами
+              поступления.
             </p>
           </PixelCard>
         </div>
@@ -430,7 +388,7 @@ export default function ProgramPage({
           {program.department && ` · ${program.department}`}
         </p>
       )}
-      <ProgramFacts program={program} profile={selectedProfile} />
+      <ProgramFacts program={program} />
 
       <div className="flex flex-col gap-6">
         {!isMultiProfile &&
@@ -447,7 +405,11 @@ export default function ProgramPage({
 
         {program.admissionOptions && program.admissionOptions.length > 0 && (
           <Card title="Варианты поступления">
-            <AdmissionOptions program={program} options={program.admissionOptions} />
+            <AdmissionOptions
+              program={program}
+              options={program.admissionOptions}
+              notes={program.admissionNotes}
+            />
           </Card>
         )}
 
@@ -475,14 +437,6 @@ export default function ProgramPage({
               </ul>
             )}
           </Card>
-        )}
-
-        {program.description ? (
-          <Card title="О программе">
-            <Paragraphs items={program.description} />
-          </Card>
-        ) : (
-          program.pending.includes("Описание") && <PendingSection title="Описание" />
         )}
 
         {program.outcomes && (
@@ -547,7 +501,7 @@ export default function ProgramPage({
                 : "Направленности программы"}
             </h3>
             {shownProfiles.map((profile) => (
-              <ProfileSection key={profile.name} program={program} profile={profile} />
+              <ProfileSection key={profile.name} profile={profile} />
             ))}
           </div>
         )}

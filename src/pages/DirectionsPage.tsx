@@ -3,8 +3,6 @@ import type { Program, Profession } from "../types/test";
 import PixelCard from "../components/PixelCard";
 import SpecialText from "../components/SpecialText";
 import {
-  profileDuration,
-  profileForm,
   profileSummary,
   programSummary,
 } from "../lib/profileCards";
@@ -105,10 +103,6 @@ export default function DirectionsPage({
                       const profile = program.profileDetails.find(
                         (p) => p.name === profileName,
                       );
-                      const form = profile ? profileForm(profile) : null;
-                      const duration = profile
-                        ? profileDuration(program, profile)
-                        : null;
                       const summary = profile
                         ? profileSummary(profile)
                         : null;
@@ -136,15 +130,6 @@ export default function DirectionsPage({
                             }`}
                           >
                             {profileName}
-                          </span>
-                          <span className="mt-0.5 block text-xs text-stone-500">
-                            {form && (
-                              <span>Форма обучения: {form.toLowerCase()}</span>
-                            )}
-                            {form && duration && <span> · </span>}
-                            {duration && (
-                              <span>Срок обучения: {duration}</span>
-                            )}
                           </span>
                           {summary && (
                             <span className="mt-1 line-clamp-2 block text-xs text-stone-600">

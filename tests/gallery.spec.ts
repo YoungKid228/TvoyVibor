@@ -60,6 +60,12 @@ test("directions: programs, master profiles and related professions", async ({
   // 3 программы с одним профилем + 1 блок магистратуры с переключением
   await expect(programCards).toHaveCount(4);
 
+  // сначала высшее образование, потом СПО
+  await expect(programCards.first()).toContainText("38.03.01");
+  await expect(programCards.nth(1)).toContainText("38.04.01");
+  await expect(programCards.nth(2)).toContainText("38.02.07");
+  await expect(programCards.nth(3)).toContainText("38.02.01");
+
   // в карточках направлений нет мест, стоимости и проходных баллов
   await expect(page.getByText(/бюджетных мест/i)).toHaveCount(0);
   await expect(page.getByText(/платных мест/i)).toHaveCount(0);
@@ -67,13 +73,16 @@ test("directions: programs, master profiles and related professions", async ({
   await expect(page.getByText(/проходной балл/i)).toHaveCount(0);
 
   // карточка направления (Банковское дело): факты со страницы ПГУ + данные из ООП и учебного плана
-  await programCards.first().click();
-  await expect(page.getByText("Очная: 1 год 10 месяцев")).toBeVisible();
-  await expect(page.getByText("Заочная: 3 года 10 месяцев")).toBeVisible();
-  await expect(page.getByText("О программе")).toBeVisible();
+  await programCards.filter({ hasText: "Банковское дело" }).first().click();
+  await expect(page.getByText("Варианты поступления")).toBeVisible();
+  await expect(page.getByText("Срок обучения: 1 год 10 месяцев")).toBeVisible();
+  await expect(page.getByText("Срок обучения: 3 года 10 месяцев")).toBeVisible();
+  // СПО: поступление без ЕГЭ
+  await expect(page.getByText("Поступление без ЕГЭ.")).toBeVisible();
+  // блок «О программе» убран — программа описана на сайте ПГУ
+  await expect(page.getByText("О программе")).toHaveCount(0);
   await expect(page.getByText("Что я буду изучать?")).toBeVisible();
   await expect(page.getByText("Карьерные перспективы")).toBeVisible();
-  await expect(page.getByText("демонстрационным экзаменом")).toBeVisible();
   await expect(page.getByTestId("pending-section")).toHaveCount(0);
   const related = page.getByTestId("related-profession-link");
   expect(await related.count()).toBeGreaterThan(0);
@@ -105,15 +114,21 @@ test("directions: programs, master profiles and related professions", async ({
   await expect(
     page.getByTestId("profile-name").filter({ hasText: "Электронная коммерция" }),
   ).toBeVisible();
-  await expect(page.getByText("70 % курсов ведут эксперты рынка", { exact: false })).toBeVisible();
-  // выбрана очная направленность — показывается только её форма и срок
-  await expect(page.getByText("Очная: 2 года", { exact: true })).toBeVisible();
   await expect(
-    page.getByText("Заочная: 2 года 6 месяцев", { exact: true }),
-  ).toHaveCount(0);
-  // ЭБиУР — только заочно, остальные направленности — очно
-  // (в переключателе направленностей и в карточке выбранной направленности)
-  await expect(page.getByText("Форма обучения: заочная", { exact: true })).toHaveCount(1);
+    page.getByText("Никаких скучных экзаменов! Вместо них ты создашь свое digital-портфолио."),
+  ).toBeVisible();
+  // форма и срок — в вариантах поступления, а не отдельной строкой
+  await expect(
+    page.getByRole("heading", { name: "Варианты поступления" }),
+  ).toBeVisible();
+  await expect(page.getByText("Срок обучения: 2 года", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Направления: Электронная коммерция, Аналитическая экономика"),
+  ).toBeVisible();
+  // ЭБиУР — только заочно: это видно в вариантах поступления
+  await expect(
+    page.getByText("Направления: Экономическая безопасность, анализ и управление рисками"),
+  ).toBeVisible();
 
   // переключение направленности магистратуры
   await page
@@ -124,15 +139,15 @@ test("directions: programs, master profiles and related professions", async ({
     page.getByTestId("profile-name").filter({ hasText: "Аналитическая экономика" }),
   ).toBeVisible();
 
-  // заочная направленность — только её форма и срок
+  // заочная направленность — тоже без отдельной строки формы и срока
   await page
     .getByTestId("profile-switch")
     .filter({ hasText: "Экономическая безопасность" })
     .click();
   await expect(
-    page.getByText("Заочная: 2 года 6 месяцев", { exact: true }),
+    page.getByTestId("profile-name").filter({ hasText: "Экономическая безопасность" }),
   ).toBeVisible();
-  await expect(page.getByText("Очная: 2 года", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Форма обучения: заочная", { exact: true })).toHaveCount(0);
 
   // официальный источник программы
   await expect(

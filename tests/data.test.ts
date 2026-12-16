@@ -266,6 +266,27 @@ describe("programs", () => {
     expect(byId.get("masters")?.code).toBe("38.04.01");
   });
 
+  it("показывает сначала высшее образование, потом СПО", () => {
+    expect(programs.map((p) => p.level)).toEqual([
+      "Бакалавриат",
+      "Магистратура",
+      "СПО",
+      "СПО",
+    ]);
+  });
+
+  it("объясняет поступление без ЕГЭ и ускоренную программу", () => {
+    const byId = new Map(programs.map((p) => [p.id, p]));
+    expect(byId.get("banking")?.admissionNotes).toContain("Поступление без ЕГЭ.");
+    expect(byId.get("econ_accounting")?.admissionNotes).toContain(
+      "Поступление без ЕГЭ.",
+    );
+    const bachelorNotes = byId.get("finance_credit")?.admissionNotes ?? [];
+    expect(bachelorNotes.join(" ")).toContain("без ЕГЭ");
+    expect(bachelorNotes.join(" ")).toContain("ускоренной программе");
+    expect(bachelorNotes.join(" ")).toContain("3 года");
+  });
+
   it("declares the three master's profiles", () => {
     const masters = programs.find((p) => p.id === "masters")!;
     expect(masters.profiles).toHaveLength(3);
@@ -413,10 +434,8 @@ describe("programs", () => {
       for (const option of program.admissionOptions!) {
         expect(option.form, program.id).toBeTruthy();
         expect(option.duration, program.id).toBeTruthy();
-        expect(
-          option.budgetPlaces !== null || option.paidPlaces !== null,
-          `${program.id}: ${option.form}`,
-        ).toBe(true);
+        // Места и стоимость в приложении не показываются, поэтому для
+        // новых вариантов поступления они могут быть не заполнены.
       }
     }
   });
@@ -425,20 +444,26 @@ describe("programs", () => {
     const byId = new Map(programs.map((p) => [p.id, p]));
 
     const banking = byId.get("banking")!.admissionOptions!;
-    expect(banking).toHaveLength(3);
+    expect(banking).toHaveLength(4);
     expect(banking[0]).toMatchObject({
       form: "Очная",
       base: "На базе 11 классов",
       duration: "1 год 10 месяцев",
       paidPlaces: 30,
     });
+    // очная на базе 9 классов — 2 года 10 месяцев
     expect(banking[1]).toMatchObject({
+      form: "Очная",
+      base: "На базе 9 классов",
+      duration: "2 года 10 месяцев",
+    });
+    expect(banking[2]).toMatchObject({
       form: "Заочная",
       base: "На базе 9 классов",
       duration: "3 года 10 месяцев",
       paidPlaces: 30,
     });
-    expect(banking[2]).toMatchObject({
+    expect(banking[3]).toMatchObject({
       form: "Заочная",
       base: "На базе 11 классов",
       duration: "2 года 10 месяцев",
@@ -447,7 +472,7 @@ describe("programs", () => {
 
     const ea = byId.get("econ_accounting")!;
     expect(ea.forms).toEqual(["Очная", "Заочная"]);
-    expect(ea.admissionOptions).toHaveLength(3);
+    expect(ea.admissionOptions).toHaveLength(4);
     expect(ea.admissionOptions![0]).toMatchObject({
       form: "Очная",
       base: "На базе 11 классов",
@@ -466,13 +491,19 @@ describe("programs", () => {
       duration: "2 года 10 месяцев",
       paidPlaces: 20,
     });
+    // заочная на базе 9 классов — 3 года 10 месяцев
+    expect(ea.admissionOptions![3]).toMatchObject({
+      form: "Заочная",
+      base: "На базе 9 классов",
+      duration: "3 года 10 месяцев",
+    });
   });
 
   it("keeps bachelor and master places, costs and exams", () => {
     const byId = new Map(programs.map((p) => [p.id, p]));
 
     const bachelor = byId.get("finance_credit")!.admissionOptions!;
-    expect(bachelor).toHaveLength(2);
+    expect(bachelor).toHaveLength(3);
     expect(bachelor[0]).toMatchObject({
       form: "Очная",
       duration: "4 года",
@@ -480,7 +511,13 @@ describe("programs", () => {
       paidPlaces: 3,
       costPerYear: "173 500 руб./год",
     });
+    // очно-заочная — как очная, 4 года
     expect(bachelor[1]).toMatchObject({
+      form: "Очно-заочная",
+      duration: "4 года",
+      profiles: ["Финансы и кредит"],
+    });
+    expect(bachelor[2]).toMatchObject({
       form: "Заочная",
       duration: "4 года 6 месяцев",
       paidPlaces: 15,

@@ -124,6 +124,8 @@ export type Program = {
   admission: ProgramGroup[] | null;
   /** Варианты поступления: форма, база, срок, места и стоимость */
   admissionOptions: ProgramOption[] | null;
+  /** Примечания под вариантами поступления: поступление без ЕГЭ, ускоренная программа */
+  admissionNotes: string[] | null;
   description: string[] | null;
   outcomes: string | null;
   howItWorks: string[] | null;
