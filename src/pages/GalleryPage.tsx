@@ -13,8 +13,14 @@ type Props = {
 };
 
 /**
- * Порядок показа: сначала профессии программ, не связанных со СПО
- * («Экономика» — бакалавриат, магистратура), и только потом — СПО.
+ * Профессии, которые показываются первыми, в этом порядке.
+ */
+const PINNED_FIRST = ["economist", "economic_security", "business_analyst"];
+
+/**
+ * Порядок показа: сперва закреплённые профессии (Экономист, Специалист по
+ * экономической безопасности, Бизнес-аналитик), затем программы, не связанные
+ * со СПО («Экономика» — бакалавриат, магистратура), и только потом — СПО.
  * Внутри группы порядок программ и профессий сохраняется исходным.
  */
 function orderProfessions(professions: Profession[], programs: Program[]) {
@@ -29,7 +35,14 @@ function orderProfessions(professions: Profession[], programs: Program[]) {
   }
   const rank = (programId: string) =>
     (isSpo.has(programId) ? 1 : 0) * 1000 + programOrder.indexOf(programId);
-  return [...professions].sort((a, b) => rank(a.programId) - rank(b.programId));
+  const pinnedRank = (id: string) => {
+    const index = PINNED_FIRST.indexOf(id);
+    return index === -1 ? PINNED_FIRST.length : index;
+  };
+  return [...professions].sort(
+    (a, b) =>
+      pinnedRank(a.id) - pinnedRank(b.id) || rank(a.programId) - rank(b.programId),
+  );
 }
 
 export default function GalleryPage({
