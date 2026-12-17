@@ -89,10 +89,10 @@ describe("OrientationResultScreen", () => {
     }
   });
 
-  it("показывает суммы по блокам и профиль по результатам блоков", () => {
+  it("скрывает суммы по блокам, но показывает профиль по результатам блоков", () => {
     const answers = answersOf(school, 5);
     const result = scoreOrientationTest(school, answers, null);
-    const { getByText } = render(
+    const { queryByText, getByText } = render(
       <OrientationResultScreen
         test={school}
         result={result}
@@ -102,8 +102,8 @@ describe("OrientationResultScreen", () => {
         onNavigate={() => {}}
       />,
     );
-    expect(getByText("Результат по блокам")).toBeTruthy();
-    expect(getByText("30 из 30 · 100%")).toBeTruthy();
+    expect(queryByText("Результат по блокам")).toBeNull();
+    expect(queryByText("30 из 30 · 100%")).toBeNull();
     expect(getByText("Дело нравится, умения есть.")).toBeTruthy();
   });
 
@@ -293,9 +293,7 @@ describe("OrientationTestPage", () => {
     );
 
     // экран введения
-    expect(getByTestId("next-btn").textContent).toContain(
-      "Проверить, подходят ли вам экономические специальности",
-    );
+    expect(getByTestId("next-btn").textContent).toContain("Начать тестирование");
     fireEvent.click(getByTestId("next-btn"));
 
     // сразу первый вопрос — отдельного экрана блока нет

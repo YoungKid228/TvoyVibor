@@ -30,6 +30,13 @@ const PROGRAM_TITLE = new Map(
   ]),
 );
 
+/**
+ * Временно скрываем блок «Результат по блокам» на экране результата:
+ * суммы по блокам пока не показываем ни при каких раскладах ответов.
+ * Вернуть блок — переключить флаг в true.
+ */
+const SHOW_BLOCK_SCORES = false;
+
 type Props = {
   test: OrientationTest;
   result: OrientationResult;
@@ -185,34 +192,40 @@ export default function OrientationResultScreen({
         </div>
       )}
 
-      {/* Результат по блокам */}
-      <h3 className="mb-2 text-base font-medium text-stone-700">
-        Результат по блокам
-      </h3>
-      <ul className="mb-6 flex flex-col gap-2">
-        {result.blockScores.map((block) => (
-          <li
-            key={block.blockId}
-            className="rounded-lg border border-stone-200 bg-white p-3"
-          >
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="text-sm font-medium">{block.title}</span>
-              <span className="text-sm tabular-nums text-stone-600">
-                {block.sum} из {block.max} · {block.percent}%
-              </span>
-            </div>
-            <div
-              className="mt-2 h-2 w-full overflow-hidden rounded bg-stone-200"
-              role="presentation"
-            >
-              <div
-                className="h-full bg-orange-500"
-                style={{ width: `${Math.min(100, Math.max(0, block.percent))}%` }}
-              />
-            </div>
-          </li>
-        ))}
-      </ul>
+      {/* Результат по блокам — пока скрыт */}
+      {SHOW_BLOCK_SCORES && (
+        <>
+          <h3 className="mb-2 text-base font-medium text-stone-700">
+            Результат по блокам
+          </h3>
+          <ul className="mb-6 flex flex-col gap-2">
+            {result.blockScores.map((block) => (
+              <li
+                key={block.blockId}
+                className="rounded-lg border border-stone-200 bg-white p-3"
+              >
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-sm font-medium">{block.title}</span>
+                  <span className="text-sm tabular-nums text-stone-600">
+                    {block.sum} из {block.max} · {block.percent}%
+                  </span>
+                </div>
+                <div
+                  className="mt-2 h-2 w-full overflow-hidden rounded bg-stone-200"
+                  role="presentation"
+                >
+                  <div
+                    className="h-full bg-orange-500"
+                    style={{
+                      width: `${Math.min(100, Math.max(0, block.percent))}%`,
+                    }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       {/* Профиль по блокам */}
       {result.profile && (

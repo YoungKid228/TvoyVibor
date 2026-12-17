@@ -6,7 +6,7 @@ async function startTest(page: import("@playwright/test").Page) {
   await page.goto("/");
   await page.getByTestId("continue-in-browser").click();
   await page.getByTestId("test-card").first().click();
-  await page.getByTestId("next-btn").click(); // «Проверить, подходят ли вам экономические специальности» на экране введения
+  await page.getByTestId("next-btn").click(); // «Начать тестирование» на экране введения
 }
 
 /** Ответ на текущее утверждение */
@@ -60,14 +60,14 @@ test("полный проход: вопросы подряд, задачи и э
   await expect(page.getByTestId("result-screen")).toBeVisible();
 });
 
-test("результат содержит блоки, профиль и переходы по топ-3 профессиям", async ({
+test("результат скрывает блоки, показывает профиль и переходы по топ-3 профессиям", async ({
   page,
 }) => {
   await startTest(page);
   await answerStatementsMax(page);
   await page.getByTestId("skip-tasks-btn").click();
 
-  await expect(page.getByTestId("result-screen")).toContainText(
+  await expect(page.getByTestId("result-screen")).not.toContainText(
     "Результат по блокам",
   );
   // блок итоговой сводки убран
