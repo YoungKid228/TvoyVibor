@@ -278,7 +278,7 @@ export default function AsciiBackground({
     function buildProceduralSource(w: number, h: number) {
       const g: CanvasRenderingContext2D = sourceCtx;
       const grad = g.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, "#414b67");
+      grad.addColorStop(0, "#2f232b");
       grad.addColorStop(1, "#2f232b");
       g.fillStyle = grad;
       g.fillRect(0, 0, w, h);
