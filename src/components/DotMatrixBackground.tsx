@@ -103,14 +103,9 @@ void main() {
   float aspect = uResolution.x / max(uResolution.y, 1.0);
   uv = (uv - 0.5) * vec2(aspect, 1.0) + 0.5;
   float hue = abs(snoise(vec3(uv * uFrequency, uTime * uSpeed)));
-  // Только цвета палитры:primary-dark → primary → primary-light.
-  vec3 paletteDark = vec3(0.8902, 0.3725, 0.0);
-  vec3 paletteBase = vec3(1.0, 0.5490, 0.1098);
-  vec3 paletteLight = vec3(1.0, 0.6196, 0.2510);
-  vec3 paletteColor = hue < 0.5
-    ? mix(paletteDark, paletteBase, hue * 2.0)
-    : mix(paletteBase, paletteLight, (hue - 0.5) * 2.0);
-  fragColor = vec4(paletteColor * uValue, 1.0);
+  // Это только маска яркости; видимые цвета задаёт палитра в dot-шейдере.
+  // Полный диапазон 0..1 даёт узору контраст, как в старой версии.
+  fragColor = vec4(vec3(clamp(hue, 0.0, 1.0) * uValue), 1.0);
 }`;
 
 const dotVertexShader = `#version 300 es
