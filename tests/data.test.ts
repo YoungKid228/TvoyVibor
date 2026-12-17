@@ -451,9 +451,11 @@ describe("programs", () => {
     const bachelor = programs.find((p) => p.id === "finance_credit")!;
     const ege = bachelor.admission![0];
     expect(ege.group).toContain("(ЕГЭ)");
-    expect(ege.items[0]).toMatch(/^Обязательные: Русский язык/);
-    expect(ege.items[1]).toMatch(/^Обязательные: Математика/);
-    expect(ege.items[2]).toMatch(/^На выбор:/);
+    expect(ege.items[0]).toBe(
+      "Обязательные: Русский язык, Математика профильного уровня",
+    );
+    expect(ege.items[1]).toMatch(/^На выбор:/);
+    expect(ege.items[1]).toContain("Обществознание");
   });
 
   it("binds master's profiles to study forms", () => {

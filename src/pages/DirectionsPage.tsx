@@ -205,35 +205,37 @@ export default function DirectionsPage({
         })}
       </div>
 
-      <PixelCard>
-        <h3 className="text-base font-medium text-stone-800">
-          Приёмная комиссия
-        </h3>
-        <p className="mt-1 text-sm text-stone-600">
-          По вопросам поступления обращайтесь в приёмную комиссию:
-        </p>
-        <ul className="mt-1 flex flex-col gap-0.5 text-sm text-stone-600">
-          <li>Адрес: {ADMISSION_OFFICE.address}</li>
-          <li>
-            Телефон:{" "}
-            <a
-              href={`tel:${ADMISSION_OFFICE.phoneHref}`}
-              className="text-orange-700 underline underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
-            >
-              {ADMISSION_OFFICE.phone}
-            </a>
-          </li>
-          <li>
-            Электронная почта:{" "}
-            <a
-              href={`mailto:${ADMISSION_OFFICE.email}`}
-              className="text-orange-700 underline underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
-            >
-              {ADMISSION_OFFICE.email}
-            </a>
-          </li>
-        </ul>
-      </PixelCard>
+      <div className="mt-6">
+        <PixelCard>
+          <h3 className="text-base font-medium text-stone-800">
+            Приёмная комиссия
+          </h3>
+          <p className="mt-1 text-sm text-stone-600">
+            По вопросам поступления обращайтесь в приёмную комиссию:
+          </p>
+          <ul className="mt-1 flex flex-col gap-0.5 text-sm text-stone-600">
+            <li>Адрес: {ADMISSION_OFFICE.address}</li>
+            <li>
+              Телефон:{" "}
+              <a
+                href={`tel:${ADMISSION_OFFICE.phoneHref}`}
+                className="text-orange-700 underline underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+              >
+                {ADMISSION_OFFICE.phone}
+              </a>
+            </li>
+            <li>
+              Электронная почта:{" "}
+              <a
+                href={`mailto:${ADMISSION_OFFICE.email}`}
+                className="text-orange-700 underline underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+              >
+                {ADMISSION_OFFICE.email}
+              </a>
+            </li>
+          </ul>
+        </PixelCard>
+      </div>
     </section>
   );
 }

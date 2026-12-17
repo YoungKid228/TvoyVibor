@@ -222,6 +222,26 @@ describe("ProgramPage", () => {
     expect(queryAllByText(/мест/i).length).toBe(0);
   });
 
+  it("показывает обязательные и дополнительные испытания списком", () => {
+    const programs = programsData as Program[];
+    const bachelor = programs.find((p) => p.id === "finance_credit")!;
+    const { getAllByText, getByText } = render(
+      <ProgramPage
+        program={bachelor}
+        professions={[]}
+        onBack={() => {}}
+        onOpenProfession={() => {}}
+      />,
+    );
+
+    // метка одна на группу, предметы — списком
+    expect(getAllByText("Обязательные:").length).toBe(1);
+    expect(getAllByText("На выбор:").length).toBe(1);
+    expect(getAllByText("Русский язык").length).toBeGreaterThan(0);
+    expect(getByText("Математика профильного уровня")).toBeTruthy();
+    expect(getByText("Обществознание")).toBeTruthy();
+  });
+
   it("убирает баллы и места из карточки профиля магистратуры", () => {
     const programs = programsData as Program[];
     const masters = programs.find((p) => p.id === "masters")!;

@@ -80,6 +80,48 @@ function GroupList({ groups }: { groups: ProgramGroup[] }) {
   );
 }
 
+/** Метка списка вступительных испытаний: «Обязательные: …», «На выбор: …» */
+const ADMISSION_LABELS = ["Обязательные", "На выбор"];
+
+/**
+ * Вступительные испытания: метка («Обязательные», «На выбор») выносится
+ * отдельной строкой, предметы перечисляются списком.
+ */
+function AdmissionGroups({ groups }: { groups: ProgramGroup[] }) {
+  return (
+    <div className="flex flex-col gap-3">
+      {groups.map((g) => (
+        <div key={g.group}>
+          <p className="mb-1 text-xs font-medium uppercase tracking-wide text-stone-500">
+            {g.group}
+          </p>
+          <ul className="list-inside list-disc text-sm text-stone-600">
+            {g.items.map((item) => {
+              const label = ADMISSION_LABELS.find((l) => item.startsWith(`${l}:`));
+              if (!label) return <li key={item}>{item}</li>;
+              const subjects = item
+                .slice(label.length + 1)
+                .split(",")
+                .map((s) => s.trim())
+                .filter(Boolean);
+              return (
+                <li key={item}>
+                  <span className="font-medium text-stone-800">{label}:</span>
+                  <ul className="list-inside list-disc">
+                    {subjects.map((s) => (
+                      <li key={s}>{s}</li>
+                    ))}
+                  </ul>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Careers({ careers }: { careers: ProgramCareer[] }) {
   return (
     <ul className="flex flex-col gap-2 text-sm text-stone-600">
@@ -415,7 +457,7 @@ export default function ProgramPage({
 
         {cleanedAdmission.length > 0 && (
           <Card title="Вступительные испытания">
-            <GroupList groups={cleanedAdmission} />
+            <AdmissionGroups groups={cleanedAdmission} />
           </Card>
         )}
 
