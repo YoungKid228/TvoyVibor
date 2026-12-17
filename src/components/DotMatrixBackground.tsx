@@ -132,6 +132,7 @@ uniform float uPaletteA[10];
 uniform float uCellSize;
 uniform float uGamma;
 uniform float uPaletteBias;
+uniform float uTime;
 uniform int uUseGlyphAtlas;
 uniform sampler2D uGlyphAtlas;
 uniform ivec2 uGlyphGrid;
@@ -150,7 +151,10 @@ void main() {
 
   float mark = 0.0;
   if (uUseGlyphAtlas == 1 && uCharCount > 0 && uGlyphGrid.x > 0 && uGlyphGrid.y > 0) {
-    float g = clamp(gray + uPaletteBias, 0.0, 1.0);
+    // Хэш ячейки сдвигается по времени: цифры равномерны и реально переливаются.
+    float stepTime = floor(uTime * 0.6);
+    float hash = fract(sin(dot(cellIdx, vec2(12.9898, 78.233)) + stepTime * 0.731) * 43758.5453);
+    float g = clamp(mix(gray, hash, 0.55) + uPaletteBias, 0.0, 1.0);
     int idx = int(clamp(floor(g * float(uCharCount - 1) + 0.5), 0.0, float(uCharCount - 1)));
     vec2 cellUV = fract(pix / cell);
     vec2 grid = vec2(uGlyphGrid);
@@ -620,6 +624,7 @@ function OriginkitDottedBackground({
                 uCellSize: { value: mapCellSizeUiToShader(cellSize) },
                 uGamma: { value: mapGammaUiToShader(gamma) },
                 uPaletteBias: { value: mapPaletteBiasUiToShader(paletteBias) },
+                uTime: { value: 0 },
                 uUseGlyphAtlas: { value: useGlyphAtlasFlag ? 1 : 0 },
                 uGlyphAtlas: { value: dummyGlyphTexture },
                 uGlyphGrid: { value: [0, 0] },
@@ -683,6 +688,7 @@ function OriginkitDottedBackground({
             lastTimeRef.current = time;
             try {
                 perlinProgram.uniforms.uTime.value = time * 0.001;
+                dotProgram.uniforms.uTime.value = time * 0.001;
                 renderer.render({
                     scene: perlinMesh,
                     camera,
@@ -902,6 +908,7 @@ function OriginkitDottedBackground({
                     lastTimeRef.current = time;
                     try {
                         perlin.uniforms.uTime.value = time * 0.001;
+                        dot.uniforms.uTime.value = time * 0.001;
                         renderer.render({
                             scene: perlinMesh,
                             camera,
@@ -973,7 +980,7 @@ function OriginkitDottedBackground({
 
 const originkitPresetProps = {
   frequency: 2,
-  speed: 1,
+  speed: 4,
   bgColor: "#FFFFFF",
   cellSize: 36,
   gamma: 9,
