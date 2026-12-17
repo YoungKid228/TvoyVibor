@@ -37,7 +37,7 @@ export default function TestCard({ test, hasProgress, onStart }: Props) {
           )}
         </span>
         <span className="mt-4 block text-sm font-medium text-orange-700">
-          Начать тест →
+          Проверить, подходят ли вам экономические специальности →
         </span>
       </PixelCard>
     </button>

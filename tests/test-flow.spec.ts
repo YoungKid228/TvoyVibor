@@ -6,7 +6,7 @@ async function startTest(page: import("@playwright/test").Page) {
   await page.goto("/");
   await page.getByTestId("continue-in-browser").click();
   await page.getByTestId("test-card").first().click();
-  await page.getByTestId("next-btn").click(); // «Начать тест» на экране введения
+  await page.getByTestId("next-btn").click(); // «Проверить, подходят ли вам экономические специальности» на экране введения
 }
 
 /** Ответ на текущее утверждение */

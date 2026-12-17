@@ -293,7 +293,9 @@ describe("OrientationTestPage", () => {
     );
 
     // экран введения
-    expect(getByTestId("next-btn").textContent).toContain("Начать тест");
+    expect(getByTestId("next-btn").textContent).toContain(
+      "Проверить, подходят ли вам экономические специальности",
+    );
     fireEvent.click(getByTestId("next-btn"));
 
     // сразу первый вопрос — отдельного экрана блока нет

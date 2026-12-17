@@ -170,7 +170,7 @@ export default function OrientationTestPage({
             onClick={() => setStage("statements")}
             className="min-h-11 px-6 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
           >
-            Начать тест
+            Проверить, подходят ли вам экономические специальности
           </PixelButton>
         </div>
       </section>
