@@ -321,18 +321,17 @@ describe("programs", () => {
     });
     expect(byId.get("banking")?.qualification).toBe("специалист банковского дела");
     expect(byId.get("banking")?.activityTypes).toHaveLength(2);
-    const bankingPc = (byId.get("banking")?.competencies ?? []).flatMap((g) => g.items);
-    expect(bankingPc).toHaveLength(10); // ПК 1.1–1.6 и 2.1–2.4 из ООП
-    expect(byId.get("banking")?.generalCompetencies).toHaveLength(9);
+    /* Профессиональные компетенции на уровне программы убраны из приложения */
+    expect(byId.get("banking")?.competencies).toBeNull();
+    expect(byId.get("banking")?.generalCompetencies).toBeNull();
     expect(byId.get("banking")?.profileDetails[0]?.paidPlaces).toBe(30);
 
     const econAcc = byId.get("econ_accounting")!;
     expect(econAcc.baseEducation).toBe("На базе 11 классов");
     expect(econAcc.qualification).toBe("бухгалтер");
     expect(econAcc.activityTypes).toHaveLength(2);
-    const pcItems = (econAcc.competencies ?? []).flatMap((g) => g.items);
-    expect(pcItems).toHaveLength(11);
-    expect(econAcc.generalCompetencies).toHaveLength(9);
+    expect(econAcc.competencies).toBeNull();
+    expect(econAcc.generalCompetencies).toBeNull();
 
     const bachelor = byId.get("finance_credit")!;
     expect(bachelor.duration).toBe("4 года");
@@ -374,7 +373,7 @@ describe("programs", () => {
     expect(ecommerce.paidPlaces).toBe(10);
     expect(analytics.description).not.toBeNull();
     expect(analytics.disciplines).toHaveLength(12);
-    expect(analytics.exams).toEqual(["Экономика — 60 баллов"]);
+    expect(analytics.exams).toEqual(["Экономика"]);
   });
 
   it("declares which sections are pending for each program", () => {
@@ -410,13 +409,51 @@ describe("programs", () => {
     expect(ea.qualificationDetails).not.toBeNull();
   });
 
-  it("adds bachelor competencies from the ФГОС and the 2026 curriculum", () => {
+  it("drops duplicated and curriculum-specific notes from СПО qualifications", () => {
+    for (const id of ["banking", "econ_accounting"]) {
+      const program = programs.find((p) => p.id === id)!;
+      const text = (program.qualificationDetails ?? []).join(" ");
+      expect(text).not.toMatch(/ФГОС СПО/i);
+      expect(text).not.toMatch(/Срок обучения/i);
+      expect(text).not.toMatch(/практик/i);
+      expect(text).not.toMatch(/курсов/i);
+    }
+  });
+
+  it("keeps the admission contact details of the program head", () => {
+    for (const id of ["finance_credit", "masters"]) {
+      const head = programs.find((p) => p.id === id)!.head!;
+      expect(head.title).not.toMatch(/доцент/i);
+      expect(head.bio).toContain("+79246440575");
+      expect(head.bio).toContain("Советская, 74");
+    }
+  });
+
+  it("keeps no scores in the admission data", () => {
+    for (const program of programs) {
+      const text = JSON.stringify([
+        program.admission,
+        program.profileDetails.map((d) => d.exams),
+      ]);
+      expect(text, program.id).not.toMatch(/балл/i);
+      expect(text, program.id).not.toMatch(/—\s*\d{2,3}/);
+    }
+  });
+
+  it("does not expose professional competencies at the program level", () => {
     const bachelor = programs.find((p) => p.id === "finance_credit")!;
-    expect(bachelor.competencies).toHaveLength(2);
-    const items = bachelor.competencies!.flatMap((g) => g.items);
-    expect(items.length).toBeGreaterThanOrEqual(9);
-    expect(bachelor.generalCompetencies).toHaveLength(10);
+    expect(bachelor.competencies).toBeNull();
+    expect(bachelor.generalCompetencies).toBeNull();
     expect(bachelor.profileDetails[0]?.note).toContain("15 платных мест");
+  });
+
+  it("marks mandatory and optional exams for the bachelor program", () => {
+    const bachelor = programs.find((p) => p.id === "finance_credit")!;
+    const ege = bachelor.admission![0];
+    expect(ege.group).toContain("(ЕГЭ)");
+    expect(ege.items[0]).toMatch(/^Обязательные: Русский язык/);
+    expect(ege.items[1]).toMatch(/^Обязательные: Математика/);
+    expect(ege.items[2]).toMatch(/^На выбор:/);
   });
 
   it("binds master's profiles to study forms", () => {
@@ -528,10 +565,10 @@ describe("programs", () => {
     expect(masters.costPerYearByForm).toMatchObject({
       "Очная": "187 500 руб./год",
     });
-    expect(masters.admission).toHaveLength(3);
+    expect(masters.admission).toHaveLength(2);
     const admissionText = JSON.stringify(masters.admission);
-    expect(admissionText).toContain("40 баллов");
-    expect(admissionText).toContain("100");
+    /* Баллы в приложении не показываются */
+    expect(admissionText).not.toMatch(/балл/i);
     expect(admissionText).toContain("Русский");
     expect(masters.admissionOptions).toHaveLength(2);
     expect(masters.admissionOptions![0]).toMatchObject({

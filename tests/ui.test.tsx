@@ -183,6 +183,22 @@ describe("DirectionsPage", () => {
       "Электронная коммерция",
     );
   });
+
+  it("показывает контакты приёмной комиссии", () => {
+    const programs = programsData as Program[];
+    const { getByText } = render(
+      <DirectionsPage
+        programs={programs}
+        professions={[]}
+        onOpenProgram={vi.fn()}
+      />,
+    );
+
+    expect(getByText("Приёмная комиссия")).toBeTruthy();
+    expect(getByText(/ул\. Широкая 70а, ауд\. 117/)).toBeTruthy();
+    expect(getByText("+7 (924) 747-02-08")).toBeTruthy();
+    expect(getByText("abiturient@pgusa.ru")).toBeTruthy();
+  });
 });
 
 describe("ProgramPage", () => {
