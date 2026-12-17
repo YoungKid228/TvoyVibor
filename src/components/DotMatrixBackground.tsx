@@ -977,11 +977,11 @@ const originkitPresetProps = {
   frequency: 3,
   speed: 4,
   bgColor: "#FFFFFF",
-  cellSize: 16,
-  gamma: 9,
-  paletteBias: 1,
+  cellSize: 24,
+  gamma: 7,
+  paletteBias: 3,
   useGlyphAtlas: true,
-  characters: "0123456789",
+  characters: "0123456789#%&@$*",
 };
 
 export default function DotMatrixBackground(
