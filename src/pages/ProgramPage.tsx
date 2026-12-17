@@ -84,40 +84,55 @@ function GroupList({ groups }: { groups: ProgramGroup[] }) {
 const ADMISSION_LABELS = ["Обязательные", "На выбор"];
 
 /**
- * Вступительные испытания: метка («Обязательные», «На выбор») выносится
- * отдельной строкой, предметы перечисляются списком.
+ * Вступительные испытания: метка («Обязательные», «На выбор») — заголовок
+ * над своим списком, а не пункт списка.
  */
 function AdmissionGroups({ groups }: { groups: ProgramGroup[] }) {
   return (
-    <div className="flex flex-col gap-3">
-      {groups.map((g) => (
-        <div key={g.group}>
-          <p className="mb-1 text-xs font-medium uppercase tracking-wide text-stone-500">
-            {g.group}
-          </p>
-          <ul className="list-inside list-disc text-sm text-stone-600">
-            {g.items.map((item) => {
-              const label = ADMISSION_LABELS.find((l) => item.startsWith(`${l}:`));
-              if (!label) return <li key={item}>{item}</li>;
-              const subjects = item
-                .slice(label.length + 1)
-                .split(",")
-                .map((s) => s.trim())
-                .filter(Boolean);
-              return (
-                <li key={item}>
-                  <span className="font-medium text-stone-800">{label}:</span>
-                  <ul className="list-inside list-disc">
-                    {subjects.map((s) => (
-                      <li key={s}>{s}</li>
+    <div className="flex flex-col gap-4">
+      {groups.map((g) => {
+        /* Пункты с меткой разворачиваются в блок «заголовок + список» */
+        const blocks: { label: string | null; items: string[] }[] = [];
+        for (const item of g.items) {
+          const label = ADMISSION_LABELS.find((l) => item.startsWith(`${l}:`));
+          if (!label) {
+            const last = blocks[blocks.length - 1];
+            if (last && last.label === null) last.items.push(item);
+            else blocks.push({ label: null, items: [item] });
+            continue;
+          }
+          const subjects = item
+            .slice(label.length + 1)
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+          blocks.push({ label, items: subjects });
+        }
+
+        return (
+          <div key={g.group}>
+            <p className="mb-1 text-xs font-medium uppercase tracking-wide text-stone-500">
+              {g.group}
+            </p>
+            <div className="flex flex-col gap-2">
+              {blocks.map((block, i) => (
+                <div key={`${g.group}-${i}`}>
+                  {block.label && (
+                    <p className="mb-0.5 text-sm font-medium text-stone-800">
+                      {block.label}
+                    </p>
+                  )}
+                  <ul className="list-inside list-disc text-sm text-stone-600">
+                    {block.items.map((item) => (
+                      <li key={item}>{item}</li>
                     ))}
                   </ul>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

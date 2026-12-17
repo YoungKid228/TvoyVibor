@@ -225,7 +225,7 @@ describe("ProgramPage", () => {
   it("показывает обязательные и дополнительные испытания списком", () => {
     const programs = programsData as Program[];
     const bachelor = programs.find((p) => p.id === "finance_credit")!;
-    const { getAllByText, getByText } = render(
+    const { getAllByText, getByText, queryAllByText } = render(
       <ProgramPage
         program={bachelor}
         professions={[]}
@@ -234,9 +234,10 @@ describe("ProgramPage", () => {
       />,
     );
 
-    // метка одна на группу, предметы — списком
-    expect(getAllByText("Обязательные:").length).toBe(1);
-    expect(getAllByText("На выбор:").length).toBe(1);
+    // метка — заголовок над списком, а не пункт списка
+    expect(getAllByText("Обязательные").length).toBe(1);
+    expect(getAllByText("На выбор").length).toBe(1);
+    expect(queryAllByText("Обязательные:").length).toBe(0);
     expect(getAllByText("Русский язык").length).toBeGreaterThan(0);
     expect(getByText("Математика профильного уровня")).toBeTruthy();
     expect(getByText("Обществознание")).toBeTruthy();
