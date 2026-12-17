@@ -127,7 +127,7 @@ export default function OrientationResultScreen({
           <h3 className="mb-2 text-base font-medium text-stone-700">
             Топ-3 профессий по ответам
           </h3>
-          <ul data-testid="profession-top3" className="flex flex-col gap-2">
+          <ul data-testid="profession-top3" className="flex flex-col gap-4">
             {top.map((profession, index) => {
               const programId = PROFESSION_PROGRAM.get(profession.id);
               const programTitle = programId
