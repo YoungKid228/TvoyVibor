@@ -117,7 +117,7 @@ export default function AppShell({ children, immersive = false }: ShellProps) {
           colors={["#ff8c1c", "#ff9e40", "#ffffff"]}
           play={!immersive}
         />
-        <div className="pointer-events-none absolute inset-0 bg-[#f0f0f0]/10" />
+        <div className="pointer-events-none absolute inset-0 bg-[#f0f0f0]/35" />
       </div>
       <div className="relative z-10">
       <header
