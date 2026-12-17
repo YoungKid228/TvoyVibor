@@ -170,20 +170,28 @@ function stripScores(text: string): string {
 /**
  * Варианты поступления: форма, база и срок обучения.
  * Количество мест, стоимость и проходные баллы в приложении не показываются.
+ * Направление, в котором пользователь уже находится, не дублируется.
  */
 function AdmissionOptions({
   program,
   options,
   notes,
+  activeProfile,
 }: {
   program: Program;
   options: ProgramOption[];
   notes: string[] | null;
+  /** Направленность, открытая сейчас — её не повторяем в списке */
+  activeProfile?: string | null;
 }) {
   return (
     <>
       <ul className="flex flex-col gap-3" data-testid="admission-options">
         {options.map((option, i) => {
+          /* Убираем профиль, совпадающий с названием программы и с текущей направленностью */
+          const profiles = (option.profiles ?? [])
+            .filter((p) => !isProfileRedundant(program, p))
+            .filter((p) => p !== activeProfile);
           return (
             <li
               key={`${option.form}-${option.base ?? i}`}
@@ -195,12 +203,10 @@ function AdmissionOptions({
               </p>
               <ul className="mt-1 flex flex-col gap-0.5 text-sm text-stone-600">
                 {option.duration && <li>Срок обучения: {option.duration}</li>}
-                {option.profiles && option.profiles.length > 0 && (
+                {profiles.length > 0 && (
                   <li>
                     Направления:{" "}
-                    {option.profiles
-                      .filter((p) => !isProfileRedundant(program, p))
-                      .join(", ") || option.profiles.join(", ")}
+                    {profiles.join(", ")}
                   </li>
                 )}
               </ul>
@@ -352,6 +358,11 @@ export default function ProgramPage({
       : undefined;
   const shownProfiles =
     isMultiProfile && selectedProfile ? [selectedProfile] : program.profileDetails;
+  /* Направленность, открытая сейчас: для магистратуры — выбранный профиль,
+     для остальных — единственный профиль программы */
+  const activeProfile = isMultiProfile
+    ? (selectedProfile?.name ?? null)
+    : (program.profiles[0] ?? null);
 
   /* Баллы и количество мест в приложении не показываем */
   const cleanedAdmission = (program.admission ?? [])
@@ -466,6 +477,7 @@ export default function ProgramPage({
               program={program}
               options={program.admissionOptions}
               notes={program.admissionNotes}
+              activeProfile={activeProfile}
             />
           </Card>
         )}

@@ -152,6 +152,36 @@ describe("ProgramPage", () => {
     expect(queryAllByText(/бюджетных мест/i).length).toBe(0);
     expect(queryAllByText(/стоимость/i).length).toBe(0);
   });
+
+  it("не повторяет текущую направленность в вариантах поступления", () => {
+    const programs = programsData as Program[];
+    const bachelor = programs.find((p) => p.id === "finance_credit")!;
+    const { queryAllByText } = render(
+      <ProgramPage
+        program={bachelor}
+        professions={[]}
+        onBack={() => {}}
+        onOpenProfession={() => {}}
+      />,
+    );
+    // «Направления: Финансы и кредит» дублировало заголовок программы
+    expect(queryAllByText(/Направления:/).length).toBe(0);
+
+    cleanup();
+    const masters = programs.find((p) => p.id === "masters")!;
+    const { queryAllByText: queryMaster } = render(
+      <ProgramPage
+        program={masters}
+        professions={[]}
+        profileName="Электронная коммерция"
+        onBack={() => {}}
+        onOpenProfession={() => {}}
+      />,
+    );
+    // показываются только другие направленности, кроме открытой
+    expect(queryMaster(/Направления:/).length).toBeGreaterThan(0);
+    expect(queryMaster(/Направления:[^]*Электронная коммерция/).length).toBe(0);
+  });
 });
 
 describe("DirectionsPage", () => {
