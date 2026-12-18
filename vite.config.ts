@@ -11,6 +11,9 @@ declare const process: { env: Record<string, string | undefined> };
 const BASE_PATH = process.env.BASE_PATH ?? "/";
 
 export default defineConfig({
+  define: {
+    __BUILD_VERSION__: JSON.stringify(new Date().toISOString()),
+  },
   // Базовый путь приложения. Для GitHub Pages сборка идёт в подпапку
   // /<имя-репозитория>/, поэтому путь задаётся переменной окружения.
   base: BASE_PATH,
@@ -32,10 +35,12 @@ export default defineConfig({
     VitePWA({
       base: BASE_PATH,
       registerType: "autoUpdate",
-      injectRegister: "auto",
+      // Регистрируем SW с version- query: GitHub Pages кэширует /sw.js на 10 минут,
+      // из-за чего пользователь мог оставаться на прошлой сборке без глифов.
+      injectRegister: null,
       /* Шрифт и gif должны кэшироваться для офлайн-запуска */
       workbox: {
-        cacheId: "tvoyvibor-v2",
+        cacheId: "tvoyvibor-v3",
         cleanupOutdatedCaches: true,
         globPatterns: ["**/*.{js,css,html,svg,ttf,woff,woff2,gif,webp,png}"],
         /**
