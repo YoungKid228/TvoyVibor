@@ -19,6 +19,21 @@ const INTRINSIC_HEIGHT = 400;
 const DEFAULT_GLYPH_PADDING_PX = 2;
 const DEFAULT_CHARACTERS = "●○•·";
 
+/** Бюджет площади канваса (в пикселях) — два полноэкранных прохода шейдера. */
+const MAX_CANVAS_PIXELS = 2_400_000;
+
+/**
+ * Подбираем devicePixelRatio так, чтобы канвас не превышал бюджет пикселей.
+ * На телефоне остаётся 1.5 (мягкий фон это не показывает), на большом
+ * мониторе — 1 или меньше, иначе кадр не влезает в 16 мс.
+ */
+function computeDpr(width: number, height: number): number {
+  const base = Math.min(window.devicePixelRatio || 1, 1.5);
+  const area = Math.max(1, width) * Math.max(1, height);
+  if (area * base * base <= MAX_CANVAS_PIXELS) return base;
+  return Math.max(0.75, Math.sqrt(MAX_CANVAS_PIXELS / area));
+}
+
 const perlinVertexShader = `#version 300 es
 in vec2 uv;
 in vec2 position;
@@ -481,7 +496,10 @@ function OriginkitDotMatrix({
     let renderer: any;
     try {
       renderer = new Renderer({
-        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        dpr: computeDpr(
+          container.clientWidth || window.innerWidth,
+          container.clientHeight || window.innerHeight
+        ),
         alpha: true,
         premultipliedAlpha: false,
       });
@@ -852,6 +870,9 @@ function OriginkitDotMatrix({
 const __originkitPresetProps = {
   frequency: 2,
   speed: 1,
+  // Светлая подложка: чёрный дефолт Originkit превращал страницу в серый
+  // (чёрный холст + кремовая вуаль) и убивал контраст узора.
+  bgColor: "#FFF7ED",
   cellSize: 36,
   gamma: 9,
   paletteBias: 5,
