@@ -115,9 +115,10 @@ export default function AppShell({ children, immersive = false }: ShellProps) {
         <DotMatrixBackground
           className="absolute inset-0"
           colors={["#ff8c1c", "#ff9e40", "#ffffff"]}
+          fontFamily="Arial, sans-serif"
           play={!immersive}
         />
-        <div className="pointer-events-none absolute inset-0 bg-[#f0f0f0]/35" />
+        <div className="pointer-events-none absolute inset-0 bg-[#f0f0f0]/20" />
       </div>
       <div className="relative z-10">
       <header
