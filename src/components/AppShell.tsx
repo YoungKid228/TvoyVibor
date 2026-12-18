@@ -114,7 +114,7 @@ export default function AppShell({ children, immersive = false }: ShellProps) {
       <div className={immersive ? "hidden" : "fixed inset-0 z-0"}>
         <DotMatrixBackground
           className="absolute inset-0"
-          colors={["#ff8c1c", "#ff9e40", "#ffffff"]}
+          colors={["#FFFFFF", "#F0F0F0", "#FF8C1C"]}
           fontFamily="Arial, sans-serif"
           play={!immersive}
         />
