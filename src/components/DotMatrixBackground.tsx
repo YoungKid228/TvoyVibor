@@ -781,6 +781,22 @@ function OriginkitDotMatrix({
   }, [effectivePlay]);
 
   const fallbackCellSize = Math.max(8, mapCellSizeUiToShader(cellSize));
+  const fallbackGlyphColor =
+    paletteColors[2] ?? paletteColors[1] ?? "#ff8c1c";
+  const escapeXml = (ch: string) =>
+    ch.replace(/[&<>"']/g, (c) =>
+      c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === '"' ? "&quot;" : "&apos;"
+    );
+  const fallbackChars = Array.from(effectiveCharacters).slice(0, 16);
+  const fallbackTile = 4;
+  const fallbackSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${fallbackCellSize * fallbackTile}" height="${fallbackCellSize * fallbackTile}"><rect width="100%" height="100%" fill="${bgColor}"/>${fallbackChars
+    .map((ch, i) => {
+      const x = ((i % fallbackTile) + 0.5) * fallbackCellSize;
+      const y = (Math.floor(i / fallbackTile) + 0.5) * fallbackCellSize;
+      return `<text x="${x}" y="${y}" fill="${fallbackGlyphColor}" font-family="${fontFamily}" font-weight="${fontWeight}" font-size="${Math.round(fallbackCellSize * 0.9)}" text-anchor="middle" dominant-baseline="central">${escapeXml(ch)}</text>`;
+    })
+    .join("")}</svg>`;
+  const fallbackBackground = `url("data:image/svg+xml,${encodeURIComponent(fallbackSvg)}")`;
 
   return (
     <div
@@ -824,10 +840,8 @@ function OriginkitDotMatrix({
             position: "absolute",
             inset: 0,
             backgroundColor: bgColor,
-            backgroundImage: `radial-gradient(circle, ${
-              paletteColors[1] ?? "#ff9e40"
-            } 1px, transparent 1.5px)`,
-            backgroundSize: `${fallbackCellSize}px ${fallbackCellSize}px`,
+            backgroundImage: fallbackBackground,
+            backgroundSize: `${fallbackCellSize * fallbackTile}px ${fallbackCellSize * fallbackTile}px`,
           }}
         />
       )}
