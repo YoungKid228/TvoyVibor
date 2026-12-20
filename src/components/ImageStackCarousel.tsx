@@ -18,6 +18,8 @@ export type StackPhoto = { src: string; alt: string };
 
 interface ImageStackCarouselProps {
   photos: StackPhoto[];
+  /** Подписи под фотографиями — по одной на каждое фото */
+  captions?: string[];
   /** Подпись под колодой */
   caption?: string;
 }
@@ -34,6 +36,7 @@ type Entry = { id: number; photoIndex: number };
 
 export default function ImageStackCarousel({
   photos,
+  captions,
   caption,
 }: ImageStackCarouselProps) {
   const n = photos.length;
@@ -245,7 +248,9 @@ export default function ImageStackCarousel({
       </div>
 
       <figcaption className="text-center text-xs font-medium text-stone-500">
-        {caption ?? "Свайпни фото в сторону, чтобы листать"}
+        {captions?.[top.photoIndex % n] ??
+          caption ??
+          "Свайпни фото в сторону, чтобы листать"}
       </figcaption>
     </figure>
   );
