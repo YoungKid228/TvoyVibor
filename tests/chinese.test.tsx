@@ -14,13 +14,13 @@ function skipInstallGate(container: HTMLElement) {
 
 describe("Китайская версия", () => {
   it("переключается на китайский из шапки и показывает только программу", () => {
-    const { container, getByRole, getByText, queryByText, queryAllByText } = render(<App />);
+    const { container, getByRole, getByText, getAllByText, queryByText, queryAllByText } = render(<App />);
     skipInstallGate(container);
 
     fireEvent.click(getByRole("button", { name: "Переключить язык на китайский" }));
 
     // Программа «Электронная коммерция» — заголовок и ключевые блоки
-    expect(getByText(/“电子商务”硕士项目/)).toBeTruthy();
+    expect(getAllByText(/“电子商务”硕士项目/).length).toBeGreaterThan(0);
     expect(getByText(/为什么这是中国学生的理想选择/)).toBeTruthy();
     expect(getByText(/你将获得的三大核心能力/)).toBeTruthy();
     expect(getByText(/独特的教学模式/)).toBeTruthy();
@@ -34,6 +34,41 @@ describe("Китайская версия", () => {
     expect(queryAllByText("Игра").length).toBe(0);
     // Связанные профессии не переводим — их нет
     expect(queryByText("Связанные профессии")).toBeNull();
+  });
+
+  it("открывается сразу, минуя гейт установки", () => {
+    const { getByRole, getAllByText } = render(<App />);
+
+    fireEvent.click(getByRole("button", { name: "Переключить язык на китайский" }));
+
+    // Гейт установки не показывается — сразу видна китайская страница
+    expect(getAllByText(/“电子商务”硕士项目/).length).toBeGreaterThan(0);
+  });
+
+  it("показывает телефон и ссылку на официальную страницу программы", () => {
+    const { container, getByRole, getByText } = render(<App />);
+    skipInstallGate(container);
+
+    fireEvent.click(getByRole("button", { name: "Переключить язык на китайский" }));
+
+    expect(getByText("+79246440575")).toBeTruthy();
+    const link = container.querySelector<HTMLAnchorElement>(
+      'a[href*="pgusa-ru.translate.goog"]',
+    );
+    expect(link).toBeTruthy();
+    expect(link?.getAttribute("href")).toContain(
+      "/admission/op/economics-mag/?_x_tr_sl=ru&_x_tr_tl=zh-CN&_x_tr_hl=ru",
+    );
+  });
+
+  it("не показывает количество мест", () => {
+    const { container, getByRole } = render(<App />);
+    skipInstallGate(container);
+
+    fireEvent.click(getByRole("button", { name: "Переключить язык на китайский" }));
+
+    expect(container.textContent).not.toContain("10个自费名额");
+    expect(container.textContent).toContain("全日制");
   });
 
   it("возвращается к русскому языку", () => {

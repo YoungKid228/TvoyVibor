@@ -60,8 +60,12 @@ export default function App() {
   const [view, setView] = useState<View>({ name: "home" });
   /* Китайская версия: доступна только страница программы «Электронная коммерция» */
   const [lang, setLang] = useState<"ru" | "zh">("ru");
+  /* Переключение языка работает как «Продолжить в браузере»: гейт установки
+     закрывается и больше не появляется в этой сессии */
+  const [installDismissed, setInstallDismissed] = useState(false);
   const toggleLang = useCallback(() => {
     setLang((prev) => (prev === "ru" ? "zh" : "ru"));
+    setInstallDismissed(true);
     setView({ name: "home" });
   }, []);
   /* Игра во время прохождения дня занимает весь экран: шапка приложения
@@ -83,7 +87,7 @@ export default function App() {
   if (lang === "zh") {
     return (
       <AppShell lang={lang} onToggleLang={toggleLang}>
-        <InstallGate>
+        <InstallGate dismiss={installDismissed}>
           <ChineseProgramPage />
         </InstallGate>
       </AppShell>
@@ -92,7 +96,7 @@ export default function App() {
 
   return (
     <AppShell immersive={immersive} lang={lang} onToggleLang={toggleLang}>
-      <InstallGate>
+      <InstallGate dismiss={installDismissed}>
         <nav
           aria-label="Разделы"
           className={

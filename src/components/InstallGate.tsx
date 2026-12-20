@@ -15,7 +15,14 @@ const instructions: Record<string, string> = {
   iOS: "В Safari нажмите кнопку «Поделиться» и выберите «На экран “Домой”».",
 };
 
-export default function InstallGate({ children }: { children: React.ReactNode }) {
+export default function InstallGate({
+  children,
+  dismiss = false,
+}: {
+  children: React.ReactNode;
+  /** Пропустить гейт (как нажатие «Продолжить в браузере») */
+  dismiss?: boolean;
+}) {
   const [dismissed, setDismissed] = useState(false);
   const [installAvailable, setInstallAvailable] = useState(canPromptInstall);
   const [manualHintVisible, setManualHintVisible] = useState(false);
@@ -25,7 +32,7 @@ export default function InstallGate({ children }: { children: React.ReactNode })
     [],
   );
 
-  if (isStandalone() || dismissed) return <>{children}</>;
+  if (isStandalone() || dismissed || dismiss) return <>{children}</>;
 
   return (
     <section aria-label="Установка приложения" className="flex flex-col gap-4">

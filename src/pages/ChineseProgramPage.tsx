@@ -17,6 +17,10 @@ type ZhProgram = {
   duration: string;
   language: string;
   form: string;
+  /** Официальная страница программы на сайте ПГУ (через переводчик Google) */
+  sourceUrl: string;
+  /** Контактное лицо по вопросам поступления */
+  contact: { phone: string };
   sections: Section[];
   head: string;
   notice: string;
@@ -94,6 +98,15 @@ export default function ChineseProgramPage() {
 
         <PixelCard>
           <p className="text-sm text-stone-600">{program.head}</p>
+          <p className="mt-2 text-sm text-stone-600">
+            招生咨询电话：{" "}
+            <a
+              href={`tel:${program.contact.phone}`}
+              className="text-orange-700 underline underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+            >
+              {program.contact.phone}
+            </a>
+          </p>
         </PixelCard>
 
         <PixelCard>
@@ -101,6 +114,23 @@ export default function ChineseProgramPage() {
             {program.notice}
           </h2>
           <p className="mt-2 text-sm text-stone-600">{program.noticeText}</p>
+        </PixelCard>
+
+        <PixelCard>
+          <h2 className="text-base font-semibold text-stone-800">
+            官方页面
+          </h2>
+          <p className="mt-1 text-sm text-stone-600">
+            在阿穆尔国立肖洛姆-阿莱汉姆大学（ПГУ）官方网站上查看“电子商务”硕士项目的全部信息：
+          </p>
+          <a
+            href={program.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 inline-block text-sm text-orange-700 underline underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+          >
+            打开官方招生页面
+          </a>
         </PixelCard>
 
         <PixelCard>
