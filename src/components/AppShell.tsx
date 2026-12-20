@@ -112,7 +112,7 @@ export default function AppShell({
     <div
       className={
         immersive
-          ? "relative min-h-dvh bg-[#fff7ed] text-stone-900"
+          ? "relative min-h-dvh bg-[#DBDEE3] text-stone-900"
           : "relative min-h-dvh text-stone-900"
       }
     >
@@ -124,12 +124,12 @@ export default function AppShell({
       <div className={immersive ? "hidden" : "fixed inset-0 z-0"}>
         <DotMatrixBackground
           className="absolute inset-0"
-          bgColor="#FFF7ED"
+          bgColor="#DBDEE3"
           colors={["#E8B071C0", "#D08636B8", "#A85E1EB4"]}
           fontFamily="Arial, sans-serif"
           play={!immersive}
         />
-        <div className="pointer-events-none absolute inset-0 bg-[#fff7ed]/25" />
+        <div className="pointer-events-none absolute inset-0 bg-stone-300/60" />
       </div>
       <div className="relative z-10">
       <header

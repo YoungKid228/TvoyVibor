@@ -872,7 +872,7 @@ const __originkitPresetProps = {
   speed: 1,
   // Светлая подложка: чёрный дефолт Originkit превращал страницу в серый
   // (чёрный холст + кремовая вуаль) и убивал контраст узора.
-  bgColor: "#FFF7ED",
+  bgColor: "#DBDEE3",
   cellSize: 36,
   gamma: 9,
   paletteBias: 5,
