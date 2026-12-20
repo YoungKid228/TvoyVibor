@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import AsciiBackground from "./AsciiBackground";
 import DotMatrixBackground from "./DotMatrixBackground";
 import GlitchText from "./GlitchText";
+import PixelButton from "./PixelButton";
 import logo from "../assets/logo.webp";
 
 /**
@@ -54,9 +55,18 @@ type ShellProps = {
    * ничто лишнее не отвлекает.
    */
   immersive?: boolean;
+  /** Текущий язык интерфейса: русский или китайский */
+  lang?: "ru" | "zh";
+  /** Переключение языка (кнопка в полосе под шапкой) */
+  onToggleLang?: () => void;
 };
 
-export default function AppShell({ children, immersive = false }: ShellProps) {
+export default function AppShell({
+  children,
+  immersive = false,
+  lang = "ru",
+  onToggleLang,
+}: ShellProps) {
   const rubleGlyph = useRubleGlyphImage();
 
   // Полноэкранный режим не меняет структуру дерева: шапка и фон просто
@@ -160,7 +170,7 @@ export default function AppShell({ children, immersive = false }: ShellProps) {
           tintOpacity={0}
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-orange-500/15 via-transparent to-stone-950/70" />
-        <div className="relative mx-auto flex max-w-xl items-start justify-between gap-4 px-4 py-10 sm:py-12">
+        <div className="relative mx-auto max-w-xl px-4 py-10 sm:py-12">
           <div className="flex flex-col gap-2">
             <GlitchText
               as="p"
@@ -177,6 +187,24 @@ export default function AppShell({ children, immersive = false }: ShellProps) {
           </div>
         </div>
       </header>
+      {/* Переключатель языка — под шапкой, отдельной полосой */}
+      {onToggleLang && !immersive && (
+        <div className="relative z-10 mx-auto flex max-w-xl justify-end px-4 pt-4">
+          <PixelButton
+            type="button"
+            onClick={onToggleLang}
+            aria-label={
+              lang === "ru"
+                ? "Переключить язык на китайский"
+                : "切换到俄语"
+            }
+            style={{ margin: 0 }}
+            className="px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+          >
+            {lang === "ru" ? "中文" : "Русский"}
+          </PixelButton>
+        </div>
+      )}
       <main
         className={
           immersive

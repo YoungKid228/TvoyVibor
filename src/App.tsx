@@ -21,6 +21,7 @@ import GalleryPage from "./pages/GalleryPage";
 import ProfessionPage from "./pages/ProfessionPage";
 import DirectionsPage from "./pages/DirectionsPage";
 import ProgramPage from "./pages/ProgramPage";
+import ChineseProgramPage from "./pages/ChineseProgramPage";
 
 import BudgetGamePage from "./budget/pages/BudgetGamePage";
 import { GameProvider } from "./budget/state/BudgetGameContext";
@@ -57,6 +58,12 @@ function activeSection(view: View): string {
 
 export default function App() {
   const [view, setView] = useState<View>({ name: "home" });
+  /* Китайская версия: доступна только страница программы «Электронная коммерция» */
+  const [lang, setLang] = useState<"ru" | "zh">("ru");
+  const toggleLang = useCallback(() => {
+    setLang((prev) => (prev === "ru" ? "zh" : "ru"));
+    setView({ name: "home" });
+  }, []);
   /* Игра во время прохождения дня занимает весь экран: шапка приложения
      и навигация по разделам убираются. Возврат — кнопка «В меню» в игре. */
   const [immersive, setImmersive] = useState(false);
@@ -71,8 +78,20 @@ export default function App() {
     if (view.name !== "game") setImmersive(false);
   }, [view]);
 
+  /* Китайская версия: доступна только страница программы «Электронная коммерция».
+     Остальные разделы приложения не переводятся и китайцам не показываются. */
+  if (lang === "zh") {
+    return (
+      <AppShell lang={lang} onToggleLang={toggleLang}>
+        <InstallGate>
+          <ChineseProgramPage />
+        </InstallGate>
+      </AppShell>
+    );
+  }
+
   return (
-    <AppShell immersive={immersive}>
+    <AppShell immersive={immersive} lang={lang} onToggleLang={toggleLang}>
       <InstallGate>
         <nav
           aria-label="Разделы"
@@ -201,20 +220,20 @@ export default function App() {
         />
       )}
       {view.name === "program" && (
-        <ProgramPage
-          program={programs.find((pr) => pr.id === view.programId)}
-          professions={professions}
-          profileName={view.profileName}
-          onBack={() => setView({ name: "directions" })}
-          onOpenProfession={(professionId) =>
-            setView({ name: "profession", professionId })
-          }
-          onSelectProfile={(profileName) =>
-            setView({ name: "program", programId: view.programId, profileName })
-          }
-        />
+      <ProgramPage
+        program={programs.find((pr) => pr.id === view.programId)}
+        professions={professions}
+        profileName={view.profileName}
+        onBack={() => setView({ name: "directions" })}
+        onOpenProfession={(professionId) =>
+          setView({ name: "profession", professionId })
+        }
+        onSelectProfile={(profileName) =>
+          setView({ name: "program", programId: view.programId, profileName })
+        }
+      />
       )}
-      </InstallGate>
+    </InstallGate>
     </AppShell>
   );
 }
