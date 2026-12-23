@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import pose03 from "../../assets/squirrel/sprites/pose-03.png";
 import pose1 from "../../assets/squirrel/sprites/pose-1.png";
 import pose2 from "../../assets/squirrel/sprites/pose-2.png";
 import pose4 from "../../assets/squirrel/sprites/pose-4.png";
@@ -22,7 +21,7 @@ import pose10 from "../../assets/squirrel/sprites/pose-10.png";
  *
  * Поза выбирается по настроению Соломона:
  *
- *   ≥ 75 → радость (3)      ≥ 50 → нейтральная (1)
+ *   ≥ 75 → радость (6)      ≥ 50 → нейтральная (1)
  *   ≥ 25 → обычные (2, 4, 5, 8, 9, 10)
  *   < 25 → спокойные (4, 8): плачущие позы 11–13 не используются
  *   сон (6) — когда хозяин спит
@@ -38,8 +37,6 @@ import pose10 from "../../assets/squirrel/sprites/pose-10.png";
 const SPRITES: Record<string, string> = {
   "1": pose1,
   "2": pose2,
-  // Поза 3 в новом наборе нет — берём её из старого арта.
-  "3": pose03,
   "4": pose4,
   "5": pose5,
   "6": pose6,
@@ -68,7 +65,7 @@ const SAD_POSES = ["4", "8"];
  * перерисовке.
  */
 export function poseForMood(solomon: number): string {
-  if (solomon >= 75) return "3";
+  if (solomon >= 75) return "6";
   if (solomon >= 50) return "1";
   if (solomon >= 25) {
     return ORDINARY_POSES[Math.floor(Math.random() * ORDINARY_POSES.length)];

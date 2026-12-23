@@ -119,6 +119,17 @@ describe("утро: завтрак и дорога", () => {
     expect(g.cash).toBe(cash - 150);
   });
 
+  it("в метель проездной не даёт уехать на автобусе или пойти пешком", () => {
+    const g = stateOnDay(4);
+    startDay(g);
+    g.transitUntil = 7;
+    buy(g, "food-fast");
+    expect(transportCost(g, "bus")).toBe(0);
+    expect(transportBlockReason(g, "walk")).toBe("в метель пешком не дойдёшь");
+    expect(transportBlockReason(g, "bus")).toBe("в метель на автобусе не успею");
+    expect(transportCost(g, "taxi")).toBe(300);
+  });
+
   it("на дорогу нужны деньги", () => {
     const g = createInitialState();
     startDay(g);

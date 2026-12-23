@@ -169,9 +169,11 @@ export function transportCost(state: GameState, transportId: TransportId): numbe
  * до начала пар не успеть — остаётся такси.
  */
 function roadBlockReason(state: GameState, road: Transport): string | null {
-  if (state.clock + transportMinutes(state, road.id) <= DAY.morningEnd) return null;
+  // В метель пешком и на автобусе не добраться до пар ни при каком завтраке:
+  // проездной не спасает, остаётся только такси.
   if (isSnowDay(state) && road.id === "walk") return "в метель пешком не дойдёшь";
   if (isSnowDay(state) && road.id === "bus") return "в метель на автобусе не успею";
+  if (state.clock + transportMinutes(state, road.id) <= DAY.morningEnd) return null;
   return "не успеваешь к парам";
 }
 

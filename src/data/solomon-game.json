@@ -489,8 +489,8 @@
     "treatmentCost": 1500,
     "sickMoodCost": 5,
     "sickEnergyCost": 10,
-    "snowWalkMinutes": 45,
-    "snowBusMinutes": 45
+    "snowWalkMinutes": 65,
+    "snowBusMinutes": 65
   },
   "spendCategories": {
     "obligatory": "обязательные",

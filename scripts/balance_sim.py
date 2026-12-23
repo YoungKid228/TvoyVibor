@@ -113,8 +113,8 @@ COLLAPSE_DAYS_TO_BILL = 2   # дней на нуле — и приходит с�
 TREATMENT_COST = 1500       # счёт за лечение, ₽
 SICK_MOOD_COST = 5          # обморок на морозе: настроение
 SICK_ENERGY_COST = 10       # обморок на морозе: энергия
-SNOW_WALK_MINUTES = 45      # в метель пешком не дойдёшь до начала пар
-SNOW_BUS_MINUTES = 45       # в метель автобус едет дольше и не успевает к парам
+SNOW_WALK_MINUTES = 65      # в метель пешком не дойдёшь до начала пар
+SNOW_BUS_MINUTES = 65       # в метель автобус едет дольше и не успевает к парам
 
 # Обязательные расходы по правилам игры: жильё + интернет.
 HOUSING_COST = 3500
@@ -471,11 +471,13 @@ class Game:
             return "дорога выбирается только утром"
         if self.transport_today:
             return "дорога уже выбрана"
+        # В метель пешком и на автобусе не добраться до пар ни при каком
+        # завтраке: остаётся такси.
+        if self.is_snow_day() and key == "walk":
+            return "в метель пешком не дойдёшь"
+        if self.is_snow_day() and key == "bus":
+            return "в метель на автобусе не успею"
         if self.clock + self.transport_minutes(key) > MORNING_END:
-            if self.is_snow_day() and key == "walk":
-                return "в метель пешком не дойдёшь"
-            if self.is_snow_day() and key == "bus":
-                return "в метель на автобусе не успею"
             return "не успеваешь к парам"
         price = self.transport_cost(key)
         if price > 0 and not self.can_pay(price):

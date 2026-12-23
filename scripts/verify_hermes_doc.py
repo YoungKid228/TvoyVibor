@@ -530,8 +530,8 @@ def check_content(doc: str) -> None:
 
     # Спрайты персонажа: подготовленный набор и исходный арт.
     sprites = sorted(glob.glob(os.path.join("src", "assets", "squirrel", "sprites", "pose-*.png")))
-    if len(sprites) != 10:
-        fail.append(f"ожидалось 10 подготовленных спрайтов, найдено {len(sprites)}")
+    if len(sprites) != 9:
+        fail.append(f"ожидалось 9 подготовленных спрайтов, найдено {len(sprites)}")
     raw = sorted(glob.glob(os.path.join("src", "assets", "squirrel", "pose-*_*.png")))
     if len(raw) != 9:
         fail.append(f"ожидалось 9 исходных поз, найдено {len(raw)}")

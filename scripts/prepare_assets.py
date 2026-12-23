@@ -8,7 +8,7 @@
      1024…1193 × 1401…1536 пикселей по ~1.3 МБ каждый. Игра использует
      только чистый вариант позы: грязные варианты (M = 1 и 2) из игры
      убраны и лежат в `assets/неиспользуемый материал/squirrel/`.
-     Номера поз не сплошные: 3 в новом наборе отсутствует.
+     Номера поз не сплошные: 3 в новом наборе отсутствует и в игре не используется.
 
      Скрипт обрезает прозрачные поля, приводит все позы к одному масштабу
      (арт вырос в 4.39 раза относительно старых спрайтов) и складывает их
@@ -48,8 +48,6 @@ ART_SCALE = 4.39
 # смене настроения. Коэффициенты приводят высоту персонажа к общим ~296 px.
 POSE_SCALE_FIX: dict[str, float] = {}
 
-# Позы, которые есть только в старом наборе: новый арт их не содержит.
-LEGACY_ONLY = {"pose-03"}
 
 # Порог непрозрачности для поиска границ персонажа. Мягкие края
 # (полупрозрачные пиксели по контуру) попадают в результат, одиночные
@@ -92,7 +90,7 @@ def compose(character: Image.Image) -> Image.Image:
 
 
 def build_poses() -> list[str]:
-    """Собрать спрайты поз: чистые варианты + устаревшая поза 3."""
+    """Собрать спрайты поз: чистые варианты из нового набора."""
     SPRITES.mkdir(parents=True, exist_ok=True)
     made: list[str] = []
 
@@ -108,17 +106,6 @@ def build_poses() -> list[str]:
         )
         # Имя без суффикса варианта: в игре у позы один вид.
         target = SPRITES / source.name.replace("_0.png", ".png")
-        compose(character).save(target, optimize=True)
-        made.append(target.name)
-
-    # Поза 3 есть только в старом наборе: переносим её в тот же формат.
-    for name in LEGACY_ONLY:
-        source = SQUIRREL / f"{name}.png"
-        if not source.exists():
-            continue
-        image = Image.open(source).convert("RGBA")
-        character = image.crop(character_box(image))
-        target = SPRITES / f"{name}.png"
         compose(character).save(target, optimize=True)
         made.append(target.name)
 
