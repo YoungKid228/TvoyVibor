@@ -488,7 +488,9 @@
     "collapseDaysToBill": 2,
     "treatmentCost": 1500,
     "sickMoodCost": 5,
-    "sickEnergyCost": 10
+    "sickEnergyCost": 10,
+    "snowWalkMinutes": 45,
+    "snowBusMinutes": 45
   },
   "spendCategories": {
     "obligatory": "обязательные",

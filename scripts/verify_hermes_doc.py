@@ -341,6 +341,8 @@ def check_json(data: dict) -> None:
                        ("treatmentCost", b.TREATMENT_COST),
                        ("sickMoodCost", b.SICK_MOOD_COST),
                        ("sickEnergyCost", b.SICK_ENERGY_COST),
+                       ("snowWalkMinutes", b.SNOW_WALK_MINUTES),
+                       ("snowBusMinutes", b.SNOW_BUS_MINUTES),
                        ("mealsPerDay", b.MEALS_PER_DAY),
                        ("petNeglectMood", b.PET_NEGLECT_MOOD)):
         if rules[field] != val:
@@ -402,8 +404,13 @@ def check_content(doc: str) -> None:
     snow.buy("food-cheap")
     if snow.choose_transport("walk") != "в метель пешком не дойдёшь":
         fail.append("в снегопад пешком идти нельзя")
-    if snow.transport_cost("taxi") != b.TRANSPORT["taxi"][0] + 100:
-        fail.append("в снегопад такси должно стоить на 100 ₽ дороже")
+    if snow.choose_transport("bus") != "в метель на автобусе не успею":
+        fail.append("в снегопад на автобусе не успеть к парам")
+    if snow.transport_cost("taxi") != b.TRANSPORT["taxi"][0] * 2:
+        fail.append("в снегопад такси должно стоить вдвое дороже")
+    snow.has_transit_pass = lambda: True
+    if snow.transport_cost("taxi") != b.TRANSPORT["taxi"][0] * 2:
+        fail.append("проездной не должен делать такси бесплатным")
 
     # Сон: восстанавливает энергию полностью и опускает сытость.
     sleeper = b.Game(b.SHORT, 11)

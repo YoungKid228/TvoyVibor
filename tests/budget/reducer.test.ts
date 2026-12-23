@@ -10,6 +10,8 @@ import {
   spendBlockReason,
   startDay,
   transportBlockReason,
+  transportCost,
+  transportMinutes,
 } from "../../src/budget/core/reducer";
 import { DAY, RULES } from "../../src/budget/data/scenario";
 import { freeTimeState, stateOnDay } from "./helpers";
@@ -92,11 +94,29 @@ describe("утро: завтрак и дорога", () => {
     expect(g.scales.hunger).toBe(before - 5 - RULES.classesHungerCost);
   });
 
-  it("в снегопад пешком не дойдёшь", () => {
+  it("в снегопад пешком не дойдёшь и на автобусе не успеешь", () => {
     const g = stateOnDay(4);
     startDay(g);
     buy(g, "food-cheap");
+    expect(transportMinutes(g, "walk")).toBe(RULES.snowWalkMinutes);
+    expect(transportMinutes(g, "bus")).toBe(RULES.snowBusMinutes);
     expect(chooseTransport(g, "walk")).toBe("в метель пешком не дойдёшь");
+    expect(chooseTransport(g, "bus")).toBe("в метель на автобусе не успею");
+    expect(transportCost(g, "taxi")).toBe(300);
+    expect(chooseTransport(g, "taxi")).toContain("−300");
+  });
+
+  it("проездной не делает такси бесплатным", () => {
+    const g = createInitialState();
+    startDay(g);
+    g.transitUntil = 7;
+    expect(transportCost(g, "walk")).toBe(0);
+    expect(transportCost(g, "bus")).toBe(0);
+    expect(transportCost(g, "taxi")).toBe(150);
+    buy(g, "food-cheap");
+    const cash = g.cash;
+    chooseTransport(g, "taxi");
+    expect(g.cash).toBe(cash - 150);
   });
 
   it("на дорогу нужны деньги", () => {

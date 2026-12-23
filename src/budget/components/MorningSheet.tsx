@@ -6,6 +6,7 @@ import {
   spendBlockReason,
   transportBlockReason,
   transportCost,
+  transportMinutes,
 } from "../core/reducer";
 import type { GameState, SpendId, TransportId } from "../core/types";
 
@@ -134,12 +135,13 @@ export default function MorningSheet({
           >
             {TRANSPORTS.map((item) => {
               const cost = transportCost(state, item.id);
+              const minutes = transportMinutes(state, item.id);
               return (
                 <OptionCard
                   key={item.id}
                   label={item.label}
                   icon={item.icon}
-                  minutes={item.minutes}
+                  minutes={minutes}
                   price={cost === 0 ? "бесплатно" : `−${cost} ₽`}
                   effects={transportEffects(
                     item.energyCost,

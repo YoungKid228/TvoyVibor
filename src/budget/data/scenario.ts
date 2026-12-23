@@ -214,6 +214,8 @@ export const RULES: Rules = {
   treatmentCost: data.rules.treatmentCost as number,
   sickMoodCost: data.rules.sickMoodCost as number,
   sickEnergyCost: data.rules.sickEnergyCost as number,
+  snowWalkMinutes: data.rules.snowWalkMinutes as number,
+  snowBusMinutes: data.rules.snowBusMinutes as number,
 };
 
 export const SPEND_CATEGORIES: Record<SpendCategoryKey, SpendCategory> =

@@ -139,29 +139,40 @@ export function isSnowDay(state: GameState): boolean {
   return SCENARIOS[state.scenarioKey].snowDays.includes(state.day);
 }
 
-/** Цена поездки с учётом проездного и снегопада. */
+/** Сколько минут занимает дорога с учётом метели. */
+export function transportMinutes(state: GameState, transportId: TransportId): number {
+  if (isSnowDay(state)) {
+    if (transportId === "walk") return RULES.snowWalkMinutes;
+    if (transportId === "bus") return RULES.snowBusMinutes;
+  }
+  return transportById(transportId)?.minutes ?? 0;
+}
+
+/**
+ * Цена поездки с учётом проездного и снегопада.
+ *
+ * Проездной покрывает только пешком и автобус: такси всегда за деньги,
+ * а в метель стоит вдвое дороже.
+ */
 export function transportCost(state: GameState, transportId: TransportId): number {
   const item = transportById(transportId);
   if (!item) return 0;
-  if (hasTransitPass(state)) return 0;
-  if (transportId === "taxi" && isSnowDay(state)) return item.cost + 100;
+  if (transportId !== "taxi" && hasTransitPass(state)) return 0;
+  if (transportId === "taxi" && isSnowDay(state)) return item.cost * 2;
   return item.cost;
 }
 
 /**
- * Доступна ли дорога: в метель пешком не ходят.
+ * Почему выбранная дорога не проходит.
  *
- * Исключение одно: если денег не хватает даже на автобус, иначе игрок
- * вообще не попадёт на пары.
+ * В метель пешком и на автобусе дорога занимает больше времени, поэтому
+ * до начала пар не успеть — остаётся такси.
  */
-function roadAllowed(state: GameState, road: Transport): boolean {
-  if (road.id === "walk") {
-    if (isSnowDay(state) && canPay(state, transportCost(state, "bus"))) {
-      return false;
-    }
-    return true;
-  }
-  return true;
+function roadBlockReason(state: GameState, road: Transport): string | null {
+  if (state.clock + transportMinutes(state, road.id) <= DAY.morningEnd) return null;
+  if (isSnowDay(state) && road.id === "walk") return "в метель пешком не дойдёшь";
+  if (isSnowDay(state) && road.id === "bus") return "в метель на автобусе не успею";
+  return "не успеваешь к парам";
 }
 
 
@@ -181,10 +192,9 @@ function morningSpendReason(state: GameState, spend: Spend): string | null {
   let timeFits = false;
   for (const road of TRANSPORTS) {
     // Дорога после завтрака должна уложиться в окно до пар.
-    if (clock + road.minutes > DAY.morningEnd) continue;
+    if (clock + transportMinutes(state, road.id) > DAY.morningEnd) continue;
     timeFits = true;
     if (transportCost(state, road.id) > money) continue;
-    if (!roadAllowed(state, road)) continue;
     return null;
   }
   return timeFits
@@ -390,17 +400,8 @@ export function transportBlockReason(
   if (state.transportToday) return "дорога уже выбрана";
   const item = transportById(transportId);
   if (!item) return "нет такого транспорта";
-  if (transportId === "walk" && isSnowDay(state)) {
-    // Пешком в метель не ходят — но если денег не хватает даже на автобус,
-    // игрок останется без дороги на пары. Тогда идти можно, но Соломон
-    // замёрзнет.
-    if (canPay(state, transportCost(state, "bus"))) {
-      return "в метель пешком не дойдёшь";
-    }
-  }
-  if (state.clock + item.minutes > DAY.morningEnd) {
-    return "не успеваешь к парам";
-  }
+  const reason = roadBlockReason(state, item);
+  if (reason) return reason;
   const cost = transportCost(state, transportId);
   if (cost > 0 && !canPay(state, cost)) {
     return "не хватает денег на дорогу";
@@ -412,7 +413,7 @@ export function transportBlockReason(
  * Утренний выбор дороги до пар.
  *
  * Пешком — бесплатно, но устаёшь. Автобус дешевле такси.
- * С проездным всё бесплатно.
+ * С проездным пешком и автобус бесплатны, такси остаётся платным.
  */
 export function chooseTransport(
   state: GameState,
@@ -430,21 +431,7 @@ export function chooseTransport(
   state.scales.energy = Math.max(0, state.scales.energy - item.energyCost);
   state.scales.hunger = Math.max(0, state.scales.hunger - item.hungerCost);
   state.scales.mood += item.moodGain;
-  // Обморок на морозе: в метель Соломон идёт пешком и мёрзнет.
-  if (transportId === "walk" && isSnowDay(state)) {
-    state.scales.mood = Math.max(
-      0,
-      state.scales.mood - RULES.sickMoodCost,
-    );
-    state.scales.energy = Math.max(
-      0,
-      state.scales.energy - RULES.sickEnergyCost,
-    );
-    state.dayNotes.push(
-      `настроение −${RULES.sickMoodCost}, энергия −${RULES.sickEnergyCost}: Соломон замёрз в метель`,
-    );
-  }
-  state.clock += item.minutes;
+  state.clock += transportMinutes(state, transportId);
   state.transportToday = transportId;
   clampScales(state);
   const label = `дорога: ${item.label}${cost > 0 ? ` −${cost}` : " (проездной)"}`;

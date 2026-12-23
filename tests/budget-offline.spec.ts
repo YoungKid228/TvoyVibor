@@ -36,10 +36,9 @@ test("неделя проходится полностью офлайн", async 
   await context.setOffline(true);
 
   await startGame(page);
-  await morning(page);
 
   for (let day = 1; day <= 7; day += 1) {
-    if (day > 1) await morning(page);
+    await morning(page);
     await resolveEventIfOpen(page);
     await feedAndPay(page);
     await sleepAndNextDay(page);

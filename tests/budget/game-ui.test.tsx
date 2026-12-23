@@ -12,9 +12,7 @@ function startGame() {
       <BudgetGamePage />
     </GameProvider>,
   );
-  fireEvent.click(screen.getByRole("button", { name: /Начать/i }));
-  // Брифинг: знакомство с Соломоном и объяснение расходов.
-  fireEvent.click(screen.getByRole("button", { name: /Понятно, начинаем/i }));
+  fireEvent.click(screen.getByRole("button", { name: "Начать игру" }));
 }
 
 /** Нажать кнопку по точному тексту начала. */
@@ -30,9 +28,12 @@ function clickButton(label: string | RegExp) {
  * отметить еду, позавтракать, отметить дорогу, поехать на пары.
  */
 function morning(food = /Своя еда/) {
+  // В метель на автобусе не успеть к парам — остаётся такси.
+  const snow = screen.queryByRole("dialog", { name: "Метель" });
+  if (snow) fireEvent.click(screen.getByRole("button", { name: /^Понятно$/ }));
   clickButton(food);
   clickButton(/Позавтракать/);
-  clickButton(/Автобус/);
+  clickButton(snow ? /Такси/ : /Автобус/);
   clickButton(/Ехать на пары/);
 }
 
@@ -83,7 +84,7 @@ describe("игра «Белка Соломон»", () => {
       </GameProvider>,
     );
     expect(screen.getByText("Белка Соломон")).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Начать/i })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Начать игру" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Продолжить/i })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Сбросить/i })).toBeTruthy();
   });
@@ -97,16 +98,15 @@ describe("игра «Белка Соломон»", () => {
     expect(screen.getByText(/Вы — Соломон: белка, которая переехала/)).toBeTruthy();
   });
 
-  it("брифинг знакомит с Соломоном и объясняет обязательные расходы", () => {
+  it("после нажатия «Начать игру» сразу открывается первый день", () => {
     render(
       <GameProvider>
         <BudgetGamePage />
       </GameProvider>,
     );
-    fireEvent.click(screen.getByRole("button", { name: /Начать/i }));
-    expect(screen.getByText(/Вы — Соломон/)).toBeTruthy();
-    expect(screen.getByText("Обязательные")).toBeTruthy();
-    expect(screen.getByText("Необязательные")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Начать игру" }));
+    expect(screen.getByText(/День 1 из 7/)).toBeTruthy();
+    expect(screen.queryByText("Обязательные")).toBeNull();
   });
 
   it("после старта показывает день 1, три шкалы и кошелёк", () => {
@@ -246,7 +246,8 @@ describe("игра «Белка Соломон»", () => {
     expect(screen.getByRole("dialog", { name: "Метель" })).toBeTruthy();
     const dialog = screen.getByRole("dialog", { name: "Метель" });
     expect(dialog.textContent).toMatch(/пешком до пар Соломон не дойдёшь/i);
-    expect(dialog.textContent).toMatch(/250 ₽/);
+    expect(dialog.textContent).toMatch(/на автобусе не успеешь/i);
+    expect(dialog.textContent).toMatch(/300 ₽/);
     // Уведомление закрывается кнопкой.
     fireEvent.click(screen.getByRole("button", { name: /^Понятно$/ }));
     expect(screen.queryByRole("dialog", { name: "Метель" })).toBeNull();
@@ -285,7 +286,7 @@ describe("игра «Белка Соломон»", () => {
     expect(screen.getByRole("button", { name: /Играть в компьютер/ })).toBeTruthy();
   });
 
-  it("сон закрывает день и начинается новое утро", () => {
+  it("сон без развлечений и второго приёма пищи предупреждает", () => {
     startGame();
     morning();
     // Сон — через «Закончить день» во вкладке «Платежи»: отдельной
@@ -293,11 +294,24 @@ describe("игра «Белка Соломон»", () => {
     fireEvent.click(screen.getByRole("button", { name: /Чем заняться/ }));
     fireEvent.click(screen.getByRole("button", { name: /^Платежи$/ }));
     fireEvent.click(screen.getByRole("button", { name: /Закончить день/ }));
-    // Подтверждение: времени ещё много, поэтому предупреждаем.
-    expect(screen.getByText(/можете ещё много чего сделать/)).toBeTruthy();
+    // Не развлеклись и не поели: предупреждаем.
+    expect(screen.getByText(/Спать так рано\?/)).toBeTruthy();
     clickButton(/Всё равно поспать/);
     expect(screen.getByText(/День 2 из 7/)).toBeTruthy();
     expect(screen.getByLabelText("Утро")).toBeTruthy();
+  });
+
+  it("после развлечения и второго приёма пищи «Спать так рано?» не показывается", () => {
+    startGame();
+    morning();
+    feedAndPay();
+    fireEvent.click(screen.getByRole("button", { name: /Чем заняться/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Платежи$/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Закончить день/ }));
+    expect(screen.queryByText(/Спать так рано\?/)).toBeNull();
+    expect(screen.getByText("Закончить день сном?")).toBeTruthy();
+    clickButton(/Да, поспать/);
+    expect(screen.getByText(/День 2 из 7/)).toBeTruthy();
   });
 
   it("на 5-й день открывается событие про телефон", () => {

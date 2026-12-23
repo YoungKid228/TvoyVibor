@@ -31,8 +31,9 @@ export default function SnowNotice({ taxiCost, onClose }: Props) {
           <h2 className="text-lg font-bold text-sky-900">Метель!</h2>
         </div>
         <p className="mt-2 text-sm text-stone-700">
-          Ночью завозило снегом. Пешком до пар Соломон не дойдёшь — только
-          автобус или такси. Такси в метель дороже:{" "}
+          Ночью завозило снегом. Пешком до пар Соломон не дойдёшь, а на
+          автобусе не успеешь к началу пар — остаётся такси. В метель оно
+          стоит вдвое дороже:{" "}
           <span className="font-mono font-bold text-red-600">
             {taxiCost.toLocaleString("ru-RU")} ₽
           </span>

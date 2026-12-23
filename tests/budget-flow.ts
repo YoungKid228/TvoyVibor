@@ -9,11 +9,10 @@ import { expect, type Page } from "@playwright/test";
  * вёрстке.
  */
 
-/** Меню → брифинг → первый день. */
+/** Меню → первый день. */
 export async function startGame(page: Page): Promise<void> {
   await page.getByRole("button", { name: /^Игра$/ }).click();
-  await page.getByRole("button", { name: /Начать/i }).click();
-  await page.getByRole("button", { name: /Понятно, начинаем/i }).click();
+  await page.getByRole("button", { name: "Начать игру" }).click();
   await expect(page.getByText(/День 1 из 7/)).toBeVisible();
 }
 
@@ -25,14 +24,16 @@ export async function startGame(page: Page): Promise<void> {
  */
 export async function morning(page: Page): Promise<void> {
   // В снежный день игра показывает уведомление о метели — закрываем его,
-  // иначе оно перехватывает клики.
+  // иначе оно перехватывает клики. В метель автобус не успевает к парам,
+  // поэтому единственный доступный транспорт — такси.
   const notice = page.getByRole("dialog", { name: "Метель" });
-  if (await notice.isVisible()) {
+  const snow = await notice.isVisible();
+  if (snow) {
     await notice.getByRole("button", { name: /^Понятно$/ }).click();
   }
   await page.getByRole("button", { name: /Своя еда/ }).click();
   await page.getByRole("button", { name: /^Позавтракать$/ }).click();
-  await page.getByRole("button", { name: /Автобус/ }).click();
+  await page.getByRole("button", { name: snow ? /Такси/ : /Автобус/ }).click();
   await page.getByRole("button", { name: /^Ехать на пары$/ }).click();
 }
 
@@ -99,7 +100,7 @@ export async function sleepAndNextDay(page: Page): Promise<void> {
   await page.getByRole("button", { name: /^Чем заняться\?$/ }).first().click();
   await page.getByRole("button", { name: /^Платежи$/ }).click();
   await page.getByRole("button", { name: /^Закончить день$/ }).click();
-  // Подтверждение: если времени много, игра предупреждает.
+  // Подтверждение: если времени много и день не прожиты, игра предупреждает.
   const confirm = page.getByRole("button", { name: /Всё равно поспать|Да, поспать/ });
   await confirm.click();
 }

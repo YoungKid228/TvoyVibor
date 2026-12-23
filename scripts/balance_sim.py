@@ -19,6 +19,8 @@ docs/Хермес-вариант.md. Код игры в src/budget/ повтор
   * Сон восстанавливает силы полностью: шкалы чистоты в игре нет.
   * Все шкалы ограничены диапазоном 0…100 в любой момент игры.
   * Долга нет: если денег не хватает, трата не проходит.
+  * Проездной делает бесплатными пешком и автобус, но не такси.
+  * В метель пешком и на автобусе не успеть к парам — остаётся такси за двойную цену.
   * Проигрыш возможен: не оплатил жильё вовремя или два дня подряд не ел.
 """
 
@@ -111,6 +113,8 @@ COLLAPSE_DAYS_TO_BILL = 2   # дней на нуле — и приходит с�
 TREATMENT_COST = 1500       # счёт за лечение, ₽
 SICK_MOOD_COST = 5          # обморок на морозе: настроение
 SICK_ENERGY_COST = 10       # обморок на морозе: энергия
+SNOW_WALK_MINUTES = 45      # в метель пешком не дойдёшь до начала пар
+SNOW_BUS_MINUTES = 45       # в метель автобус едет дольше и не успевает к парам
 
 # Обязательные расходы по правилам игры: жильё + интернет.
 HOUSING_COST = 3500
@@ -337,12 +341,22 @@ class Game:
     def is_snow_day(self) -> bool:
         return self.current_day in self.scenario.snow_days
 
+    def transport_minutes(self, key: str) -> int:
+        """Сколько минут занимает дорога с учётом метели."""
+        if self.is_snow_day():
+            if key == "walk":
+                return SNOW_WALK_MINUTES
+            if key == "bus":
+                return SNOW_BUS_MINUTES
+        return TRANSPORT[key][1]
+
     def transport_cost(self, key: str) -> int:
         cost = TRANSPORT[key][0]
-        if self.has_transit_pass():
+        # Проездной покрывает только пешком и автобус: такси всегда за деньги.
+        if key != "taxi" and self.has_transit_pass():
             return 0
         if key == "taxi" and self.is_snow_day():
-            return cost + 100
+            return cost * 2
         return cost
 
     def spend_block_reason(self, key: str):
@@ -457,12 +471,11 @@ class Game:
             return "дорога выбирается только утром"
         if self.transport_today:
             return "дорога уже выбрана"
-        # Пешком в метель не ходят. Исключение одно: если денег не хватает
-        # даже на автобус, иначе игрок вообще не попадёт на пары.
-        snow_walk = key == "walk" and self.is_snow_day()
-        if snow_walk and self.can_pay(self.transport_cost("bus")):
-            return "в метель пешком не дойдёшь"
-        if self.clock + minutes > MORNING_END:
+        if self.clock + self.transport_minutes(key) > MORNING_END:
+            if self.is_snow_day() and key == "walk":
+                return "в метель пешком не дойдёшь"
+            if self.is_snow_day() and key == "bus":
+                return "в метель на автобусе не успею"
             return "не успеваешь к парам"
         price = self.transport_cost(key)
         if price > 0 and not self.can_pay(price):
@@ -472,14 +485,7 @@ class Game:
         self.energy = max(0, self.energy - energy_d)
         self.hunger = max(0, self.hunger - hunger_d)
         self.mood += mood_d
-        # Обморок на морозе: в метель Соломон замёрз.
-        if snow_walk:
-            self.mood = max(0, self.mood - SICK_MOOD_COST)
-            self.energy = max(0, self.energy - SICK_ENERGY_COST)
-            self.notes.append(
-                f"настроение −{SICK_MOOD_COST}, энергия −{SICK_ENERGY_COST}: Соломон замёрз в метель"
-            )
-        self.clock += minutes
+        self.clock += self.transport_minutes(key)
         self.transport_today = key
         self.clamp()
         label = f"дорога: {TRANSPORT_LABELS[key]}{f' −{price}' if price > 0 else ' (проездной)'}"

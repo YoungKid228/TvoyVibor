@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import PixelButton from "../../components/PixelButton";
 import Icon from "../components/Icon";
 import ActionCards, { type SpendGroup } from "../components/ActionCards";
@@ -36,7 +36,7 @@ import type { ScenarioKey, SpendId } from "../core/types";
 /**
  * Страница игры «Белка Соломон».
  *
- * Экраны: меню → брифинг → день → итог. Событие — часть дня, а не отдельный
+ * Экраны: меню → день → итог. Событие — часть дня, а не отдельный
  * экран: пока игрок не выбрал вариант, день не продолжается, но шкалы и
  * кошелёк уже видны — видно, во что обойдётся каждый вариант.
  *
@@ -56,8 +56,8 @@ type Props = {
 
 export default function BudgetGamePage({ onImmersiveChange }: Props) {
   const game = useGame();
-  // Полноэкранный режим — это сама игра: день и итоги. Меню, брифинг и
-  // правила остаются внутри приложения, с шапкой и навигацией.
+  // Полноэкранный режим — это сама игра: день и итоги. Меню и правила
+  // остаются внутри приложения, с шапкой и навигацией.
   const immersive = game.screen === "day" || game.screen === "result";
 
   useEffect(() => {
@@ -68,7 +68,6 @@ export default function BudgetGamePage({ onImmersiveChange }: Props) {
     <div className="flex flex-col gap-4">
       {game.screen === "menu" && <MenuScreen />}
       {game.screen === "rules" && <RulesScreen />}
-      {game.screen === "briefing" && <BriefingScreen />}
       {game.screen === "day" && game.state.lost && game.state.lossReason ? (
         <LossScreen reason={game.state.lossReason} onMenu={game.toMenu} />
       ) : (
@@ -122,7 +121,7 @@ function MenuScreen() {
           onClick={() => game.startGame(scenario, "student")}
           className="min-h-11 px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
         >
-          Начать {SCENARIOS[scenario].label.toLowerCase()}
+          Начать игру
         </PixelButton>
         <PixelButton
           type="button"
@@ -150,78 +149,6 @@ function MenuScreen() {
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Брифинг: правила расходов                                           */
-/* ------------------------------------------------------------------ */
-
-function BriefingScreen() {
-  const game = useGame();
-  const scenario = SCENARIOS[game.state.scenarioKey];
-
-  return (
-    <section className="flex flex-col gap-4">
-      <header className="rounded-xl border-2 border-amber-300 bg-amber-50 p-4 shadow-[3px_3px_0_#ff9e40]">
-        <h2 className="text-xl font-bold text-stone-900">Вы — Соломон</h2>
-        <p className="mt-2 text-sm text-stone-800">
-          Соломон — белка-студент: его настроение общее с вами. Когда его не
-          кормят — он голодает и теряет сознание. Если два дня подряд не есть,
-          придёт счёт на лечение. А если весь день не развлекаться — Соломон
-          заскучает, и настроение, упавшее до нуля, закончит игру.
-        </p>
-      </header>
-
-      <section className="rounded-xl border border-stone-300 bg-white p-4 shadow-[3px_3px_0_#e0e3e5]">
-        <h3 className="text-sm font-bold text-stone-900">
-          Обязательные расходы и необязательные
-        </h3>
-        <ul className="mt-2 grid grid-cols-1 gap-2 text-sm text-stone-700 sm:grid-cols-2">
-          <li className="rounded-lg border border-stone-200 bg-stone-50 p-2">
-            <span className="flex items-center gap-1.5 font-bold text-stone-900">
-              <Icon name="ui/ui-mandatory" alt="" size={16} />
-              Обязательные
-            </span>
-            <p className="mt-1 text-xs">
-              Жильё в общежитии — 3 500 ₽ разово. Интернет — 1 500 ₽ за период:
-              без него пропадают тик-токи и игры в компьютер. Транспорт — либо
-              проездной за 1 000 ₽, либо поездки по 35–150 ₽. Еда — каждый день,
-              от 120 ₽.
-            </p>
-          </li>
-          <li className="rounded-lg border border-stone-200 bg-stone-50 p-2">
-            <span className="font-bold text-stone-900">Необязательные</span>
-            <p className="mt-1 text-xs">
-              Кино, прогулки, подарки, еда по дорогой цене. Но хотя бы одно
-              развлечение в день нужно: без него Соломон грустит, а день
-              заканчивается сном в 23:00.
-            </p>
-          </li>
-        </ul>
-        <p className="mt-2 text-xs text-stone-600">
-          Режим: {scenario.label}, {scenario.days} дней. День начинается в
-          06:00, пары идут до 15:00, а закончить день можно только сном.
-        </p>
-      </section>
-
-      <div className="flex flex-wrap gap-2">
-        <PixelButton
-          type="button"
-          variant="primary"
-          onClick={() => game.showRules()}
-          className="min-h-11 px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
-        >
-          Подробные правила
-        </PixelButton>
-        <PixelButton
-          type="button"
-          onClick={game.startPlaying}
-          className="min-h-11 px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
-        >
-          Понятно, начинаем
-        </PixelButton>
-      </div>
-    </section>
-  );
-}
 
 /* ------------------------------------------------------------------ */
 /* День                                                                */
@@ -354,7 +281,9 @@ function DayScreen() {
   }, [state.treatmentBills, billsShown]);
 
   // Уведомление о метели — один раз в день снегопада, при подъёме.
-  useEffect(() => {
+  // useLayoutEffect: окно должно появиться в том же коммите, что и утро,
+  // иначе игрок успеет кликнуть по завтраку до предупреждения о метели.
+  useLayoutEffect(() => {
     if (
       state.phase === "morning" &&
       isSnowDay(state) &&
@@ -642,6 +571,8 @@ function DayScreen() {
           <div className="w-full max-w-sm">
             <SleepConfirm
               minutesLeft={Math.max(0, DAY.nightMinutes - state.clock)}
+              hadFun={state.funToday >= RULES.funPerDay}
+              ateEnough={state.mealsToday >= RULES.mealsPerDay}
               onConfirm={() => {
                 setAskSleep(false);
                 game.doRest();

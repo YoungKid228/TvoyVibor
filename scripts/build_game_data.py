@@ -260,6 +260,9 @@ rules = collections.OrderedDict([
     # Обморок на морозе: в метель Соломон идёт пешком и мёрзнет.
     ("sickMoodCost", 5),
     ("sickEnergyCost", 10),
+    # В метель дорога дольше: пешком и на автобусе не успеть к парам.
+    ("snowWalkMinutes", 45),
+    ("snowBusMinutes", 45),
 ])
 
 data["rules"] = rules

@@ -43,7 +43,7 @@ import type {
  * здесь нет никакой арифметики.
  */
 
-type Screen = "menu" | "rules" | "briefing" | "day" | "result";
+type Screen = "menu" | "rules" | "day" | "result";
 
 /**
  * Результат действия.
@@ -63,8 +63,6 @@ type GameContextValue = {
   message: string | null;
   error: string | null;
   startGame: (scenarioKey: ScenarioKey, professionId: ProfessionId) => void;
-  /** Перейти от брифинга к первому дню. */
-  startPlaying: () => void;
   resumeGame: () => void;
   resetGame: () => void;
   toMenu: () => void;
@@ -92,7 +90,6 @@ const GameContext = createContext<GameContextValue | null>(null);
 
 type Action =
   | { type: "start"; scenarioKey: ScenarioKey; professionId: ProfessionId }
-  | { type: "play" }
   | { type: "resume" }
   | { type: "reset" }
   | { type: "menu" }
@@ -122,15 +119,11 @@ function reducer(store: Store, action: Action): Store {
       startDay(state);
       return {
         state,
-        // Сначала брифинг: игрока знакомят с белкой и объясняют, что есть
-        // обязательные расходы, а есть необязательные.
-        screen: "briefing",
+        screen: "day",
         message: null,
         error: null,
       };
     }
-    case "play":
-      return { ...store, screen: "day" };
     case "resume": {
       const state = store.state;
       // Пустое состояние — это ещё не начатая игра: запускаем первый день.
@@ -236,7 +229,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
       error: store.error,
       startGame: (scenarioKey, professionId) =>
         dispatch({ type: "start", scenarioKey, professionId }),
-      startPlaying: () => dispatch({ type: "play" }),
       resumeGame: () => dispatch({ type: "resume" }),
       resetGame: () => {
         void clearGame();

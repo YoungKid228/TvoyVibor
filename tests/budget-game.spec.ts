@@ -10,8 +10,7 @@ import {
 /**
  * Сквозной сценарий игры «Белка Соломон».
  *
- * Проверяет полный цикл: меню → брифинг → неделя с событиями → итоговый
- * экран.
+ * Проверяет полный цикл: меню → неделя с событиями → итоговый экран.
  */
 
 /**
@@ -56,16 +55,11 @@ test.beforeEach(async ({ page }) => {
   }
 });
 
-test("игра: меню, брифинг, неделя и итоговый экран", async ({ page }) => {
+test("игра: меню, неделя и итоговый экран", async ({ page }) => {
   await page.getByRole("button", { name: /^Игра$/ }).click();
 
   await expect(page.getByText("Белка Соломон")).toBeVisible();
-  await page.getByRole("button", { name: /Начать/i }).click();
-
-  // Брифинг: знакомство с белкой и объяснение обязательных расходов.
-  await expect(page.getByText(/Вы — Соломон/)).toBeVisible();
-  await expect(page.getByText("Обязательные", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: /Понятно, начинаем/i }).click();
+  await page.getByRole("button", { name: "Начать игру" }).click();
 
   // День 1: три шкалы (настроение, энергия, сытость) и кошелёк.
   await expect(page.getByText(/День 1 из 7/)).toBeVisible();
@@ -79,11 +73,10 @@ test("игра: меню, брифинг, неделя и итоговый эк�
 
   // Утром выбираем завтрак и дорогу.
   await expect(page.getByLabel("Утро")).toBeVisible();
-  await morning(page);
 
   // Проходим неделю: каждое утро, событие, обязательный платёж и сон.
   for (let day = 1; day <= 7; day += 1) {
-    if (day > 1) await morning(page);
+    await morning(page);
     await resolveEventIfOpen(page);
     await feedAndPay(page);
     await sleepAndNextDay(page);
@@ -168,7 +161,7 @@ test("игра: вкладки и отказ от платежей на мест
 /**
  * Полноэкранный режим игры.
  *
- * После «Понятно, начинаем» шапка приложения и навигация по разделам
+ * После «Начать игру» шапка приложения и навигация по разделам
  * убираются: игра занимает весь экран вертикально. Кнопка «В меню»
  * возвращает шапку.
  */
@@ -180,8 +173,7 @@ test("игра: во время прохождения дня шапка при�
   await expect(nav).toBeVisible();
   await expect(brand).toBeVisible();
 
-  await page.getByRole("button", { name: /Начать/i }).click();
-  await page.getByRole("button", { name: /Понятно, начинаем/i }).click();
+  await page.getByRole("button", { name: "Начать игру" }).click();
   await expect(page.getByText(/День 1 из 7/)).toBeVisible();
 
   // Игра на весь экран: ни шапки, ни навигации.
