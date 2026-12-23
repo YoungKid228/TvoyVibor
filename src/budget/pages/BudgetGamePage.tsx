@@ -485,7 +485,18 @@ function DayScreen() {
                 ? tabCta(activityTab, state, {
                     doFinishFun: game.doFinishFun,
                     doDinner: game.doDinner,
-                    askSleep: () => setAskSleep(true),
+                    askSleep: () => {
+                      // Если день прожиты (развлеклись и поели), сон закрывает
+                      // день сразу — без лишнего окна подтверждения.
+                      if (
+                        state.funToday >= RULES.funPerDay &&
+                        state.mealsToday >= RULES.mealsPerDay
+                      ) {
+                        game.doRest();
+                      } else {
+                        setAskSleep(true);
+                      }
+                    },
                   })
                 : undefined
             }

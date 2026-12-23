@@ -47,7 +47,10 @@ function sleep() {
   fireEvent.click(screen.getByRole("button", { name: /Чем заняться/ }));
   fireEvent.click(screen.getByRole("button", { name: /^Платежи$/ }));
   fireEvent.click(screen.getByRole("button", { name: /Закончить день/ }));
-  fireEvent.click(screen.getByRole("button", { name: /Всё равно поспать|Да, поспать/ }));
+  const confirm = screen.queryByRole("button", {
+    name: /Всё равно поспать|Да, поспать/,
+  });
+  if (confirm) fireEvent.click(confirm);
 }
 
 /**
@@ -301,16 +304,14 @@ describe("игра «Белка Соломон»", () => {
     expect(screen.getByLabelText("Утро")).toBeTruthy();
   });
 
-  it("после развлечения и второго приёма пищи «Спать так рано?» не показывается", () => {
+  it("после развлечения и второго приёма пищи сон не спрашивает подтверждения", () => {
     startGame();
     morning();
     feedAndPay();
     fireEvent.click(screen.getByRole("button", { name: /Чем заняться/ }));
     fireEvent.click(screen.getByRole("button", { name: /^Платежи$/ }));
     fireEvent.click(screen.getByRole("button", { name: /Закончить день/ }));
-    expect(screen.queryByText(/Спать так рано\?/)).toBeNull();
-    expect(screen.getByText("Закончить день сном?")).toBeTruthy();
-    clickButton(/Да, поспать/);
+    expect(screen.queryByRole("dialog", { name: "Подтверждение сна" })).toBeNull();
     expect(screen.getByText(/День 2 из 7/)).toBeTruthy();
   });
 

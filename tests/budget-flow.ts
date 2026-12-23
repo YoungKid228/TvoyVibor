@@ -100,9 +100,11 @@ export async function sleepAndNextDay(page: Page): Promise<void> {
   await page.getByRole("button", { name: /^Чем заняться\?$/ }).first().click();
   await page.getByRole("button", { name: /^Платежи$/ }).click();
   await page.getByRole("button", { name: /^Закончить день$/ }).click();
-  // Подтверждение: если времени много и день не прожиты, игра предупреждает.
+  // Окно появляется только если день не прожиты: нет развлечений или еды.
   const confirm = page.getByRole("button", { name: /Всё равно поспать|Да, поспать/ });
-  await confirm.click();
+  if (await confirm.isVisible().catch(() => false)) {
+    await confirm.click();
+  }
 }
 
 /**
